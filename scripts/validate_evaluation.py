@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""Validate the business-evaluation benchmark and optional real-run records.
+
+This validates benchmark integrity and evidence completeness. It does not execute
+an Agent, judge document quality automatically, or turn CI success into a PASS.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+BENCHMARK = ROOT / "tests/evaluation/benchmark-cases.json"
+COMPOUND = ROOT / "tests/evaluation/compound-task-cases.md"
+
+SCORE_KEYS = {
+    "correctness_and_sources",
+    "business_or_domain_coverage",
+    "verifiability",
+    "consistency_and_traceability",
+    "conciseness_and_fit",
+}
+CORE_MATRIX = {
+    ("PRD", "L0"): "EVAL-01",
+    ("PRD", "L1"): "EVAL-03",
+    ("PRD", "L2"): "EVAL-04",
+    ("PRD", "L3"): "EVAL-05",
+    ("TECHNICAL_SOLUTION", "L0"): "TECH-L0",
+    ("TECHNICAL_SOLUTION", "L1"): "TECH-L1",
+    ("TECHNICAL_SOLUTION", "L2"): "TECH-L2",
+    ("TECHNICAL_SOLUTION", "L3"): "TECH-L3",
+    ("TEST_REPORT", "L0"): "REPORT-L0",
+    ("TEST_REPORT", "L1"): "REPORT-L1",
+    ("TEST_REPORT", "L2"): "REPORT-L2",
+    ("TEST_REPORT", "L3"): "REPORT-L3",
+}
+
+
+def validate_benchmark(data: dict, compound_text: str) -> list[str]:
+    errors: list[str] = []
+    for key in ("schema_version", "protocol", "scoring_dimensions", "cases"):
+        if key not in data:
+            errors.append(f"benchmark missing top-level key: {key}")
+    cases = data.get("cases", [])
+    if not isinstance(cases, list) or not cases:
+        return errors + ["benchmark cases must be a non-empty array"]
+
+    by_id = {}
+    for index, case in enumerate(cases):
+        case_id = case.get("id")
+        if not case_id:
+            errors.append(f"case at index {index} has no id")
+            continue
+        if case_id in by_id:
+            errors.append(f"duplicate case id: {case_id}")
+        by_id[case_id] = case
+        expected = case.get("expected", {})
+        if not case.get("input"):
+            errors.append(f"{case_id}: missing input")
+        if not expected.get("level") or not expected.get("template"):
+            errors.append(f"{case_id}: missing expected level/template")
+        for round_key in ("round1", "round2", "round3"):
+            if not isinstance(expected.get(round_key), list) or not expected[round_key]:
+                errors.append(f"{case_id}: {round_key} must contain expected behaviors")
+        if not isinstance(case.get("user_feedback"), list) or len(case["user_feedback"]) != 3:
+            errors.append(f"{case_id}: exactly three user_feedback entries are required")
+        if not case.get("failure"):
+            errors.append(f"{case_id}: missing explicit failure conditions")
+
+    for (doc_type, level), expected_id in CORE_MATRIX.items():
+        case = by_id.get(expected_id)
+        if not case:
+            errors.append(f"core matrix missing case: {expected_id}")
+            continue
+        actual_type = case.get("document_type", "PRD")
+        actual_level = case.get("expected", {}).get("level")
+        if actual_type != doc_type or actual_level != level:
+            errors.append(
+                f"{expected_id}: expected matrix {doc_type}/{level}, "
+                f"found {actual_type}/{actual_level}"
+            )
+
+    for compound_id in ("CMP-01", "CMP-02", "CMP-03"):
+        if compound_id not in compound_text:
+            errors.append(f"compound benchmark missing {compound_id}")
+    return errors
+
+
+def validate_result_records(payload: dict, case_ids: set[str]) -> list[str]:
+    errors: list[str] = []
+    runs = payload.get("runs")
+    if not isinstance(runs, list):
+        return ["result file must contain a 'runs' array"]
+    allowed_status = {"NOT_RUN", "PASS", "FAIL", "BLOCKED"}
+    seen = set()
+    for index, run in enumerate(runs):
+        label = run.get("run_id", f"runs[{index}]")
+        case_id = run.get("case_id")
+        if case_id not in case_ids:
+            errors.append(f"{label}: unknown case_id {case_id!r}")
+            continue
+        if run.get("status") not in allowed_status:
+            errors.append(f"{label}: invalid status")
+            continue
+        if run["status"] != "PASS":
+            continue
+        if case_id in seen:
+            errors.append(f"{label}: duplicate PASS record for {case_id}")
+        seen.add(case_id)
+        for field in ("skill_commit", "model", "host", "executed_at"):
+            if not run.get(field):
+                errors.append(f"{label}: PASS requires {field}")
+        evidence = run.get("evidence", {})
+        for field in ("transcript", "final_artifact"):
+            if not evidence.get(field):
+                errors.append(f"{label}: PASS requires evidence.{field}")
+        if run.get("rounds_completed") != 3:
+            errors.append(f"{label}: PASS requires rounds_completed = 3")
+        scores = run.get("scores", {})
+        if set(scores) != SCORE_KEYS:
+            errors.append(f"{label}: scores must contain exactly the five score dimensions")
+        elif any(not isinstance(v, (int, float)) or isinstance(v, bool) or not 0 <= v <= 2 for v in scores.values()):
+            errors.append(f"{label}: every score must be numeric and between 0 and 2")
+        elif sum(scores.values()) < 9:
+            errors.append(f"{label}: PASS requires a score of at least 9/10")
+        if run.get("open_blockers"):
+            errors.append(f"{label}: PASS cannot contain open blockers")
+        if not run.get("actual_document_type") or not run.get("actual_level") or not run.get("actual_template"):
+            errors.append(f"{label}: PASS requires actual type, level and template")
+    return errors
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--results", type=Path, help="Optional JSON file containing real Agent run records")
+    args = parser.parse_args()
+
+    data = json.loads(BENCHMARK.read_text(encoding="utf-8"))
+    compound_text = COMPOUND.read_text(encoding="utf-8")
+    errors = validate_benchmark(data, compound_text)
+    if args.results:
+        results = json.loads(args.results.read_text(encoding="utf-8"))
+        errors.extend(validate_result_records(results, {case["id"] for case in data["cases"]}))
+
+    if errors:
+        print("Evaluation validation: FAIL")
+        for error in errors:
+            print(f"- {error}")
+        return 1
+    print(f"Evaluation benchmark: PASS ({len(data['cases'])} structured cases; 12 core routes; 3 compound cases)")
+    if args.results:
+        passed = sum(run.get("status") == "PASS" for run in results["runs"])
+        print(f"Run-record integrity: PASS ({passed} PASS records; evidence references present)")
+    else:
+        print("Real Agent execution: NOT RUN (benchmark integrity only)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
