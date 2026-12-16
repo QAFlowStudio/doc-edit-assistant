@@ -4,7 +4,7 @@ description: Edit, organize, review, and design professional documents based str
 display_name: 文档编辑助手
 display_name_en: Doc Edit Assistant
 description_zh: 严格依据用户输入和来源材料，完成专业文档的编辑、整理、评审与结构设计；保留事实边界，识别缺口和冲突，支持反馈协作与多格式导出。
-description_en: Design clear, reviewable product requirements from user inputs and source materials, with structured feedback and multi-format export.
+description_en: Edit, organize, and review professional documents from user inputs and source materials while preserving factual accuracy, traceability, and multi-format delivery.
 examples_zh:
   - 根据业务想法梳理问题，经过三轮澄清形成 PRD
   - 评审现有 PRD，检查业务规则、流程、权限和验收
