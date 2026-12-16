@@ -22,7 +22,7 @@ def font(run, east="仿宋_GB2312", size=16, bold=False, color=None):
 
 def paragraph(doc, text, style=None, indent=True):
     p = doc.add_paragraph(style=style)
-    p.paragraph_format.first_line_indent = Cm(0.74) if indent else Cm(0)
+    p.paragraph_format.first_line_indent = Pt(32) if indent else Pt(0)
     p.paragraph_format.line_spacing = Pt(28)
     r = p.add_run(text)
     font(r)
