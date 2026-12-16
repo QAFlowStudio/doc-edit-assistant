@@ -18,6 +18,8 @@ class HostSkillPackageTests(unittest.TestCase):
                 check=True, capture_output=True, text=True,
             )
             self.assertTrue(output.is_file())
+            if archive_name == "prd-design-assistant-codearts-agent.zip":
+                self.assertLessEqual(output.stat().st_size, 5 * 1024 * 1024)
             with ZipFile(output) as archive:
                 names = set(archive.namelist())
                 prefix = "prd-design-assistant/"
