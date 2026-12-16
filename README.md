@@ -3,7 +3,7 @@
   <h1>Doc Edit Assistant</h1>
   <h3>From Source Material to Clear, Reliable Documents</h3>
   <p><strong>面向 AI Agent 的专业文档编辑与设计 Skill</strong></p>
-  <p>以需求文档为核心应用场景，将需求描述、调研资料和现有文档转化为清晰、适量、可确认、可验收的专业文档。</p>
+  <p>以专业文档编辑与设计为定位，当前以需求文档为核心应用场景；依据用户输入和来源材料，完成内容整理、结构优化、问题识别与规范交付。</p>
 
   <p>
     <img src="https://img.shields.io/badge/Skill-v1.9.0-2563EB" alt="Skill version 1.9.0">
