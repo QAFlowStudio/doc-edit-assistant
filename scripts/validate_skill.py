@@ -427,7 +427,7 @@ for marker in ("同一页面多个字段", "同一页面多个独立模块", "�
 
 skill_headings = (ROOT / "SKILL.md").read_text(encoding="utf-8")
 h_general = skill_headings.find("### 6.1 PRD 模板的统一结构约束")
-h_flow = skill_headings.find("### 6.2 流程与状态流转强制约束")
+h_flow = skill_headings.find("### 6.2 PRD 流程与状态流转强制约束")
 if h_general < 0 or h_flow < 0 or h_general > h_flow:
     fail("SKILL.md section 6 subsections must be ordered 6.1 then 6.2")
 
