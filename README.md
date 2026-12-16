@@ -6,8 +6,8 @@
   <p>将需求描述、调研资料和现有文档转化为清晰、适量、可确认、可验收的产品需求文档。</p>
 
   <p>
-    <img src="https://img.shields.io/badge/Skill-v1.8.0-2563EB" alt="Skill version 1.8.0">
-    <img src="https://img.shields.io/badge/Agent-Codex%20%7C%20Claude%20Code%20%7C%20WorkBuddy%20%7C%20DeepSeek%20Harness%20%7C%20CodeBuddy-475569" alt="Codex, Claude Code, WorkBuddy, DeepSeek Harness, and CodeBuddy">
+    <img src="https://img.shields.io/badge/Skill-v1.9.0-2563EB" alt="Skill version 1.9.0">
+    <img src="https://img.shields.io/badge/Agent-Codex%20%7C%20Claude%20Code%20%7C%20WorkBuddy%20%7C%20DeepSeek%20Harness%20%7C%20CodeBuddy%20%7C%20CodeArts%20Agent-475569" alt="Codex, Claude Code, WorkBuddy, DeepSeek Harness, CodeBuddy, and CodeArts Agent">
     <img src="https://img.shields.io/badge/Output-Markdown%20%7C%20Feishu%20%7C%20Word%20%7C%20PDF%20%7C%20HTML-0F766E" alt="Markdown, Feishu, Word, PDF and HTML output">
   </p>
 </div>
@@ -166,9 +166,10 @@ L0/L1 也可能需要 R1/R2，但不会因此自动使用大型模板。材料�
 | WorkBuddy | 国内 Agent 宿主 | 专用 ZIP 包、WorkBuddy Frontmatter、参考资料加载入口和脚本执行说明 |
 | DeepSeek Harness | Agent 宿主/运行框架 | 原生目录 Skill；支持 `.dsh/skills/` 与 `.agents/skills/` 项目级发现 |
 | CodeBuddy Code | 国内 Agent 宿主 | 原生目录 Skill；项目级 `.codebuddy/skills/`，支持脚本与按需参考资料 |
+| Huawei CodeArts Agent | 国内 Agent 宿主 | 原生 Skill；IDE 项目/个人级目录、ZIP 导入和 CLI 目录安装 |
 | DeepSeek / 混元 / GLM / Kimi / MiniMax | 模型 | 在支持 Skill 与工具执行的宿主中使用；按统一运行验收矩阵验证 |
 
-WorkBuddy、DeepSeek Harness、CodeBuddy 国内宿主适配和模型选择说明见 [宿主环境与国内模型兼容指南](references/host-runtime-compatibility.md)。当前模型列表会随 WorkBuddy 版本、套餐和配置变化，不在核心 Skill 中锁定具体型号。
+WorkBuddy、DeepSeek Harness、CodeBuddy、CodeArts Agent 国内宿主适配和模型选择说明见 [宿主环境与国内模型兼容指南](references/host-runtime-compatibility.md)。当前模型列表会随 WorkBuddy 版本、套餐和配置变化，不在核心 Skill 中锁定具体型号。
 
 ## 安装
 
@@ -204,6 +205,14 @@ WorkBuddy 版 ZIP 保留 Skill 所需的主指令、参考资料、模板、导�
 2. 个人级安装可解压到 `~/.codebuddy/skills/prd-design-assistant/`。
 3. 在 CodeBuddy Code 中执行 `/skills` 检查 Skill 是否发现；确认 `Read`、`Write`、`Bash` 等所需工具在权限策略中可用，并检查 Bash 沙箱与 Python 依赖。
 
+### Huawei CodeArts Agent
+
+1. 从 CI artifact 获取 `prd-design-assistant-codearts-agent.zip`。
+2. 在 CodeArts Agent IDE 中打开「设置 → 技能与规则 → 全部已安装」，选择「项目级」或「个人级」，通过「导入」上传 ZIP 并完成安全检测。
+3. 在技能列表确认已启用，通过 `/prd-design-assistant` 调用。
+4. 项目级目录为 `.codeartsdoer/skills/`，个人级目录为 `%USERPROFILE%/.codeartsdoer/skills/`。CodeArts CLI 对应目录为 `.codeartsdoer/skills/` 和 `~/.codeartsdoer/skills/`。
+5. 官方 IDE ZIP 导入限制为 5 MB；打包器会检查压缩包大小。导出前检查终端/Python权限和依赖。
+
 ### 导出依赖
 
 需要生成 Word/PDF/HTML 时，在宿主可执行的 Python 环境中安装 `requirements-export.txt`。WorkBuddy 个人 Skill 的 Python 环境与 Connector CLI 的托管 runtime 不是同一概念，具体以当前宿主权限和环境为准。
@@ -219,10 +228,11 @@ WorkBuddy 版 ZIP 保留 Skill 所需的主指令、参考资料、模板、导�
 - [设计规范](references/)：需求分析、交互、流程、质量评审和输出规范。
 - [评测用例](tests/)：用于检查分级路由、需求交互和文档质量的回归案例。
 - [统一导出器](scripts/export_prd.py)：从同一份 Markdown 主稿生成 Word、PDF 和 HTML。
-- [平台运行验收](tests/runtime/README.md)：Codex、Claude Code、WorkBuddy、DeepSeek Harness、CodeBuddy 及模型组合的统一真实交互验收标准。
+- [平台运行验收](tests/runtime/README.md)：Codex、Claude Code、WorkBuddy、DeepSeek Harness、CodeBuddy、CodeArts Agent 及模型组合的统一真实交互验收标准。
 - [WorkBuddy 打包器](scripts/package_workbuddy_skill.py)：生成可上传的 WorkBuddy 专用 Skill ZIP。
 - [DeepSeek Harness 打包器](scripts/package_deepseek_harness_skill.py)：生成可安装到 `.dsh/skills/` 的 Skill ZIP。
 - [CodeBuddy 打包器](scripts/package_codebuddy_skill.py)：生成可安装到 `.codebuddy/skills/` 的 Skill ZIP。
+- [CodeArts Agent 打包器](scripts/package_codearts_agent_skill.py)：生成可导入 CodeArts Agent IDE 的 Skill ZIP（自动检查 5 MB 限制）。
 - [CHANGELOG.md](CHANGELOG.md)：版本更新与变更记录。
 
 ## 项目结构
@@ -243,4 +253,4 @@ WorkBuddy 版 ZIP 保留 Skill 所需的主指令、参考资料、模板、导�
 
 ---
 
-**当前版本：1.8.0** · 详细执行规则以 [SKILL.md](SKILL.md) 为准。
+**当前版本：1.9.0** · 详细执行规则以 [SKILL.md](SKILL.md) 为准。
