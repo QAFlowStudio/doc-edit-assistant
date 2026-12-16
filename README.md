@@ -188,6 +188,17 @@ WorkBuddy、DeepSeek Harness、CodeBuddy、CodeArts Agent 等宿主适配和模�
 
 安装方式必须区分宿主原生支持与快捷目录复制。没有官方 CLI 的平台，不使用虚构的统一安装命令。完整步骤、PowerShell 示例、作用域、更新卸载和官方文档链接见 [INSTALL.md](INSTALL.md)。
 
+**官方目录速查：**
+
+| 宿主 | 项目级目录 | 用户级目录 |
+|---|---|---|
+| Codex | `.agents/skills/prd-design-assistant/` | `~/.agents/skills/prd-design-assistant/` |
+| Claude Code | `.claude/skills/prd-design-assistant/` | `~/.claude/skills/prd-design-assistant/` |
+| DeepSeek Harness | `.dsh/skills/prd-design-assistant/`（兼容 `.agents/skills/prd-design-assistant/`） | `~/.dsh/skills/prd-design-assistant/` 或 `~/.agents/skills/prd-design-assistant/` |
+| CodeBuddy Code | `.codebuddy/skills/prd-design-assistant/` | `~/.codebuddy/skills/prd-design-assistant/` |
+| Huawei CodeArts Agent | `.codeartsdoer/skills/prd-design-assistant/` | IDE：`%USERPROFILE%/.codeartsdoer/skills/prd-design-assistant/`；CLI：`~/.codeartsdoer/skills/prd-design-assistant/` |
+| WorkBuddy | 按官方项目 Skill 目录机制 | 默认用户配置目录；推荐 ZIP 导入 |
+
 ## 项目资源
 
 如果希望了解或扩展 Skill，可从以下入口开始：
