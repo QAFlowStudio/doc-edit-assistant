@@ -252,6 +252,11 @@ if not re.search(r"^name:\s*prd-design-assistant\s*$", frontmatter.group(1), re.
     fail("SKILL.md name must be prd-design-assistant")
 if not re.search(r"^description:\s*.+$", frontmatter.group(1), re.MULTILINE):
     fail("SKILL.md must define a non-empty description")
+for metadata_key in ("display_name", "display_name_en", "description_zh", "description_en", "version", "author"):
+    if not re.search(rf"^{metadata_key}:\s*.+$", frontmatter.group(1), re.MULTILINE):
+        fail(f"SKILL.md missing WorkBuddy metadata field: {metadata_key}")
+if not re.search(r"^version:\s*1\.7\.0\s*$", frontmatter.group(1), re.MULTILINE):
+    fail("SKILL.md version metadata must match 1.7.0")
 readme_text = (ROOT / "README.md").read_text(encoding="utf-8")
 for install_path in (
     ".agents/skills/prd-design-assistant/",
