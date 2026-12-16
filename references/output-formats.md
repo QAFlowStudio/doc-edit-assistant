@@ -17,7 +17,7 @@
 
 **统一内容模型、风格与文件格式解耦**是所有输出格式的共同原则：
 
-- Markdown、飞书文档、Word、PDF 和 HTML 必须基于同一份需求内容主稿；需求事实、范围、章节语义、规则、编号逻辑、验收标准、来源和待确认状态保持一致。
+- Markdown、飞书文档、Word、PDF 和 HTML 必须基于同一份文档内容主稿；需求事实、范围、章节语义、规则、编号逻辑、验收标准、来源和待确认状态保持一致。
 - 内容章节遵循所选 L0–L3 模板及 Skill 的统一约束，包括“需求背景”“需求目标”“功能清单”三个必备章节，以及适用的功能详细描述；不得为了某一种格式另造重复章节。
 - 标题层级和编号遵循已选风格：互联网通用风格默认使用“1 / 1.1 / 1.1.1 / 1.1.1.1”；公文风格使用“一、/（一）/1./（1）”。同一份文档不得混用两套编号体系。
 - 表格、列表和段落应保留原有信息关系与语义；因平台展示能力需要拆分表格或调整列表时，不得丢失字段、条件、规则、责任或验收信息。
@@ -52,7 +52,7 @@
 
 ```bash
 python -m pip install -r requirements-export.txt
-python scripts/export_prd.py path/to/需求主稿.md --style internet --formats docx,pdf,html --out-dir dist
+python scripts/export_prd.py path/to/文档主稿.md --style internet --formats docx,pdf,html --out-dir dist
 ```
 
 默认 --style internet；用户明确选择公文版式时使用 --style government。可通过 --formats 只生成所需格式。图片在 DOCX/PDF 中以替代文字和来源引用呈现，HTML 保留图片引用，外部图片是否显示取决于来源可用性。
@@ -105,7 +105,7 @@ CI 自动测试会实际生成两套风格的 DOCX/PDF/HTML 并解析关键内�
 ## 4. 双格式交付
 
 用户需要任意两种或多种格式时：
-1. 先确定唯一的需求内容主稿。
+1. 先确定唯一的文档内容主稿。
 2. 保留相同事实、需求 ID、规则、验收、来源和待确认状态。
 3. 只调整标题、表格和列表等排版。
 4. 对两份输出执行关键内容一致性检查。
@@ -121,7 +121,7 @@ CI 自动测试会实际生成两套风格的 DOCX/PDF/HTML 并解析关键内�
 
 ## 6. Word（.docx）输出与风格映射
 
-用户明确要求 Word 时，使用 `scripts/export_prd.py --formats docx` 从唯一 Markdown 主稿生成可编辑 DOCX。默认使用 `--style internet`；明确选择公文版式时使用 `--style government`。原有 `scripts/generate_word_template.py` 和 `scripts/generate_word_internet_template.py` 仅用于单独生成空白/示例模板，不参与完整 PRD 的默认导出流程。
+用户明确要求 Word 时，使用 `scripts/export_prd.py --formats docx` 从唯一 Markdown 主稿生成可编辑 DOCX。默认使用 `--style internet`；明确选择公文版式时使用 `--style government`。原有 `scripts/generate_word_template.py` 和 `scripts/generate_word_internet_template.py` 仅用于单独生成空白/示例模板，不参与完整文档的默认导出流程。
 
 公文风格模板仅在用户明确选择时使用，借鉴 GB/T 9704—2012 的部分视觉规范；互联网通用风格使用独立模板。两者不得混用。具体字体在目标机器缺失时允许 Word 字体回退，但必须保留东亚字体族设置和字号层级。
 
