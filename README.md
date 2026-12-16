@@ -6,7 +6,7 @@
   <p>将需求描述、调研资料和现有文档转化为清晰、适量、可确认、可验收的产品需求文档。</p>
 
   <p>
-    <img src="https://img.shields.io/badge/Skill-v1.5.3-2563EB" alt="Skill version 1.5.3">
+    <img src="https://img.shields.io/badge/Skill-v1.5.4-2563EB" alt="Skill version 1.5.4">
     <img src="https://img.shields.io/badge/Agent-Codex%20%7C%20Claude%20Code-475569" alt="Codex and Claude Code">
     <img src="https://img.shields.io/badge/Output-Markdown%20%7C%20Feishu%20%7C%20Word%20%7C%20PDF%20%7C%20HTML-0F766E" alt="Markdown, Feishu, Word, PDF and HTML output">
   </p>
@@ -105,7 +105,7 @@ L0/L1 也可能需要 R1/R2，但不会因此自动使用大型模板。材料�
 - **HTML（.html）：** 适合浏览器阅读与网页分发，使用语义化结构和响应式样式。
 - **双/多格式：** 从同一内容主稿派生，事实、编号、规则、验收和待确认项保持一致。
 
-**格式规范边界：** Word（.docx）执行参考 GB/T 9704—2012 的页面、字体、字号和版式要求；飞书、Markdown、PDF 和 HTML 不强制套用该 Word 版式，各自按平台/载体特点进行可读性排版。五种格式共享同一内容主稿，排版差异不得改变需求含义或信息完整性。
+**风格与格式解耦：** 默认采用国内互联网企业通用文档风格，Markdown、飞书、Word、PDF 和 HTML 均遵循同一套标题层级、编号、术语和视觉层次原则。用户可另行选择 Word 公文版式风格；项目/团队模板优先。输出格式只负责承载风格，不决定使用哪套风格。
 
 飞书适配稿是可复制的排版内容，**不代表自动创建或写入飞书云文档**；在线写入取决于宿主平台是否具备相应连接器、授权和文档权限。
 
@@ -170,7 +170,8 @@ L0/L1 也可能需要 R1/R2，但不会因此自动使用大型模板。材料�
 - **质量与输出**
   - [质量评审](references/quality-review.md)
   - [Markdown / 飞书 / Word / PDF / HTML 输出](references/output-formats.md)
-  - [Word 公文版式模板规范](references/word-output.md)
+  - [国内互联网企业通用文档风格（跨格式独立风格）](references/document-style-internet-general.md)
+  - [Word 公文版式风格规范](references/word-output.md)
   - [Word 模板生成脚本](scripts/generate_word_template.py)
 - **模板**
   - [L0 微小变更](templates/micro-change.md)
@@ -220,4 +221,4 @@ L0/L1 也可能需要 R1/R2，但不会因此自动使用大型模板。材料�
 
 ---
 
-当前 Skill 版本：**1.5.3**。详细执行规则以仓库根目录的 [SKILL.md](SKILL.md) 为准。
+当前 Skill 版本：**1.5.4**。详细执行规则以仓库根目录的 [SKILL.md](SKILL.md) 为准。
