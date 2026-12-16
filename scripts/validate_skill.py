@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static repository checks for the prd-design-assistant Skill package and host compatibility."""
+"""Static repository checks for the doc-edit-assistant Skill package and host compatibility."""
 from pathlib import Path
 import json
 import re
@@ -54,7 +54,7 @@ REQUIRED_TEXT = {
         "DeepSeek Harness",
         "CodeBuddy Code",
         "Huawei CodeArts Agent",
-        "npx skills add https://github.com/QAFlowStudio/prd-design-assistant --skill prd-design-assistant -a codearts-agent",
+        "npx skills add https://github.com/QAFlowStudio/doc-edit-assistant --skill doc-edit-assistant -a codearts-agent",
         "官方规范核对清单",
     ],
     "SKILL.md": [
@@ -274,9 +274,9 @@ skill_text = (ROOT / "SKILL.md").read_text(encoding="utf-8")
 frontmatter = re.match(r"^---\s*\n(.*?)\n---\s*\n", skill_text, re.DOTALL)
 if not frontmatter:
     fail("SKILL.md must start with YAML frontmatter")
-if not re.search(r"^name:\s*prd-design-assistant\s*$", frontmatter.group(1), re.MULTILINE):
-    fail("SKILL.md name must be prd-design-assistant")
-if len("prd-design-assistant") > 64 or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", "prd-design-assistant"):
+if not re.search(r"^name:\s*doc-edit-assistant\s*$", frontmatter.group(1), re.MULTILINE):
+    fail("SKILL.md name must be doc-edit-assistant")
+if len("doc-edit-assistant") > 64 or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", "doc-edit-assistant"):
     fail("SKILL.md name violates CodeArts Agent naming constraints")
 description_match = re.search(r"^description:\s*(.+)$", frontmatter.group(1), re.MULTILINE)
 if not description_match or len(description_match.group(1)) > 1024:
@@ -290,16 +290,16 @@ if not re.search(r"^version:\s*1\.9\.0\s*$", frontmatter.group(1), re.MULTILINE)
     fail("SKILL.md version metadata must match 1.9.0")
 readme_text = (ROOT / "README.md").read_text(encoding="utf-8")
 for install_path in (
-    ".agents/skills/prd-design-assistant/",
-    "~/.agents/skills/prd-design-assistant/",
-    ".claude/skills/prd-design-assistant/",
-    "~/.claude/skills/prd-design-assistant/",
-    ".dsh/skills/prd-design-assistant/",
-    ".codebuddy/skills/prd-design-assistant/",
-    "~/.codebuddy/skills/prd-design-assistant/",
-    ".codeartsdoer/skills/prd-design-assistant/",
-    "%USERPROFILE%/.codeartsdoer/skills/prd-design-assistant/",
-    "~/.codeartsdoer/skills/prd-design-assistant/",
+    ".agents/skills/doc-edit-assistant/",
+    "~/.agents/skills/doc-edit-assistant/",
+    ".claude/skills/doc-edit-assistant/",
+    "~/.claude/skills/doc-edit-assistant/",
+    ".dsh/skills/doc-edit-assistant/",
+    ".codebuddy/skills/doc-edit-assistant/",
+    "~/.codebuddy/skills/doc-edit-assistant/",
+    ".codeartsdoer/skills/doc-edit-assistant/",
+    "%USERPROFILE%/.codeartsdoer/skills/doc-edit-assistant/",
+    "~/.codeartsdoer/skills/doc-edit-assistant/",
 ):
     if install_path not in readme_text:
         fail(f"README.md missing supported installation path: {install_path}")
