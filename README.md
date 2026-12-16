@@ -6,8 +6,8 @@
   <p>将需求描述、调研资料和现有文档转化为清晰、适量、可确认、可验收的产品需求文档。</p>
 
   <p>
-    <img src="https://img.shields.io/badge/Skill-v1.7.0-2563EB" alt="Skill version 1.6.0">
-    <img src="https://img.shields.io/badge/Agent-Codex%20%7C%20Claude%20Code%20%7C%20WorkBuddy-475569" alt="Codex and Claude Code">
+    <img src="https://img.shields.io/badge/Skill-v1.7.0-2563EB" alt="Skill version 1.7.0">
+    <img src="https://img.shields.io/badge/Agent-Codex%20%7C%20Claude%20Code%20%7C%20WorkBuddy-475569" alt="Codex, Claude Code, and WorkBuddy">
     <img src="https://img.shields.io/badge/Output-Markdown%20%7C%20Feishu%20%7C%20Word%20%7C%20PDF%20%7C%20HTML-0F766E" alt="Markdown, Feishu, Word, PDF and HTML output">
   </p>
 </div>
