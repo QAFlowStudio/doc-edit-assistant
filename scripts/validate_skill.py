@@ -127,6 +127,18 @@ REQUIRED_TEXT = {
         "test_internet_style_exports_three_real_formats",
         "test_government_style_exports_three_real_formats",
     ],
+    "scripts/package_workbuddy_skill.py": [
+        'rglob("*.md")',
+    ],
+    "scripts/package_deepseek_harness_skill.py": [
+        'rglob("*.md")',
+    ],
+    "scripts/package_codebuddy_skill.py": [
+        'rglob("*.md")',
+    ],
+    "scripts/package_codearts_agent_skill.py": [
+        'rglob("*.md")',
+    ],
     "tests/test_workbuddy_package.py": [
         "test_package_contains_skill_runtime_and_resources",
     ],
