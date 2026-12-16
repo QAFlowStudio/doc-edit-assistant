@@ -171,8 +171,10 @@ description: Turn requirement documents, research materials, drafts, and explici
 
 读取 `references/output-formats.md`：
 - 默认 Markdown（.md）。
+- 用户指定 Word（.docx）时，读取并执行 `references/word-output.md`，使用仓库内置的公文版式风格模板生成可编辑 Word 文档；不得仅把 Markdown 改扩展名。
 - 用户指定飞书时，输出可复制到飞书文档的适配稿。
 - 双格式先生成唯一内容主稿，再调整排版；事实、编号、规则、验收和待确认项必须一致。
+- Word 模板参考 GB/T 9704—2012 的 A4 页面、版心、标题与正文层级等视觉规范，属于 PRD 的公文风格排版，不代表 PRD 是党政机关正式公文，也不宣称满足正式公文全部要素。
 - 当前内置飞书格式是排版适配，不等于自动创建/写入云文档。只有实际具备连接器、授权和文档权限时才可执行写入。
 - 不因格式变化增加需求章节。
 
@@ -232,7 +234,8 @@ description: Turn requirement documents, research materials, drafts, and explici
 - `references/requirement-writing.md`：需求表达与验收
 - `references/ui-field-and-module-spec.md`：页面模块、字段字典、按钮权限、关联文档范围和测试点明确性
 - `references/quality-review.md`：质量门禁
-- `references/output-formats.md`：Markdown/飞书适配
+- `references/output-formats.md`：Markdown/飞书/Word 输出路由
+- `references/word-output.md`：Word 模板版式、生成与校验规范
 - `templates/`：L0–L3 模板
 - `tests/decision-routing-cases.md`：分级回归案例
 - `tests/three-round-interaction-cases.md`：三轮交互回归案例

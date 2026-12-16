@@ -16,6 +16,8 @@ REQUIRED_FILES = [
     "references/workflow-state-transition.md",
     "tests/workflow-state-transition-cases.md",
     "references/output-formats.md",
+    "references/word-output.md",
+    "scripts/generate_word_template.py",
     "references/ui-field-and-module-spec.md",
     "tests/decision-routing-cases.md",
     "tests/page-location-granularity-cases.md",
@@ -261,6 +263,23 @@ if top_numbers != list(range(1, len(top_numbers) + 1)):
 compat_numbers = [int(n) for n in re.findall(r"^## (\d+)\. ", compat_template, re.MULTILINE)]
 if compat_numbers != list(range(1, len(compat_numbers) + 1)):
     fail(f"compatibility template section numbering is not continuous: {compat_numbers}")
+
+# Validate the generated Word template when the CI workflow has built it.
+from zipfile import ZipFile, BadZipFile
+word_template = ROOT / "dist" / "PRD-党政公文风格模板.docx"
+if word_template.exists():
+    try:
+        with ZipFile(word_template) as archive:
+            required_parts = {"[Content_Types].xml", "word/document.xml", "word/styles.xml"}
+            missing_parts = required_parts.difference(archive.namelist())
+            if missing_parts:
+                fail(f"generated Word template missing OOXML parts: {sorted(missing_parts)}")
+            document_xml = archive.read("word/document.xml").decode("utf-8")
+            for marker in ("需求背景", "需求目标", "功能清单", "功能详细描述"):
+                if marker not in document_xml:
+                    fail(f"generated Word template missing required PRD section: {marker}")
+    except BadZipFile:
+        fail("generated Word template is not a valid DOCX package")
 
 print(f"PASS: {len(REQUIRED_FILES)} required files, Markdown links, protocol markers, and {len(cases)} benchmark cases validated.")
 print("NOTE: Static validation only; real multi-turn model behavior requires separate dialogue evaluation.")

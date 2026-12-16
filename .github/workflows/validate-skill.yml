@@ -19,5 +19,15 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.x"
+      - name: Install Word template dependency
+        run: python -m pip install --disable-pip-version-check python-docx
+      - name: Build Word template
+        run: python scripts/generate_word_template.py --output dist/PRD-党政公文风格模板.docx
       - name: Validate Skill structure and references
         run: python scripts/validate_skill.py
+      - name: Upload Word template artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: prd-word-template
+          path: dist/PRD-党政公文风格模板.docx
+          if-no-files-found: error

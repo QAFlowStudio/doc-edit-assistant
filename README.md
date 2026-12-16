@@ -6,7 +6,7 @@
   <p>将需求描述、调研资料和现有文档转化为清晰、适量、可确认、可验收的产品需求文档。</p>
 
   <p>
-    <img src="https://img.shields.io/badge/Skill-v1.4.5-2563EB" alt="Skill version 1.4.5">
+    <img src="https://img.shields.io/badge/Skill-v1.5.0-2563EB" alt="Skill version 1.5.0">
     <img src="https://img.shields.io/badge/Agent-Codex%20%7C%20Claude%20Code-475569" alt="Codex and Claude Code">
     <img src="https://img.shields.io/badge/Output-Markdown%20%7C%20Feishu-0F766E" alt="Markdown and Feishu-ready output">
   </p>
@@ -100,7 +100,8 @@ L0/L1 也可能需要 R1/R2，但不会因此自动使用大型模板。材料�
 
 - **Markdown：** 默认格式，适合 Git 版本管理、差异比较和 AI Agent 读取。
 - **飞书适配稿：** 提供便于复制到飞书文档的标题、段落和表格排版。
-- **双格式：** 从同一内容主稿派生，事实、编号、规则、验收和待确认项保持一致。
+- **Word（.docx）：** 内置公文版式风格模板，适合正式评审、归档和跨部门流转。
+- **双/多格式：** 从同一内容主稿派生，事实、编号、规则、验收和待确认项保持一致。
 
 飞书适配稿是可复制的排版内容，**不代表自动创建或写入飞书云文档**；在线写入取决于宿主平台是否具备相应连接器、授权和文档权限。
 
@@ -164,7 +165,9 @@ L0/L1 也可能需要 R1/R2，但不会因此自动使用大型模板。材料�
   - [页面、字段与权限](references/ui-field-and-module-spec.md)
 - **质量与输出**
   - [质量评审](references/quality-review.md)
-  - [Markdown / 飞书输出](references/output-formats.md)
+  - [Markdown / 飞书 / Word 输出](references/output-formats.md)
+  - [Word 公文版式模板规范](references/word-output.md)
+  - [Word 模板生成脚本](scripts/generate_word_template.py)
 - **模板**
   - [L0 微小变更](templates/micro-change.md)
   - [L1 小型需求](templates/small-feature.md)
