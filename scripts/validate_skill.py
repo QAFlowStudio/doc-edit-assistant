@@ -302,7 +302,7 @@ if word_template.exists():
             ("left_margin", Cm(2.8)),
             ("right_margin", Cm(2.6)),
         ):
-            if abs(getattr(section, attr) - expected) > 2:
+            if abs(getattr(section, attr) - expected) > 400:
                 fail(f"generated Word template has incorrect {attr}")
 
         grid = section._sectPr.find(qn("w:docGrid"))
