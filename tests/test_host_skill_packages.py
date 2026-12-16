@@ -18,11 +18,11 @@ class HostSkillPackageTests(unittest.TestCase):
                 check=True, capture_output=True, text=True,
             )
             self.assertTrue(output.is_file())
-            if archive_name == "prd-design-assistant-codearts-agent.zip":
+            if archive_name == "doc-edit-assistant-codearts-agent.zip":
                 self.assertLessEqual(output.stat().st_size, 5 * 1024 * 1024)
             with ZipFile(output) as archive:
                 names = set(archive.namelist())
-                prefix = "prd-design-assistant/"
+                prefix = "doc-edit-assistant/"
                 skill_text = archive.read(prefix + "SKILL.md").decode("utf-8")
             for required in (
                 "SKILL.md",
@@ -33,7 +33,7 @@ class HostSkillPackageTests(unittest.TestCase):
                 "templates/standard-requirement.md",
             ):
                 self.assertIn(prefix + required, names)
-            self.assertIn("name: prd-design-assistant", skill_text)
+            self.assertIn("name: doc-edit-assistant", skill_text)
             self.assertIn("description:", skill_text)
             self.assertIn("version: 1.9.0", skill_text)
             self.assertFalse(any(name.startswith(prefix + "tests/") for name in names))
@@ -44,17 +44,17 @@ class HostSkillPackageTests(unittest.TestCase):
         content = (ROOT / "INSTALL.md").read_text(encoding="utf-8")
         for marker in (
             "Codex",
-            ".agents/skills/prd-design-assistant/",
+            ".agents/skills/doc-edit-assistant/",
             "Claude Code",
-            ".claude/skills/prd-design-assistant/",
+            ".claude/skills/doc-edit-assistant/",
             "WorkBuddy",
-            "prd-design-assistant-workbuddy.zip",
+            "doc-edit-assistant-workbuddy.zip",
             "DeepSeek Harness",
             ".dsh/skills/",
             "CodeBuddy Code",
-            ".codebuddy/skills/prd-design-assistant/",
+            ".codebuddy/skills/doc-edit-assistant/",
             "Huawei CodeArts Agent",
-            "npx skills add https://github.com/QAFlowStudio/prd-design-assistant --skill prd-design-assistant -a codearts-agent",
+            "npx skills add https://github.com/QAFlowStudio/doc-edit-assistant --skill doc-edit-assistant -a codearts-agent",
             "官方规范核对清单",
         ):
             self.assertIn(marker, content)
@@ -62,21 +62,21 @@ class HostSkillPackageTests(unittest.TestCase):
     def test_deepseek_harness_package(self):
         self._assert_package(
             "package_deepseek_harness_skill.py",
-            "prd-design-assistant-deepseek-harness.zip",
+            "doc-edit-assistant-deepseek-harness.zip",
             ".dsh/skills/",
         )
 
     def test_codearts_agent_package(self):
         self._assert_package(
             "package_codearts_agent_skill.py",
-            "prd-design-assistant-codearts-agent.zip",
+            "doc-edit-assistant-codearts-agent.zip",
             ".codeartsdoer/skills/",
         )
 
     def test_codebuddy_package(self):
         self._assert_package(
             "package_codebuddy_skill.py",
-            "prd-design-assistant-codebuddy.zip",
+            "doc-edit-assistant-codebuddy.zip",
             ".codebuddy/skills/",
         )
 
