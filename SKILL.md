@@ -1,6 +1,19 @@
 ---
 name: prd-design-assistant
-description: Turn requirement documents, research materials, drafts, and explicit ideas into right-sized product requirements. Decide requirement complexity and research depth, guide users through three structured feedback rounds, select a minimal sufficient template, and deliver quality-reviewed requirements in Markdown, Feishu-ready content, Word, PDF, or HTML when the host environment supports the requested output; never invent facts or drift into technical design.
+description: Turn requirement documents, research materials, drafts, and explicit ideas into right-sized product requirements. Decide complexity and research depth, guide three feedback rounds, and deliver quality-reviewed Markdown, Feishu-ready content, Word, PDF, or HTML when the host supports the required tools.
+display_name: PRD 需求设计助手
+display_name_en: PRD Design Assistant
+description_zh: 从需求描述和资料中设计结构清晰、可确认、可验收的产品需求文档，支持三轮共创与多格式导出。
+description_en: Design clear, reviewable product requirements from user inputs and source materials, with structured feedback and multi-format export.
+examples_zh:
+  - 根据业务想法梳理问题，经过三轮澄清形成 PRD
+  - 评审现有 PRD，检查业务规则、流程、权限和验收
+  - 将同一份 Markdown 需求主稿导出为 Word、PDF 和 HTML
+examples_en:
+  - Turn a product idea into a reviewed PRD through three feedback rounds
+  - Review an existing PRD for rules, workflows, permissions, and acceptance criteria
+version: 1.7.0
+author: QAFlowStudio
 ---
 
 # PRD Design Assistant（智能 PRD 设计助手）
@@ -183,6 +196,26 @@ description: Turn requirement documents, research materials, drafts, and explici
 - 双格式/多格式先生成唯一内容主稿，再分别渲染；事实、章节语义、编号逻辑、规则、验收和待确认项必须一致，不得因格式变化而补造或删改需求含义。
 - Word 公文版式模板参考 GB/T 9704—2012 的部分视觉规范，属于可选 PRD 公文风格，不代表 PRD 是党政机关正式公文，也不宣称满足正式公文全部要素。互联网通用风格使用独立 Word 模板，不套用该公文版式。
 - 不因格式变化增加需求章节。
+
+### 10.1 宿主环境适配
+
+本 Skill 的需求设计规则与模型厂商无关；文件读取、Skill 加载、Shell/Python 执行、依赖安装和文件写入由宿主提供。不得将模型名称等同于宿主能力。
+
+- Codex / Claude Code：按 README 中的平台目录安装完整 Skill。
+- WorkBuddy：按 `references/host-runtime-compatibility.md` 打包并通过「专家 → 技能 → 添加技能 → 上传技能」导入；WorkBuddy 所需 Frontmatter 元数据已在本文件中声明。
+- WorkBuddy 的参考资料应通过 `@references/xxx.md` 显式引用；运行脚本前确认项目目录授权、Bash/Python 可用和导出依赖状态。
+- DeepSeek、混元、GLM、Kimi、MiniMax 等属于模型，不是 Skill 宿主。模型选择不替代文件系统、命令执行和工具回传能力。
+- 新增或更新 Skill 后，在 WorkBuddy 中启用并新建会话，再检查 Skill 是否加载。模型/宿主切换后，使用 `tests/runtime/README.md` 相同用例验收。
+
+WorkBuddy 参考资料加载入口：
+
+- `@references/host-runtime-compatibility.md`
+- `@references/three-round-interaction.md`
+- `@references/decision-routing.md`
+- `@references/output-formats.md`
+- `@references/quality-review.md`
+
+宿主差异、安装方式、权限边界和国内模型测试建议详见 `references/host-runtime-compatibility.md`。不具备文件执行权限时，仍可完成文本需求设计，但必须明确不能生成实际 DOCX/PDF/HTML 文件。
 
 ## 11. 文档质量门禁（强制）
 
