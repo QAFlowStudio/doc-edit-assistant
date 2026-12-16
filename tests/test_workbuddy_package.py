@@ -12,7 +12,7 @@ PACKAGER = ROOT / "scripts" / "package_workbuddy_skill.py"
 class WorkBuddyPackageTests(unittest.TestCase):
     def test_package_contains_skill_runtime_and_resources(self):
         with tempfile.TemporaryDirectory() as temp:
-            output = Path(temp) / "prd-design-assistant-workbuddy.zip"
+            output = Path(temp) / "doc-edit-assistant-workbuddy.zip"
             subprocess.run(
                 [sys.executable, str(PACKAGER), "--output", str(output)],
                 check=True, capture_output=True, text=True,
@@ -20,8 +20,8 @@ class WorkBuddyPackageTests(unittest.TestCase):
             self.assertTrue(output.is_file())
             with ZipFile(output) as archive:
                 names = set(archive.namelist())
-                skill_text = archive.read("prd-design-assistant/SKILL.md").decode("utf-8")
-            prefix = "prd-design-assistant/"
+                skill_text = archive.read("doc-edit-assistant/SKILL.md").decode("utf-8")
+            prefix = "doc-edit-assistant/"
             for required in (
                 "SKILL.md",
                 "requirements-export.txt",
@@ -31,7 +31,7 @@ class WorkBuddyPackageTests(unittest.TestCase):
                 "templates/standard-requirement.md",
             ):
                 self.assertIn(prefix + required, names)
-            for metadata in ("display_name: PRD 需求设计助手", "description_zh:", "version: 1.9.0", "author: QAFlowStudio"):
+            for metadata in ("display_name: 文档编辑助手", "description_zh:", "version: 1.9.0", "author: QAFlowStudio"):
                 self.assertIn(metadata, skill_text)
             self.assertFalse(any(name.startswith(prefix + "tests/") for name in names))
             self.assertFalse(any(name.startswith(prefix + ".github/") for name in names))
