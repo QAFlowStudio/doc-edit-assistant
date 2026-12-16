@@ -6,7 +6,7 @@
   <p>将需求描述、调研资料和现有文档转化为清晰、适量、可确认、可验收的产品需求文档。</p>
 
   <p>
-    <img src="https://img.shields.io/badge/Skill-v1.5.1-2563EB" alt="Skill version 1.5.1">
+    <img src="https://img.shields.io/badge/Skill-v1.5.2-2563EB" alt="Skill version 1.5.2">
     <img src="https://img.shields.io/badge/Agent-Codex%20%7C%20Claude%20Code-475569" alt="Codex and Claude Code">
     <img src="https://img.shields.io/badge/Output-Markdown%20%7C%20Feishu%20%7C%20Word-0F766E" alt="Markdown, Feishu and Word output">
   </p>
@@ -102,6 +102,8 @@ L0/L1 也可能需要 R1/R2，但不会因此自动使用大型模板。材料�
 - **飞书适配稿：** 提供便于复制到飞书文档的标题、段落和表格排版。
 - **Word（.docx）：** 内置公文版式风格模板，适合正式评审、归档和跨部门流转。
 - **双/多格式：** 从同一内容主稿派生，事实、编号、规则、验收和待确认项保持一致。
+
+**格式规范边界：** Word（.docx）执行参考 GB/T 9704—2012 的页面、字体、字号和版式要求；飞书文档与 Markdown 不设字体、字号、行距或页边距要求，使用各自平台的原生样式表达统一标题层级、章节结构和编号逻辑。三种格式共享同一内容主稿，排版差异不得改变需求含义或信息完整性。
 
 飞书适配稿是可复制的排版内容，**不代表自动创建或写入飞书云文档**；在线写入取决于宿主平台是否具备相应连接器、授权和文档权限。
 
@@ -216,4 +218,4 @@ L0/L1 也可能需要 R1/R2，但不会因此自动使用大型模板。材料�
 
 ---
 
-当前 Skill 版本：**1.5.1**。详细执行规则以仓库根目录的 [SKILL.md](SKILL.md) 为准。
+当前 Skill 版本：**1.5.2**。详细执行规则以仓库根目录的 [SKILL.md](SKILL.md) 为准。
