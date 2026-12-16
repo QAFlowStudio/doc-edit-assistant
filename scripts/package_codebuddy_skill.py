@@ -18,7 +18,7 @@ INCLUDE = (
 def package_files():
     files = [ROOT / item for item in INCLUDE]
     for folder in ("references", "templates"):
-        files.extend(sorted((ROOT / folder).glob("*.md")))
+        files.extend(sorted((ROOT / folder).rglob("*.md")))
     missing = [str(path.relative_to(ROOT)) for path in files if not path.is_file()]
     if missing:
         raise FileNotFoundError(f"Missing Skill package files: {missing}")
