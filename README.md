@@ -153,73 +153,44 @@ L0/L1 也可能需要 R1/R2，但不会因此自动使用大型模板。材料�
   </tr>
 </table>
 
-## 文档导航
+## 安装
 
-- **执行入口**
-  - [SKILL.md](SKILL.md)：完整执行规范、主流程和强制约束。
-  - [CHANGELOG.md](CHANGELOG.md)：版本变更记录。
-- **决策与交互**
-  - [三轮交互协议](references/three-round-interaction.md)
-  - [需求分级与调研决策](references/decision-routing.md)
-  - [需求分析与追溯](references/analysis-and-traceability.md)
-- **需求设计规范**
-  - [现有需求文档评审与修订](references/document-review-and-rewrite.md)
-  - [流程与状态流转](references/workflow-state-transition.md)
-  - [需求表达与验收](references/requirement-writing.md)
-  - [页面、字段与权限](references/ui-field-and-module-spec.md)
-- **质量与输出**
-  - [质量评审](references/quality-review.md)
-  - [Markdown / 飞书 / Word / PDF / HTML 输出](references/output-formats.md)
-  - [国内互联网企业通用文档风格（跨格式独立风格）](references/document-style-internet-general.md)
-  - [Word 公文版式风格规范](references/word-output.md)
-  - [国内互联网通用风格 Word 模板生成脚本](scripts/generate_word_internet_template.py)
-  - [公文风格 Word 模板生成脚本](scripts/generate_word_template.py)
-- **模板**
-  - [L0 微小变更](templates/micro-change.md)
-  - [L1 小型需求](templates/small-feature.md)
-  - [L2 标准需求](templates/standard-requirement.md)
-  - [L3 复杂项目](templates/complex-initiative.md)
-  - [历史兼容模板](templates/requirements-document-template.md)（非默认模板）
-- **回归评测**
-  - [分级与模板路由案例](tests/decision-routing-cases.md)
-  - [三轮交互案例](tests/three-round-interaction-cases.md)
-  - [流程与状态流转案例](tests/workflow-state-transition-cases.md)
-  - [页面定位粒度专项案例](tests/page-location-granularity-cases.md)
-  - [结构化评测基准](tests/evaluation/benchmark-cases.json)
-  - [评测记录模板](tests/evaluation/scorecard.md)
+本仓库同时支持 **Codex** 和 **Claude Code**。两个平台共用同一份 Skill，不需要维护不同版本。
 
-## 安装与平台兼容
-
-同一份 Skill 内容同时面向 **Codex** 和 **Claude Code**，共用 `SKILL.md`、references 和 templates，不维护两套分叉版本。
-
-| 平台 | 项目级目录 | 个人级目录 |
+| 平台 | 项目级安装目录 | 个人级安装目录 |
 |---|---|---|
 | Codex | `.agents/skills/prd-design-assistant/` | `~/.agents/skills/prd-design-assistant/` |
 | Claude Code | `.claude/skills/prd-design-assistant/` | `~/.claude/skills/prd-design-assistant/` |
 
-安装时将仓库完整克隆或复制到对应目录，保留 `SKILL.md`、`references/`、`templates/` 等文件结构，然后重新加载或启动会话，通过 `prd-design-assistant` 调用。
+将仓库完整克隆或复制到对应目录，保留 `SKILL.md`、`references/` 和 `templates/` 等目录结构，然后重新加载或启动会话即可调用。
 
-**兼容性说明：** 两个平台共用通用的 Skill 指令。文件读写、联网及文档连接器能力取决于宿主平台的工具、权限和会话配置。仓库静态检查通过不代表已完成两端真实运行时测试。
+**运行说明：** Skill 的文件读写、联网及外部文档连接能力，取决于宿主平台提供的工具、权限和会话配置。仓库静态检查通过不等于已完成所有平台的真实运行时验证。
 
-## 仓库结构
+## 项目资源
+
+如果希望了解或扩展 Skill，可从以下入口开始：
+
+- [SKILL.md](SKILL.md)：执行入口，包含完整工作流程、决策规则和行为约束。
+- [需求模板](templates/)：L0–L3 不同复杂度的需求文档模板。
+- [设计规范](references/)：需求分析、交互、流程、质量评审和输出规范。
+- [评测用例](tests/)：用于检查分级路由、需求交互和文档质量的回归案例。
+- [CHANGELOG.md](CHANGELOG.md)：版本更新与变更记录。
+
+## 项目结构
 
 ```text
 .
-├── SKILL.md
-├── README.md
-├── CHANGELOG.md
-├── examples/
-├── references/
-├── templates/
-├── tests/
-│   └── evaluation/
-├── scripts/
-│   └── validate_skill.py
-└── .github/
-    └── workflows/
-        └── validate-skill.yml
+├── SKILL.md                         # Skill 执行入口
+├── README.md                        # 项目说明
+├── CHANGELOG.md                     # 版本记录
+├── references/                      # 需求设计与质量规范
+├── templates/                       # L0–L3 需求模板
+├── tests/                            # 回归案例与评测基准
+├── examples/                         # 示例材料
+├── scripts/                          # 模板生成与校验脚本
+└── .github/workflows/                # CI 自动检查
 ```
 
 ---
 
-当前 Skill 版本：**1.5.4**。详细执行规则以仓库根目录的 [SKILL.md](SKILL.md) 为准。
+**当前版本：1.5.4** · 详细执行规则以 [SKILL.md](SKILL.md) 为准。
