@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- 将项目/Skill 名称统一为 `doc-edit-assistant`（Doc Edit Assistant）；保留既有 PRD 需求设计能力、流程与输出行为。
+
 ## [1.9.0] - 2026-12-16
 
 ### Added
