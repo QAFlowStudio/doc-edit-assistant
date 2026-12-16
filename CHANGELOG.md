@@ -9,7 +9,9 @@
 - 新增 CodeArts Agent 运行时验收用例，覆盖 Skill 发现、资源读取、三轮交互和多格式导出。
 
 ### Changed
-- 将宿主适配矩阵扩展至 CodeArts Agent，继续保持一份核心 Skill 与多宿主安装包。
+- 新增统一 INSTALL.md，按官方文档核对六类宿主的 Skill 目录、Frontmatter 约束、安装作用域、原生安装方式、快捷命令及验证/更新/卸载流程。
+- 区分平台官方安装能力与 Git clone 目录快捷部署；明确 WorkBuddy ZIP 导入和 CodeArts Agent 官方 npx 安装方式。
+- README 与宿主兼容指南改为引用统一安装指南，修正 CodeBuddy、WorkBuddy 和 DeepSeek Harness 官方文档链接。
 - 版本元数据和现有宿主安装包测试同步升级至 1.9.0。
 
 ### Fixed
