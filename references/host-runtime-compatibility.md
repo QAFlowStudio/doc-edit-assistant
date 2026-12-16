@@ -1,5 +1,7 @@
 # 宿主环境与国内模型兼容指南
 
+> **安装说明入口：** 各宿主官方目录、元数据约束、快捷安装命令、项目/用户作用域及安装验证统一维护在 [INSTALL.md](../INSTALL.md)。本文件侧重运行时能力、权限和验收，不重复维护易失效的安装命令。
+
 ## 1. 适配原则：模型与宿主分离
 
 本 Skill 的核心需求分析、三轮交互、模板路由和质量门禁与模型厂商无关。运行时由宿主（Agent Host）提供，模型只负责理解、推理和决定是否调用工具。
@@ -12,12 +14,12 @@
 
 ## 2. WorkBuddy 适配（首个国内宿主）
 
-WorkBuddy 官方 Skill 规范支持 Markdown + YAML Frontmatter，并允许 Skill 包包含 references/、scripts/ 和 templates/。Skill 中可通过 @references/xxx.md 引用补充资料，脚本通过 Bash 工具执行。
+WorkBuddy 官方支持上传本地 Skill 包，也提供技能市场的一键安装入口。上传/创建的技能默认保存在用户配置目录；仅当前项目使用的技能可放在工作目录下的项目 Skill 目录。官方导入和安全检查流程以 [WorkBuddy Skills 文档](https://www.workbuddy.ai/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills) 为准。
 
 ### 安装
 
-1. 从 CI 产物中取得 prd-design-assistant-workbuddy.zip，或从源码根目录按本指南打包。
-2. 打开 WorkBuddy，进入「专家 → 技能 → 添加技能 → 上传技能」，选择 ZIP 技能包。
+1. 从 CI 产物中取得 prd-design-assistant-workbuddy.zip，或从源码根目录执行 `python scripts/package_workbuddy_skill.py --output dist/prd-design-assistant-workbuddy.zip`。
+2. 打开 WorkBuddy 的 Skills/技能页面，选择 Add Skill → Upload Skill，选择 ZIP 技能包。
 3. 在「已安装」中确认 PRD Design Assistant 已启用。
 4. 新建会话，要求 WorkBuddy 说明已加载的 Skill 名称、版本和工作流程。
 5. 将项目目录授权给 WorkBuddy；需要导出文件时，确认允许执行 Python / Bash 命令。
@@ -68,7 +70,7 @@ python scripts/export_prd.py 需求主稿.md --style internet --formats docx,pdf
 
 ## 3. DeepSeek Harness 适配
 
-DeepSeek Harness 是 DeepSeek AI 的 Agent Harness/运行框架，不能与 DeepSeek 模型或 API 混为一谈。Harness 官方本地 Skill Provider 支持目录包 `<name>/SKILL.md`，Frontmatter 必须包含 `name` 和 `description`；当前 Skill 已具备这两个字段。
+DeepSeek Harness 是 DeepSeek AI 的 Agent Harness/运行框架，不能与 DeepSeek 模型或 API 混为一谈。Harness 官方本地 Skill Provider 支持目录包 `<name>/SKILL.md`，Frontmatter 必须包含 `name` 和 `description`；当前 Skill 已具备这两个字段。官方扫描目录及快捷安装命令见 [INSTALL.md](../INSTALL.md)。
 
 ### 安装位置
 
@@ -102,7 +104,7 @@ DeepSeek Harness 是 DeepSeek AI 的 Agent Harness/运行框架，不能与 Deep
 
 ## 4. CodeBuddy Code 适配
 
-CodeBuddy Code 官方 Skills 文档支持标准 `SKILL.md` + YAML Frontmatter，并支持 `scripts/`、`references/`、`assets/` 等打包资源。项目级和用户级目录分别为：
+CodeBuddy Code 官方 Skills 文档支持标准 `SKILL.md` + YAML Frontmatter，并支持 `scripts/`、`references/`、`assets/` 等打包资源。官方定义的是原生目录发现机制；本项目的 Git clone 命令属于向该目录部署文件的快捷方式，不是 CodeBuddy 专属安装 CLI。项目级和用户级目录分别为：
 
 - 项目级：`.codebuddy/skills/prd-design-assistant/`
 - 用户级：`~/.codebuddy/skills/prd-design-assistant/`
@@ -132,7 +134,7 @@ CodeBuddy Code 官方 Skills 文档支持标准 `SKILL.md` + YAML Frontmatter，
 
 ## 5. 华为云 CodeArts Agent（码道）适配
 
-CodeArts Agent 原生支持 Skill：Skill 是包含必需 `SKILL.md` 与可选 `scripts/`、`references/`、`assets/` 的目录包。Frontmatter 必须包含 `name` 和 `description`；本 Skill 已满足。IDE 支持本地项目级/个人级 Skill、ZIP 导入、技能市场和斜杠命令调用；CLI 也提供项目级与个人级技能目录。
+CodeArts Agent 原生支持 Skill：Skill 是包含必需 `SKILL.md` 与可选 `scripts/`、`references/`、`assets/` 的目录包。Frontmatter 必须包含 `name` 和 `description`；`name` 需与目录名一致，且遵循平台字符/长度限制；`description` 不超过 1024 字符。IDE 支持本地项目级/个人级 Skill、ZIP 导入、技能市场和斜杠命令调用；官方也明确支持 `npx skills add ... -a codearts-agent` 快捷安装。完整命令见 [INSTALL.md](../INSTALL.md)。
 
 ### IDE 安装
 
@@ -231,13 +233,13 @@ WorkBuddy 官方支持通过模型配置界面添加、编辑和删除自定义�
 ## 9. 官方参考
 
 - WorkBuddy 技能基础结构与脚本规范：https://open.workbuddy.cn/docs/skill
-- WorkBuddy 技能安装与管理：https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market
+- WorkBuddy 技能安装与管理：https://www.workbuddy.ai/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills
 - WorkBuddy 模型配置、内置/自定义模型及数据流向：https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Model
 - WorkBuddy 连接器与 CLI runtime（仅适用于对应 Connector 场景）：https://open.workbuddy.cn/docs/connector
 - DeepSeek Harness Skill Filesystem：https://github.com/deepseek-ai/deepseek-harness/tree/master/packages/skill/skill-filesystem
-- DeepSeek Harness Skills 子系统与本地发现目录：https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/skills.md
-- CodeBuddy Code Skills：https://www.codebuddy.cn/docs/cli/skills
-- CodeBuddy IDE Skills：https://www.codebuddy.cn/docs/ide/Features/Skills
+- DeepSeek Harness Skills 子系统与本地发现目录：https://deepseek-harness.github.io/deepseek-harness/reference/subsystems/skills
+- CodeBuddy Code Skills：https://www.codebuddy.ai/docs/zh/cli/skills
+- CodeBuddy IDE Skills：https://www.codebuddy.ai/docs/ide/Features/Skills
 - 华为云 CodeArts Agent IDE Skills：https://support.huaweicloud.com/usermanual-codeartsagent/codeartsagent_ug_0024.html
 - 华为云 CodeArts Agent 桌面端/网页端 Skills：https://support.huaweicloud.com/usermanual-codeartsdesktop/desktop_0014.html
 - 华为云 CodeArts CLI Skills：https://support.huaweicloud.com/usermanual-cli/codeartsagent_cli_0019.html
