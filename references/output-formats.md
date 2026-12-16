@@ -38,17 +38,26 @@
 
 ## 2.2 规范支持与仓库内置生成能力边界
 
-本规范定义目标输出行为，不代表仓库为每种格式都内置了独立导出器。应区分“格式规范已定义”“仓库脚本可生成模板”和“宿主环境可生成最终文件”：
+仓库现已提供统一的 Markdown 主稿导出器 scripts/export_prd.py，可将同一份 .md 主稿实际生成 DOCX、PDF 和 HTML。
 
 | 格式/能力 | 仓库当前具备的能力 | 最终交付边界 |
 |---|---|---|
-| Markdown | 定义完整输出规则；可直接生成文本内容 | 可直接交付 `.md` 内容/文件，文件写入仍取决于宿主工具 |
-| 飞书 | 定义可复制粘贴的适配规则 | 不内置飞书云文档 API 写入；在线创建/更新依赖连接器、授权和文档权限 |
-| Word（.docx） | 两个 Python 脚本分别生成公文风格、互联网通用风格模板骨架；CI 校验模板结构和版式 | 脚本不负责将实际 PRD 主稿自动填入模板；最终 `.docx` 生成/填充依赖宿主 Agent 的 DOCX 工具 |
-| PDF（.pdf） | 定义分页、可检索性和风格映射规范 | 仓库没有专用 PDF 导出脚本；实际生成依赖宿主环境的 PDF/文档转换工具 |
-| HTML（.html） | 定义语义化、响应式和资源依赖规范 | 仓库没有专用 HTML 导出脚本；实际生成依赖宿主环境的 HTML/文件写入能力 |
+| Markdown | 直接生成/编辑内容主稿 | 可交付 .md 内容或文件 |
+| 飞书 | 提供可复制粘贴的适配规则 | 云文档写入仍依赖连接器和授权 |
+| Word（.docx） | scripts/export_prd.py 从 Markdown 主稿生成完整可编辑 DOCX | 需要安装 requirements-export.txt；原有两个 Word 脚本仅生成空白/示例模板 |
+| PDF（.pdf） | ReportLab 生成中文可检索 PDF | 需要安装 requirements-export.txt |
+| HTML（.html） | 生成 UTF-8、语义化、响应式 HTML，CSS 内嵌 | 图片保留原始引用，不自动下载或嵌入 |
 
-如果宿主环境不具备目标格式的生成工具，不得声称已生成文件或仅修改扩展名伪装格式。应交付当前环境确实能够提供的内容/模板，并明确说明尚未生成的文件及能力限制。CI 通过只证明仓库静态规则和内置 Word 模板检查通过，不代表所有格式都完成端到端导出验证或真实 Agent 对话评测。
+命令示例：
+
+```bash
+python -m pip install -r requirements-export.txt
+python scripts/export_prd.py path/to/需求主稿.md --style internet --formats docx,pdf,html --out-dir dist
+```
+
+默认 --style internet；用户明确选择公文版式时使用 --style government。可通过 --formats 只生成所需格式。图片在 DOCX/PDF 中以替代文字和来源引用呈现，HTML 保留图片引用，外部图片是否显示取决于来源可用性。
+
+CI 自动测试会实际生成两套风格的 DOCX/PDF/HTML 并解析关键内容，但不代表 Codex、Claude Code 的真实 Agent 对话已经通过。
 
 ## 2. Markdown（原生交付格式）
 
