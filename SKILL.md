@@ -301,6 +301,7 @@ PRD 按 `references/three-round-interaction.md` 执行；技术方案和测试�
 
 按任务需要读取：
 - `references/three-round-interaction.md`：三轮人机交互、决策台账和轮次门禁
+- `references/document-delivery-preferences.md`：技术方案与测试报告正式分析前的交付偏好确认
 - `references/decision-routing.md`：输入、复杂度、调研深度和模板路由
 - `references/analysis-and-traceability.md`：分析维度与追溯
 - `references/document-review-and-rewrite.md`：现有需求文档的优缺点评审、跨章节一致性检查和证据化修订
