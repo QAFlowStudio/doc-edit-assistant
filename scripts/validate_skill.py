@@ -202,12 +202,16 @@ REQUIRED_TEXT = {
         "六维复杂度评分",
         "强制风险升级",
         "技术方案质量门禁",
+        "文档结构与表达基线",
+        "结论先行",
         "PROPOSED",
     ],
     "references/test-report-routing.md": [
         "六维复杂度评分",
         "强制风险升级",
         "执行证据与统计口径（强制）",
+        "文档结构与表达基线",
+        "摘要先行",
         "PASS",
         "FAIL",
         "BLOCKED",
@@ -375,8 +379,8 @@ if not re.search(r"^description:\s*.+$", frontmatter.group(1), re.MULTILINE):
 for metadata_key in ("display_name", "display_name_en", "description_zh", "description_en", "version", "author"):
     if not re.search(rf"^{metadata_key}:\s*.+$", frontmatter.group(1), re.MULTILINE):
         fail(f"SKILL.md missing host display metadata field: {metadata_key}")
-if not re.search(r"^version:\s*2\.0\.0\s*$", frontmatter.group(1), re.MULTILINE):
-    fail("SKILL.md version metadata must match 2.0.0")
+if not re.search(r"^version:\s*2\.1\.0\s*$", frontmatter.group(1), re.MULTILINE):
+    fail("SKILL.md version metadata must match 2.1.0")
 readme_text = (ROOT / "README.md").read_text(encoding="utf-8")
 for install_path in (
     ".agents/skills/doc-edit-assistant/",
