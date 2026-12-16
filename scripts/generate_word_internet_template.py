@@ -144,7 +144,7 @@ def build(path: Path):
 
     doc.core_properties.title = "产品需求文档（国内互联网企业通用风格）"
     doc.core_properties.subject = "PRD Word 模板；独立互联网通用文档风格"
-    doc.core_properties.author = "PRD Design Assistant"
+    doc.core_properties.author = "Doc Edit Assistant"
     path.parent.mkdir(parents=True, exist_ok=True)
     doc.save(path)
 
