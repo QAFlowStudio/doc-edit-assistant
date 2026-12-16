@@ -100,7 +100,7 @@ L0/L1 也可能需要 R1/R2，但不会因此自动使用大型模板。材料�
 
 - **Markdown：** 默认格式，适合 Git 版本管理、差异比较和 AI Agent 读取。
 - **飞书适配稿：** 提供便于复制到飞书文档的标题、段落和表格排版。
-- **Word（.docx）：** 内置公文版式风格模板，适合正式评审、归档和跨部门流转。
+- **Word（.docx）：** 提供国内互联网通用风格与可选公文版式两套独立模板，按已选风格生成。
 - **PDF（.pdf）：** 适合稳定分享、归档和打印，采用清晰分页与通用阅读排版。
 - **HTML（.html）：** 适合浏览器阅读与网页分发，使用语义化结构和响应式样式。
 - **双/多格式：** 从同一内容主稿派生，事实、编号、规则、验收和待确认项保持一致。
@@ -172,7 +172,8 @@ L0/L1 也可能需要 R1/R2，但不会因此自动使用大型模板。材料�
   - [Markdown / 飞书 / Word / PDF / HTML 输出](references/output-formats.md)
   - [国内互联网企业通用文档风格（跨格式独立风格）](references/document-style-internet-general.md)
   - [Word 公文版式风格规范](references/word-output.md)
-  - [Word 模板生成脚本](scripts/generate_word_template.py)
+  - [国内互联网通用风格 Word 模板生成脚本](scripts/generate_word_internet_template.py)
+  - [公文风格 Word 模板生成脚本](scripts/generate_word_template.py)
 - **模板**
   - [L0 微小变更](templates/micro-change.md)
   - [L1 小型需求](templates/small-feature.md)
