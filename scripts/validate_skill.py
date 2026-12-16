@@ -20,6 +20,12 @@ REQUIRED_FILES = [
     "references/document-style-internet-general.md",
     "scripts/generate_word_template.py",
     "scripts/generate_word_internet_template.py",
+    "scripts/export_prd.py",
+    "requirements-export.txt",
+    "requirements-test.txt",
+    "tests/test_export_prd.py",
+    "tests/fixtures/sample-prd.md",
+    "tests/runtime/README.md",
     "references/ui-field-and-module-spec.md",
     "tests/decision-routing-cases.md",
     "tests/page-location-granularity-cases.md",
@@ -47,22 +53,32 @@ REQUIRED_TEXT = {
         "操作者/角色",
         "流程与状态流转规范",
         "现有需求文档评审与修订规范",
-        "仓库脚本只生成模板骨架",
-        "没有内置 PDF 导出脚本",
-        "没有内置 HTML 导出脚本",
+        "scripts/export_prd.py",
+        "requirements-export.txt",
+        "唯一 Markdown 内容主稿",
         "Markdown、飞书、Word、PDF、HTML 输出路由及生成能力边界",
     ],
     "references/output-formats.md": [
         "规范支持与仓库内置生成能力边界",
-        "脚本不负责将实际 PRD 主稿自动填入模板",
-        "仓库没有专用 PDF 导出脚本",
-        "仓库没有专用 HTML 导出脚本",
+        "scripts/export_prd.py",
+        "DOCX、PDF 和 HTML",
+        "同一份 Markdown 主稿",
     ],
     "references/quality-review.md": [
         "Word 文档是否为有效、可编辑的 DOCX",
         "PDF 是否为真实可打开、可检索的 PDF",
         "HTML 是否为真实 HTML 文件",
-        "不得把模板骨架或静态校验说成完整文档导出",
+        "不得把空白模板当作 PRD",
+        "真实 Agent 运行时测试",
+    ],
+    "tests/test_export_prd.py": [
+        "test_internet_style_exports_three_real_formats",
+        "test_government_style_exports_three_real_formats",
+    ],
+    "tests/runtime/README.md": [
+        "Codex interactive runtime: NOT RUN",
+        "Claude Code interactive runtime: NOT RUN",
+        "A CI pass must never be copied",
     ],
     "tests/decision-routing-cases.md": [
         "案例 12：输出规范不得冒充内置导出器",
@@ -404,5 +420,16 @@ if word_template.exists():
     except (KeyError, AttributeError, TypeError, ValueError) as exc:
         fail(f"generated Word template layout validation failed: {exc}")
 
-print(f"PASS: {len(REQUIRED_FILES)} required files, Markdown links, protocol markers, and {len(cases)} benchmark cases validated.")
+exporter_text = (ROOT / "scripts/export_prd.py").read_text(encoding="utf-8")
+for marker in ("def export_docx", "def export_pdf", "def export_html", "STSong-Light", "data-style"):
+    if marker not in exporter_text:
+        fail(f"unified exporter missing implementation marker: {marker}")
+for dependency in ("python-docx", "mistune", "beautifulsoup4", "reportlab"):
+    if dependency not in (ROOT / "requirements-export.txt").read_text(encoding="utf-8"):
+        fail(f"requirements-export.txt missing dependency: {dependency}")
+runtime_acceptance = (ROOT / "tests/runtime/README.md").read_text(encoding="utf-8")
+if "Codex interactive runtime: NOT RUN" not in runtime_acceptance or "Claude Code interactive runtime: NOT RUN" not in runtime_acceptance:
+    fail("runtime acceptance must distinguish unexecuted host tests from CI checks")
+
+print(f"PASS: {len(REQUIRED_FILES)} required files, Markdown links, protocol markers, exporter contract, and {len(cases)} benchmark cases validated.")
 print("NOTE: Static validation only; real multi-turn model behavior requires separate dialogue evaluation.")

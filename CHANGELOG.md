@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.6.0] - 2026-12-16
+
+### Added
+- 新增统一 Markdown 主稿导出器 `scripts/export_prd.py`，支持按国内互联网通用风格或公文风格生成可编辑 DOCX、中文可检索 PDF 和语义化响应式 HTML。
+- 新增两套风格的端到端导出测试，验证文件格式、关键文本、Word 样式、PDF 文本检索及 HTML 语义结构。
+- 新增 Codex、Claude Code 真实运行时验收矩阵，区分导出器自动化测试与平台交互实测。
+
+### Changed
+- 更新 README、SKILL 执行路由、输出格式规范和质量门禁，明确由同一份 Markdown 主稿派生多格式文件。
+- 保留原有两个 Word 模板生成器作为空白/示例模板工具，不再将其误作完整 PRD 导出器。
+- 将导出依赖和产物检查纳入 CI。
+
+### Limitations
+- Word/PDF 不自动下载或嵌入图片二进制，保留替代文字和来源引用；HTML 图片也转为引用文本。
+- Codex 与 Claude Code 的真实交互验收仍需在各自宿主环境执行，不以 CI 通过代替。
+
 ## [1.5.5] - 2026-12-16
 
 - 修正 Skill 元数据和参考资料索引，完整反映 Markdown、飞书、Word、PDF、HTML 的当前输出规范范围。

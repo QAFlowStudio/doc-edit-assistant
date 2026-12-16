@@ -6,7 +6,7 @@
   <p>将需求描述、调研资料和现有文档转化为清晰、适量、可确认、可验收的产品需求文档。</p>
 
   <p>
-    <img src="https://img.shields.io/badge/Skill-v1.5.5-2563EB" alt="Skill version 1.5.5">
+    <img src="https://img.shields.io/badge/Skill-v1.6.0-2563EB" alt="Skill version 1.6.0">
     <img src="https://img.shields.io/badge/Agent-Codex%20%7C%20Claude%20Code-475569" alt="Codex and Claude Code">
     <img src="https://img.shields.io/badge/Output-Markdown%20%7C%20Feishu%20%7C%20Word%20%7C%20PDF%20%7C%20HTML-0F766E" alt="Markdown, Feishu, Word, PDF and HTML output">
   </p>
@@ -27,7 +27,7 @@
   </tr>
   <tr>
     <td>💬 <strong>三轮需求共创</strong><br><sub>先识别问题，再澄清方案，最后确认完整草案；吸收反馈后直接修订交付</sub></td>
-    <td>📝 <strong>按需生成 PRD</strong><br><sub>从内置模板中选择并裁剪，只展开本次真正需要的内容</sub></td>
+    <td>📝 <strong>按需生成 PRD</strong><br><sub>从内置模板中选择并裁剪，并可将同一份主稿导出为 Word、PDF、HTML</sub></td>
   </tr>
   <tr>
     <td>🔗 <strong>关联与可追溯</strong><br><sub>检查功能之间的依赖、业务衔接、数据/状态关系，以及需求到验收的对应关系</sub></td>
@@ -100,16 +100,16 @@ L0/L1 也可能需要 R1/R2，但不会因此自动使用大型模板。材料�
 
 - **Markdown：** 默认格式，适合 Git 版本管理、差异比较和 AI Agent 读取。
 - **飞书适配稿：** 提供便于复制到飞书文档的标题、段落和表格排版。
-- **Word（.docx）：** 仓库提供国内互联网通用风格与可选公文版式两套模板骨架生成器；将实际 PRD 内容填充并交付为 `.docx`，还需要宿主 Agent 具备 DOCX 文件编辑能力。
-- **PDF（.pdf）：** 已定义分页、可检索性和风格映射规范；仓库未内置 PDF 导出脚本，实际文件生成依赖宿主环境的 PDF/文档转换工具。
-- **HTML（.html）：** 已定义语义化结构、响应式样式和资源依赖规范；仓库未内置 HTML 导出脚本，实际文件生成依赖宿主环境的文件生成能力。
+- **Word（.docx）：** 通过统一导出器从 Markdown 主稿生成可编辑文档，支持互联网通用风格和公文风格。
+- **PDF（.pdf）：** 内置导出器生成中文可检索 PDF，并按所选风格映射版式。
+- **HTML（.html）：** 内置导出器生成 UTF-8、语义化、响应式 HTML，CSS 内嵌，无需外部样式依赖。
 - **双/多格式：** 从同一内容主稿派生，事实、编号、规则、验收和待确认项保持一致。
 
 **风格与格式解耦：** 默认采用国内互联网企业通用文档风格，Markdown、飞书、Word、PDF 和 HTML 均遵循同一套标题层级、编号、术语和视觉层次原则。用户可另行选择 Word 公文版式风格；项目/团队模板优先。输出格式只负责承载风格，不决定使用哪套风格。
 
 飞书适配稿是可复制的排版内容，**不代表自动创建或写入飞书云文档**；在线写入取决于宿主平台是否具备相应连接器、授权和文档权限。
 
-**格式能力边界：** 输出规范覆盖五种格式，不等于仓库内置五种导出器。当前仓库可直接提供 Markdown/飞书适配内容，并内置两种 Word 模板骨架生成脚本；Word 完整文档填充、PDF 和 HTML 文件生成均取决于宿主 Agent 的实际工具能力。未生成或未验证的文件不会标记为已交付。
+**统一导出方式：** 将 PRD 保存为 Markdown 主稿后，安装导出依赖并执行 `python scripts/export_prd.py 需求主稿.md --style internet --formats docx,pdf,html --out-dir dist`。公文风格使用 `--style government`。原有两套 Word 模板脚本仍用于生成空白/示例模板。飞书云文档在线写入仍依赖连接器、授权和文档权限。
 
 所有模板统一保留三个必备章节：**需求背景、需求目标、功能清单**。功能清单用于概览，具体规则和验收以对应功能的详细描述为准；其他章节按本次需求裁剪。
 
@@ -164,7 +164,7 @@ L0/L1 也可能需要 R1/R2，但不会因此自动使用大型模板。材料�
 | Codex | `.agents/skills/prd-design-assistant/` | `~/.agents/skills/prd-design-assistant/` |
 | Claude Code | `.claude/skills/prd-design-assistant/` | `~/.claude/skills/prd-design-assistant/` |
 
-将仓库完整克隆或复制到对应目录，保留 `SKILL.md`、`references/` 和 `templates/` 等目录结构，然后重新加载或启动会话即可调用。
+将仓库完整克隆或复制到对应目录，保留 `SKILL.md`、`references/`、`templates/` 和 `scripts/` 等目录结构，然后重新加载或启动会话即可调用。需要导出 Word/PDF/HTML 时，在宿主 Python 环境执行 `python -m pip install -r requirements-export.txt`。
 
 **运行说明：** Skill 的文件读写、联网及外部文档连接能力，取决于宿主平台提供的工具、权限和会话配置。仓库静态检查通过不等于已完成所有平台的真实运行时验证。
 
@@ -176,6 +176,8 @@ L0/L1 也可能需要 R1/R2，但不会因此自动使用大型模板。材料�
 - [需求模板](templates/)：L0–L3 不同复杂度的需求文档模板。
 - [设计规范](references/)：需求分析、交互、流程、质量评审和输出规范。
 - [评测用例](tests/)：用于检查分级路由、需求交互和文档质量的回归案例。
+- [统一导出器](scripts/export_prd.py)：从同一份 Markdown 主稿生成 Word、PDF 和 HTML。
+- [平台运行验收](tests/runtime/README.md)：Codex、Claude Code 的真实交互验收标准。
 - [CHANGELOG.md](CHANGELOG.md)：版本更新与变更记录。
 
 ## 项目结构
@@ -189,10 +191,11 @@ L0/L1 也可能需要 R1/R2，但不会因此自动使用大型模板。材料�
 ├── templates/                       # L0–L3 需求模板
 ├── tests/                            # 回归案例与评测基准
 ├── examples/                         # 示例材料
-├── scripts/                          # 模板生成与校验脚本
+├── scripts/                          # 文档导出、模板生成与校验脚本
+├── requirements-export.txt           # DOCX/PDF/HTML 导出依赖
 └── .github/workflows/                # CI 自动检查
 ```
 
 ---
 
-**当前版本：1.5.5** · 详细执行规则以 [SKILL.md](SKILL.md) 为准。
+**当前版本：1.6.0** · 详细执行规则以 [SKILL.md](SKILL.md) 为准。
