@@ -33,7 +33,7 @@ class HostSkillPackageTests(unittest.TestCase):
                 self.assertIn(prefix + required, names)
             self.assertIn("name: prd-design-assistant", skill_text)
             self.assertIn("description:", skill_text)
-            self.assertIn("version: 1.8.0", skill_text)
+            self.assertIn("version: 1.9.0", skill_text)
             self.assertFalse(any(name.startswith(prefix + "tests/") for name in names))
             self.assertFalse(any(name.startswith(prefix + ".github/") for name in names))
             self.assertTrue(install_root)
@@ -43,6 +43,13 @@ class HostSkillPackageTests(unittest.TestCase):
             "package_deepseek_harness_skill.py",
             "prd-design-assistant-deepseek-harness.zip",
             ".dsh/skills/",
+        )
+
+    def test_codearts_agent_package(self):
+        self._assert_package(
+            "package_codearts_agent_skill.py",
+            "prd-design-assistant-codearts-agent.zip",
+            ".codeartsdoer/skills/",
         )
 
     def test_codebuddy_package(self):
