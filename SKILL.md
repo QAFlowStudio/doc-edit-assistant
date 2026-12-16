@@ -209,11 +209,11 @@ author: QAFlowStudio
 
 WorkBuddy 参考资料加载入口：
 
-- `@references/host-runtime-compatibility.md`
-- `@references/three-round-interaction.md`
-- `@references/decision-routing.md`
-- `@references/output-formats.md`
-- `@references/quality-review.md`
+- @references/host-runtime-compatibility.md
+- @references/three-round-interaction.md
+- @references/decision-routing.md
+- @references/output-formats.md
+- @references/quality-review.md
 
 宿主差异、安装方式、权限边界和国内模型测试建议详见 `references/host-runtime-compatibility.md`。不具备文件执行权限时，仍可完成文本需求设计，但必须明确不能生成实际 DOCX/PDF/HTML 文件。
 
