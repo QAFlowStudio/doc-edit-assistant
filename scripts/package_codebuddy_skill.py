@@ -5,7 +5,7 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE_ROOT = "prd-design-assistant"
+PACKAGE_ROOT = "doc-edit-assistant"
 INCLUDE = (
     "SKILL.md",
     "requirements-export.txt",
@@ -27,7 +27,7 @@ def package_files():
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=ROOT / "dist" / "prd-design-assistant-codebuddy.zip")
+    parser.add_argument("--output", type=Path, default=ROOT / "dist" / "doc-edit-assistant-codebuddy.zip")
     args = parser.parse_args()
     args.output.parent.mkdir(parents=True, exist_ok=True)
     files = package_files()
