@@ -99,7 +99,7 @@ REQUIRED_TEXT = {
         "WorkBuddy 适配",
         "DeepSeek Harness 适配",
         "CodeBuddy Code 适配",
-        "华为云 CodeArts Agent 适配",
+        "华为云 CodeArts Agent（码道）适配",
         "DeepSeek 的两种使用方式",
         "WorkBuddy 个人 Skill 的实际 Python 解释器",
         "MCP",
