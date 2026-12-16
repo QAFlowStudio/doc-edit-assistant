@@ -1,0 +1,69 @@
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class DocumentTypeRoutingTests(unittest.TestCase):
+    def test_document_type_router_maps_all_three_types(self):
+        router = (ROOT / "references/document-type-routing.md").read_text(encoding="utf-8")
+        for marker in (
+            "PRD",
+            "TECHNICAL_SOLUTION",
+            "TEST_REPORT",
+            "templates/micro-change.md",
+            "templates/technical-solution/L0-technical-change.md",
+            "templates/test-report/L0-test-record.md",
+        ):
+            self.assertIn(marker, router)
+
+    def test_each_new_document_type_has_exactly_four_scale_templates(self):
+        expected = {
+            "technical-solution": {
+                "L0-technical-change.md",
+                "L1-lightweight-solution.md",
+                "L2-standard-solution.md",
+                "L3-architecture-design.md",
+            },
+            "test-report": {
+                "L0-test-record.md",
+                "L1-brief-report.md",
+                "L2-standard-report.md",
+                "L3-comprehensive-report.md",
+            },
+        }
+        for category, filenames in expected.items():
+            actual = {path.name for path in (ROOT / "templates" / category).glob("*.md")}
+            self.assertEqual(actual, filenames)
+            for filename in filenames:
+                self.assertTrue((ROOT / "templates" / category / filename).read_text(encoding="utf-8").strip())
+
+    def test_technical_templates_keep_proposals_distinct_from_facts(self):
+        for path in (ROOT / "templates/technical-solution").glob("*.md"):
+            content = path.read_text(encoding="utf-8")
+            self.assertIn("文档类型：技术方案", content)
+            self.assertIn("PROPOSED", content)
+
+    def test_test_reports_require_execution_evidence_and_statuses(self):
+        routing = (ROOT / "references/test-report-routing.md").read_text(encoding="utf-8")
+        for marker in ("不得计为通过", "没有真实执行记录", "不得形成通过率", "缺陷数为 0"):
+            self.assertIn(marker, routing)
+        for path in (ROOT / "templates/test-report").glob("*.md"):
+            content = path.read_text(encoding="utf-8")
+            self.assertIn("文档类型：测试报告", content)
+            self.assertIn("PASS", content)
+            self.assertIn("FAIL", content)
+
+    def test_existing_prd_template_paths_remain_unchanged(self):
+        for rel in (
+            "templates/micro-change.md",
+            "templates/small-feature.md",
+            "templates/standard-requirement.md",
+            "templates/complex-initiative.md",
+            "templates/requirements-document-template.md",
+        ):
+            self.assertTrue((ROOT / rel).is_file())
+
+
+if __name__ == "__main__":
+    unittest.main()
