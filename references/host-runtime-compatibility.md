@@ -18,9 +18,9 @@ WorkBuddy 官方支持上传本地 Skill 包，也提供技能市场的一键安
 
 ### 安装
 
-1. 从 CI 产物中取得 prd-design-assistant-workbuddy.zip，或从源码根目录执行 `python scripts/package_workbuddy_skill.py --output dist/prd-design-assistant-workbuddy.zip`。
+1. 从 CI 产物中取得 doc-edit-assistant-workbuddy.zip，或从源码根目录执行 `python scripts/package_workbuddy_skill.py --output dist/doc-edit-assistant-workbuddy.zip`。
 2. 打开 WorkBuddy 的 Skills/技能页面，选择 Add Skill → Upload Skill，选择 ZIP 技能包。
-3. 在「已安装」中确认 PRD Design Assistant 已启用。
+3. 在「已安装」中确认 Doc Edit Assistant 已启用。
 4. 新建会话，要求 WorkBuddy 说明已加载的 Skill 名称、版本和工作流程。
 5. 将项目目录授权给 WorkBuddy；需要导出文件时，确认允许执行 Python / Bash 命令。
 
@@ -28,7 +28,7 @@ WorkBuddy 的技能启用状态与会话加载存在生命周期差异。安装�
 
 ### 文件结构
 
-ZIP 解压后的根目录必须是 prd-design-assistant/，并至少包含：
+ZIP 解压后的根目录必须是 doc-edit-assistant/，并至少包含：
 
 - SKILL.md
 - references/*.md
@@ -77,14 +77,14 @@ DeepSeek Harness 是 DeepSeek AI 的 Agent Harness/运行框架，不能与 Deep
 按官方本地 Skill Provider 的项目级扫描规则，优先使用：
 
 ```text
-.dsh/skills/prd-design-assistant/
+.dsh/skills/doc-edit-assistant/
 ├── SKILL.md
 ├── references/
 ├── templates/
 └── scripts/
 ```
 
-兼容安装位置为 `.agents/skills/prd-design-assistant/`。不要将 Skill 再嵌套一层目录；官方扫描器不递归发现任意深度的 `**/SKILL.md`。也可按用户级目录安装到 `~/.dsh/skills/prd-design-assistant/` 或 `~/.agents/skills/prd-design-assistant/`。
+兼容安装位置为 `.agents/skills/doc-edit-assistant/`。不要将 Skill 再嵌套一层目录；官方扫描器不递归发现任意深度的 `**/SKILL.md`。也可按用户级目录安装到 `~/.dsh/skills/doc-edit-assistant/` 或 `~/.agents/skills/doc-edit-assistant/`。
 
 ### 资源与脚本
 
@@ -96,7 +96,7 @@ DeepSeek Harness 是 DeepSeek AI 的 Agent Harness/运行框架，不能与 Deep
 
 ### 验收
 
-1. 通过 Harness 当前 Skill catalog/工具确认 `prd-design-assistant` 已被发现。
+1. 通过 Harness 当前 Skill catalog/工具确认 `doc-edit-assistant` 已被发现。
 2. 要求模型读取并概述 `references/three-round-interaction.md`，确认引用资料可访问。
 3. 使用统一三轮测试用例，检查轮次、决策状态和最终修订。
 4. 在测试工作区运行导出器，验证 DOCX/PDF/HTML 实际产物。
@@ -106,13 +106,13 @@ DeepSeek Harness 是 DeepSeek AI 的 Agent Harness/运行框架，不能与 Deep
 
 CodeBuddy Code 官方 Skills 文档支持标准 `SKILL.md` + YAML Frontmatter，并支持 `scripts/`、`references/`、`assets/` 等打包资源。官方定义的是原生目录发现机制；本项目的 Git clone 命令属于向该目录部署文件的快捷方式，不是 CodeBuddy 专属安装 CLI。项目级和用户级目录分别为：
 
-- 项目级：`.codebuddy/skills/prd-design-assistant/`
-- 用户级：`~/.codebuddy/skills/prd-design-assistant/`
+- 项目级：`.codebuddy/skills/doc-edit-assistant/`
+- 用户级：`~/.codebuddy/skills/doc-edit-assistant/`
 
 ### 安装与发现
 
-1. 下载 `prd-design-assistant-codebuddy.zip` 并解压到项目级 `.codebuddy/skills/`，或安装到用户级目录。
-2. 在 CodeBuddy Code 会话中运行 `/skills`，检查 PRD Design Assistant 是否出现在 Project skills 或 User skills。
+1. 下载 `doc-edit-assistant-codebuddy.zip` 并解压到项目级 `.codebuddy/skills/`，或安装到用户级目录。
+2. 在 CodeBuddy Code 会话中运行 `/skills`，检查 Doc Edit Assistant 是否出现在 Project skills 或 User skills。
 3. 当前项目的 Frontmatter 已包含必需的 `name` 和 `description`；其他扩展字段用于 WorkBuddy 展示，CodeBuddy 的核心识别不依赖这些字段。
 4. CodeBuddy 支持 `CODEBUDDY_SKILL_DIR` 变量，可用于定位当前 Skill 目录；当宿主需要显式定位脚本或参考资料时，优先使用该变量，避免依赖当前工作目录。
 
@@ -138,16 +138,16 @@ CodeArts Agent 原生支持 Skill：Skill 是包含必需 `SKILL.md` 与可选 `
 
 ### IDE 安装
 
-- 项目级：`.codeartsdoer/skills/prd-design-assistant/`
-- 个人级：`%USERPROFILE%/.codeartsdoer/skills/prd-design-assistant/`
+- 项目级：`.codeartsdoer/skills/doc-edit-assistant/`
+- 个人级：`%USERPROFILE%/.codeartsdoer/skills/doc-edit-assistant/`
 
 安装步骤：
 
-1. 从 GitHub Actions 的 `prd-document-export-artifacts` 下载 `prd-design-assistant-codearts-agent.zip`。
+1. 从 GitHub Actions 的 `prd-document-export-artifacts` 下载 `doc-edit-assistant-codearts-agent.zip`。
 2. 打开 CodeArts Agent IDE，进入「设置 → 技能与规则 → 全部已安装」。
 3. 在「项目级」或「个人级」页签中，使用技能菜单的「导入」，选择 ZIP 包。
-4. 完成安全检测并添加；在技能列表中确认 PRD Design Assistant 已安装且启用。
-5. 在聊天框中使用 `/prd-design-assistant` 选择技能，或明确要求“使用 PRD Design Assistant”；确认响应识别出 Skill 版本 1.9.0。
+4. 完成安全检测并添加；在技能列表中确认 Doc Edit Assistant 已安装且启用。
+5. 在聊天框中使用 `/doc-edit-assistant` 选择技能，或明确要求“使用 Doc Edit Assistant”；确认响应识别出 Skill 版本 1.9.0。
 
 CodeArts Agent 官方文档说明每次仅支持上传一个 ZIP，包内可包含一个或多个 Skill 文件夹，ZIP 总大小不得超过 5 MB。当前打包器仅打包一个 Skill，并在 CI 中检查包大小限制。
 
@@ -155,8 +155,8 @@ CodeArts Agent 官方文档说明每次仅支持上传一个 ZIP，包内可包�
 
 CodeArts CLI 的目录规则：
 
-- 项目级：`.codeartsdoer/skills/prd-design-assistant/`
-- 个人级：`~/.codeartsdoer/skills/prd-design-assistant/`
+- 项目级：`.codeartsdoer/skills/doc-edit-assistant/`
+- 个人级：`~/.codeartsdoer/skills/doc-edit-assistant/`
 
 可在 CLI 中按当前版本支持的 Skill 发现机制安装目录包；如果使用官方 `npx skills` 安装器，应按 CodeArts Agent 官方 IDE 文档使用 `-a codearts-agent` 适配器并选择 Project 或 Global 作用域。不要把 IDE 的 `%USERPROFILE%` 路径写成 CLI 的跨平台通用路径。
 
@@ -172,7 +172,7 @@ CodeArts CLI 的目录规则：
 ### 验收
 
 1. IDE 导入 ZIP 后，在「技能与规则」中确认项目级或个人级安装状态为已启用。
-2. 使用 `/prd-design-assistant` 调用并核对版本、核心流程和三轮协议。
+2. 使用 `/doc-edit-assistant` 调用并核对版本、核心流程和三轮协议。
 3. 要求读取 `references/three-round-interaction.md`，确认 Skill 资源按需可访问。
 4. 按 RT-02 执行三轮需求设计，检查第三轮反馈后直接修订，不增加第四轮。
 5. 授权测试目录读写和必要终端权限，按 RT-03 至 RT-06 执行 DOCX/PDF/HTML 导出与回读校验。
