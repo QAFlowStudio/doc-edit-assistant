@@ -30,7 +30,8 @@ REQUIRED_FILES = [
     "scripts/package_workbuddy_skill.py",
     "tests/test_workbuddy_package.py",
     "scripts/package_deepseek_harness_skill.py",
-    "scripts/package_codebuddy_skill.py",\n    "scripts/package_codearts_agent_skill.py",
+    "scripts/package_codebuddy_skill.py",
+    "scripts/package_codearts_agent_skill.py",
     "tests/test_host_skill_packages.py",
     "references/ui-field-and-module-spec.md",
     "tests/decision-routing-cases.md",
@@ -88,11 +89,17 @@ REQUIRED_TEXT = {
     "tests/test_workbuddy_package.py": [
         "test_package_contains_skill_runtime_and_resources",
     ],
+    "tests/test_host_skill_packages.py": [
+        "test_deepseek_harness_package",
+        "test_codebuddy_package",
+        "test_codearts_agent_package",
+    ],
     "references/host-runtime-compatibility.md": [
         "模型与宿主分离",
         "WorkBuddy 适配",
         "DeepSeek Harness 适配",
-        "CodeBuddy Code 适配",\n        "华为云 CodeArts Agent 适配",
+        "CodeBuddy Code 适配",
+        "华为云 CodeArts Agent 适配",
         "DeepSeek 的两种使用方式",
         "WorkBuddy 个人 Skill 的实际 Python 解释器",
         "MCP",
@@ -103,7 +110,8 @@ REQUIRED_TEXT = {
         "A CI pass must never be copied",
         "WorkBuddy interactive runtime: NOT RUN",
         "DeepSeek Harness interactive runtime: NOT RUN",
-        "CodeBuddy Code interactive runtime: NOT RUN",\n        "Huawei CodeArts Agent IDE/CLI interactive runtime: NOT RUN",
+        "CodeBuddy Code interactive runtime: NOT RUN",
+        "Huawei CodeArts Agent IDE/CLI interactive runtime: NOT RUN",
         "Domestic model behavior (including DeepSeek): NOT RUN",
     ],
     "tests/decision-routing-cases.md": [
@@ -261,8 +269,8 @@ if not re.search(r"^description:\s*.+$", frontmatter.group(1), re.MULTILINE):
     fail("SKILL.md must define a non-empty description")
 for metadata_key in ("display_name", "display_name_en", "description_zh", "description_en", "version", "author"):
     if not re.search(rf"^{metadata_key}:\s*.+$", frontmatter.group(1), re.MULTILINE):
-        fail(f"SKILL.md missing WorkBuddy metadata field: {metadata_key}")
-if not re.search(r"^version:\s*1\.8\.0\s*$", frontmatter.group(1), re.MULTILINE):
+        fail(f"SKILL.md missing host display metadata field: {metadata_key}")
+if not re.search(r"^version:\s*1\.9\.0\s*$", frontmatter.group(1), re.MULTILINE):
     fail("SKILL.md version metadata must match 1.9.0")
 readme_text = (ROOT / "README.md").read_text(encoding="utf-8")
 for install_path in (
@@ -271,9 +279,11 @@ for install_path in (
     ".claude/skills/prd-design-assistant/",
     "~/.claude/skills/prd-design-assistant/",
     ".dsh/skills/prd-design-assistant/",
-    ".agents/skills/prd-design-assistant/",
-    ".codebuddy/skills/prd-design-assistant/",\n    ".codeartsdoer/skills/prd-design-assistant/",\n    "~/.codeartsdoer/skills/prd-design-assistant/",
+    ".codebuddy/skills/prd-design-assistant/",
     "~/.codebuddy/skills/prd-design-assistant/",
+    ".codeartsdoer/skills/prd-design-assistant/",
+    "%USERPROFILE%/.codeartsdoer/skills/prd-design-assistant/",
+    "~/.codeartsdoer/skills/prd-design-assistant/",
 ):
     if install_path not in readme_text:
         fail(f"README.md missing supported installation path: {install_path}")
