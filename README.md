@@ -210,7 +210,7 @@ WorkBuddy 版 ZIP 保留 Skill 所需的主指令、参考资料、模板、导�
 1. 从 CI artifact 获取 `prd-design-assistant-codearts-agent.zip`。
 2. 在 CodeArts Agent IDE 中打开「设置 → 技能与规则 → 全部已安装」，选择「项目级」或「个人级」，通过「导入」上传 ZIP 并完成安全检测。
 3. 在技能列表确认已启用，通过 `/prd-design-assistant` 调用。
-4. 项目级目录为 `.codeartsdoer/skills/`，个人级目录为 `%USERPROFILE%/.codeartsdoer/skills/`。CodeArts CLI 对应目录为 `.codeartsdoer/skills/` 和 `~/.codeartsdoer/skills/`。
+4. IDE 项目级目录为 `.codeartsdoer/skills/prd-design-assistant/`，个人级目录为 `%USERPROFILE%/.codeartsdoer/skills/prd-design-assistant/`。CodeArts CLI 对应目录为 `.codeartsdoer/skills/prd-design-assistant/` 和 `~/.codeartsdoer/skills/prd-design-assistant/`。
 5. 官方 IDE ZIP 导入限制为 5 MB；打包器会检查压缩包大小。导出前检查终端/Python权限和依赖。
 
 ### 导出依赖
