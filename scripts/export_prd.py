@@ -171,7 +171,7 @@ def export_docx(source_html: str, output: Path, style_name: str):
     footer._p.append(field)
     doc.core_properties.title = "产品需求文档"
     doc.core_properties.subject = style["name"]
-    doc.core_properties.author = "PRD Design Assistant"
+    doc.core_properties.author = "Doc Edit Assistant"
     output.parent.mkdir(parents=True, exist_ok=True)
     doc.save(output)
 
@@ -217,7 +217,7 @@ def export_pdf(source_html: str, output: Path, style_name: str):
     soup = BeautifulSoup(source_html, "html.parser")
     top, bottom, left, right = style["margins"]
     doc = SimpleDocTemplate(str(output), pagesize=A4, topMargin=top * rl_cm, bottomMargin=bottom * rl_cm,
-        leftMargin=left * rl_cm, rightMargin=right * rl_cm, title="产品需求文档", author="PRD Design Assistant")
+        leftMargin=left * rl_cm, rightMargin=right * rl_cm, title="产品需求文档", author="Doc Edit Assistant")
     story = []
     def add_block(node):
         name = getattr(node, "name", None)
@@ -282,7 +282,7 @@ p{margin:.65em 0}table{border-collapse:collapse;width:100%;display:block;overflo
 """
     document = ("<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n"
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
-        "<meta name=\"generator\" content=\"PRD Design Assistant\">\n<title>" + html.escape(title)
+        "<meta name=\"generator\" content=\"Doc Edit Assistant\">\n<title>" + html.escape(title)
         + "</title>\n<style>" + css + "</style>\n</head>\n<body data-style=\"" + style_name
         + "\">\n<main>\n" + source_html + "\n</main>\n</body>\n</html>\n")
     output.parent.mkdir(parents=True, exist_ok=True)
