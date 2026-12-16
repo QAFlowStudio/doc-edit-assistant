@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.9.0] - 2026-12-16
+
+### Added
+- 新增华为云 CodeArts Agent（码道 IDE / CLI）原生 Skill 适配。
+- 新增 CodeArts Agent 专用 ZIP 打包器，支持 IDE/CLI 项目级与个人级安装目录。
+- 增加 CodeArts Agent ZIP 导入、技能启用、斜杠命令调用、CLI 安装和权限检查说明。
+- 新增 CodeArts Agent 运行时验收用例，覆盖 Skill 发现、资源读取、三轮交互和多格式导出。
+
+### Changed
+- 将宿主适配矩阵扩展至 CodeArts Agent，继续保持一份核心 Skill 与多宿主安装包。
+- 版本元数据和现有宿主安装包测试同步升级至 1.9.0。
+
+### Limitations
+- ZIP 结构、静态校验和 CI 构建不代表 CodeArts Agent 真实会话或文档导出已通过；需按运行时验收矩阵实测。
+- CodeArts Agent 的终端执行、依赖安装和工作区读写仍受当前客户端、CLI 版本及安全策略约束。
+
+
+
 ## [1.8.0] - 2026-12-16
 
 ### Added
