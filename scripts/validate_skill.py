@@ -17,7 +17,9 @@ REQUIRED_FILES = [
     "tests/workflow-state-transition-cases.md",
     "references/output-formats.md",
     "references/word-output.md",
+    "references/document-style-internet-general.md",
     "scripts/generate_word_template.py",
+    "scripts/generate_word_internet_template.py",
     "references/ui-field-and-module-spec.md",
     "tests/decision-routing-cases.md",
     "tests/page-location-granularity-cases.md",
@@ -272,6 +274,28 @@ from docx.oxml.ns import qn
 from docx.shared import Cm, Pt
 
 word_template = ROOT / "dist" / "PRD-党政公文风格模板.docx"
+internet_template = ROOT / "dist" / "PRD-国内互联网企业通用风格模板.docx"
+if internet_template.exists():
+    try:
+        internet_word = WordDocument(internet_template)
+        internet_section = internet_word.sections[0]
+        for attr, expected in (("page_width", Cm(21)), ("page_height", Cm(29.7)), ("top_margin", Cm(2.54)), ("bottom_margin", Cm(2.54)), ("left_margin", Cm(3.17)), ("right_margin", Cm(3.17))):
+            if abs(getattr(internet_section, attr) - expected) > 400:
+                fail(f"internet-style Word template has incorrect {attr}")
+        internet_normal = internet_word.styles["Normal"]
+        internet_east = internet_normal._element.rPr.rFonts.get(qn("w:eastAsia"))
+        if internet_east != "宋体" or internet_normal.font.size != Pt(12) or internet_normal.paragraph_format.line_spacing != 1.5:
+            fail("internet-style Word body must use 12 pt 宋体 and 1.5 line spacing")
+        for level, east, size in ((1, "黑体", 16), (2, "黑体", 14), (3, "楷体_GB2312", 12), (4, "宋体", 12)):
+            style = internet_word.styles[f"Internet Heading {level}"]
+            actual = style._element.rPr.rFonts.get(qn("w:eastAsia"))
+            if actual != east or style.font.size != Pt(size) or not style.font.bold:
+                fail(f"internet-style Word heading level {level} has incorrect typography")
+        if not any(p.text == "1 需求背景" for p in internet_word.paragraphs):
+            fail("internet-style Word template missing numbered PRD sections")
+    except (KeyError, AttributeError, TypeError, ValueError) as exc:
+        fail(f"internet-style Word template validation failed: {exc}")
+
 if word_template.exists():
     try:
         with ZipFile(word_template) as archive:
