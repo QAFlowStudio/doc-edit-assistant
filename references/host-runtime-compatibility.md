@@ -68,20 +68,20 @@ python scripts/export_prd.py 需求主稿.md --style internet --formats docx,pdf
 
 ## 3. 国内模型适配
 
-WorkBuddy 是宿主，DeepSeek、混元、GLM、Kimi、MiniMax 等是可选模型。模型列表和可用版本由 WorkBuddy 当前产品配置决定，可能随版本、套餐和区域变化；请以 WorkBuddy 模型选择面板及官方文档为准。
+WorkBuddy 是宿主，DeepSeek、混元、GLM、Kimi、MiniMax 等是可选模型。WorkBuddy 官方模型配置页当前列举了 Hy4、GLM-5.4/5.3/5.2、MiniMax-M4、Kimi-K3.1-Pro/K3、DeepSeek-V4.1-Flash、DeepSeek-V4-Pro 等示例，也支持通过自定义模型配置接入第三方模型；具体可用项随版本、套餐、企业管理员策略和区域变化，以客户端实际展示为准。
 
 模型选择建议（不是能力保证）：
 
 | 任务 | 建议选择 | 重点验收 |
 |---|---|---|
-| 复杂需求分析、冲突识别、跨轮状态保持 | 当前可用的高推理模型，例如 DeepSeek Pro、GLM 推理系列 | 不臆造规则，准确吸收三轮反馈 |
-| 常规 PRD、短需求和局部变更 | 响应较快的推理模型，例如 DeepSeek Flash | 不省略关键问题与质量门禁 |
+| 复杂需求分析、冲突识别、跨轮状态保持 | 当前可用的高推理模型，例如 DeepSeek-V4-Pro、GLM-5.3 等 | 不臆造规则，准确吸收三轮反馈 |
+| 常规 PRD、短需求和局部变更 | 响应较快的推理模型，例如 DeepSeek-V4.1-Flash | 不省略关键问题与质量门禁 |
 | 原型、截图和图表辅助理解 | 当前明确带视觉能力的模型 | 识别结果必须与文字证据区分 |
 | 长文档、多文件输入 | 当前上下文窗口足够的模型 | 不遗漏来源、不把摘要当正文 |
 
-模型能力必须通过本仓库的相同测试输入实测，不以模型宣传标签代替验收。尤其需要测试：三轮轮次状态、事实状态（CONFIRMED / UNKNOWN / CONFLICT / PROPOSED）、问题影响分析、第三轮直接修订、工具调用和真实文件产物。
+对多步骤需求设计，优先在 WorkBuddy 选择「均衡」或「极致」模式，并按模型实际支持情况调整思考强度；「快速」模式仅建议用于简单、明确的任务。模型能力必须通过本仓库的相同测试输入实测，不以模型宣传标签代替验收。尤其需要测试：三轮轮次状态、事实状态（CONFIRMED / UNKNOWN / CONFLICT / PROPOSED）、问题影响分析、第三轮直接修订、工具调用和真实文件产物。
 
-### DeepSeek 的两种使用方式
+### WorkBuddy 自定义模型与数据边界\n\nWorkBuddy 官方支持通过模型配置界面添加、编辑和删除自定义模型。配置中的 API Key 保存在本地模型配置文件；使用自定义模型时，对话输入会被转发给所配置的第三方模型，数据处理规则由对应模型服务商决定。接入前应核对服务协议、隐私政策、数据驻留要求和费用；不要把敏感需求材料发送到未经组织批准的模型服务。自定义模型还应确认工具调用、图片输入和推理模式等能力标记与真实服务相符。\n\n### DeepSeek 的两种使用方式
 
 1. **在 WorkBuddy 中选择 DeepSeek 模型**：WorkBuddy 仍负责 Skill 加载、文件访问和工具执行；DeepSeek 模型负责推理。需要同时验证模型调用工具的能力和 WorkBuddy 实际授权。
 2. **通过 DeepSeek API 接入其他 Agent Host**：DeepSeek API 支持 Tool Calls，但 API 本身不提供本地文件访问、Shell、Python 运行时或 Skill 生命周期管理。必须由外层 Agent Host 实现工具注册、工具执行、结果回传和文件权限。
@@ -118,6 +118,6 @@ WorkBuddy 是宿主，DeepSeek、混元、GLM、Kimi、MiniMax 等是可选模�
 
 - WorkBuddy 技能基础结构与脚本规范：https://open.workbuddy.cn/docs/skill
 - WorkBuddy 技能安装与管理：https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market
-- WorkBuddy 模型选择：https://www.workbuddy.cn/docs/workbuddyapp/features/Model
+- WorkBuddy 模型配置、内置/自定义模型及数据流向：https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Model
 - WorkBuddy 连接器与 CLI runtime（仅适用于对应 Connector 场景）：https://open.workbuddy.cn/docs/connector
 - DeepSeek Tool Calls：https://api-docs.deepseek.com/zh-cn/guides/tool_calls/
