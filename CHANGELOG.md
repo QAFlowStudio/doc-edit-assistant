@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.5.3] - 2026-12-16
+
+### Added
+- 将 PDF 与 HTML 纳入正式输出格式路由，明确 PDF 的分页/可检索性要求及 HTML 的语义化、响应式和可访问性要求。
+
+### Changed
+- 扩展统一内容模型与独立渲染原则至 Markdown、飞书、Word、PDF 和 HTML；明确 Word 的 GB/T 9704—2012 参考版式不自动约束 PDF、HTML、飞书或 Markdown。
+- 更新 README 的输出格式能力说明与版本信息。
+
 ## [1.5.2] - 2026-12-16
 
 ### Changed
