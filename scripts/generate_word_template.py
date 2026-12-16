@@ -30,11 +30,17 @@ def paragraph(doc, text, style=None, indent=True):
 
 
 def heading(doc, text, level=1):
-    names = {1: "PRD 一级标题", 2: "PRD 二级标题", 3: "PRD 三级标题"}
+    names = {
+        1: "PRD 一级标题",
+        2: "PRD 二级标题",
+        3: "PRD 三级标题",
+        4: "PRD 四级标题",
+    }
+    fonts = {1: "黑体", 2: "楷体_GB2312", 3: "仿宋_GB2312", 4: "仿宋_GB2312"}
     p = doc.add_paragraph(style=names[level])
     p.paragraph_format.first_line_indent = Cm(0)
     r = p.add_run(text)
-    font(r, {1: "黑体", 2: "楷体_GB2312", 3: "仿宋_GB2312"}[level], 16, level == 3)
+    font(r, fonts[level], 16, False)
     return p
 
 
@@ -45,6 +51,18 @@ def build(path: Path):
     sec.top_margin, sec.bottom_margin = Cm(3.7), Cm(3.5)
     sec.left_margin, sec.right_margin = Cm(2.8), Cm(2.6)
     sec.header_distance, sec.footer_distance = Cm(1.5), Cm(1.75)
+
+    # A 28 pt baseline grid approximates the standard 22-line / 28-character page layout.
+    sect_pr = sec._sectPr
+    existing_grid = sect_pr.find(qn("w:docGrid"))
+    if existing_grid is not None:
+        sect_pr.remove(existing_grid)
+    grid = OxmlElement("w:docGrid")
+    grid.set(qn("w:type"), "linesAndChars")
+    grid.set(qn("w:linePitch"), "560")
+    grid.set(qn("w:charSpace"), "0")
+    sect_pr.append(grid)
+    doc.settings.odd_and_even_pages_header_footer = True
 
     normal = doc.styles["Normal"]
     normal.font.name = "Times New Roman"
@@ -57,7 +75,8 @@ def build(path: Path):
     for name, east, bold in (
         ("PRD 一级标题", "黑体", False),
         ("PRD 二级标题", "楷体_GB2312", False),
-        ("PRD 三级标题", "仿宋_GB2312", True),
+        ("PRD 三级标题", "仿宋_GB2312", False),
+        ("PRD 四级标题", "仿宋_GB2312", False),
     ):
         st = doc.styles.add_style(name, WD_STYLE_TYPE.PARAGRAPH)
         st.base_style = normal
@@ -75,14 +94,33 @@ def build(path: Path):
     hp.alignment = WD_ALIGN_PARAGRAPH.CENTER
     hp.paragraph_format.first_line_indent = Cm(0)
     font(hp.add_run("产品需求文档（PRD）"), "仿宋_GB2312", 10, color=(128, 128, 128))
-    fp = sec.footer.paragraphs[0]
-    fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    fp.paragraph_format.first_line_indent = Cm(0)
-    font(fp.add_run("— "), size=10, color=(128, 128, 128))
-    field = OxmlElement("w:fldSimple")
-    field.set(qn("w:instr"), "PAGE")
-    fp._p.append(field)
-    font(fp.add_run(" —"), size=10, color=(128, 128, 128))
+    def add_page_number(footer, alignment):
+        p = footer.paragraphs[0]
+        p.alignment = alignment
+        p.paragraph_format.first_line_indent = Cm(0)
+        p.paragraph_format.space_before = Pt(0)
+        p.paragraph_format.space_after = Pt(0)
+        font(p.add_run("— "), "宋体", 14)
+        field = OxmlElement("w:fldSimple")
+        field.set(qn("w:instr"), " PAGE ")
+        field_run = OxmlElement("w:r")
+        rpr = OxmlElement("w:rPr")
+        rfonts = OxmlElement("w:rFonts")
+        rfonts.set(qn("w:eastAsia"), "宋体")
+        rpr.append(rfonts)
+        size = OxmlElement("w:sz")
+        size.set(qn("w:val"), "28")
+        rpr.append(size)
+        field_run.append(rpr)
+        page_text = OxmlElement("w:t")
+        page_text.text = "1"
+        field_run.append(page_text)
+        field.append(field_run)
+        p._p.append(field)
+        font(p.add_run(" —"), "宋体", 14)
+
+    add_page_number(sec.footer, WD_ALIGN_PARAGRAPH.RIGHT)
+    add_page_number(sec.even_page_footer, WD_ALIGN_PARAGRAPH.LEFT)
 
     title = doc.add_paragraph()
     title.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -123,6 +161,8 @@ def build(path: Path):
         font(run, "楷体_GB2312", 12)
     heading(doc, "四、功能详细描述")
     heading(doc, "4.1 【功能名称】", 2)
+    heading(doc, "4.1.1 【业务规则或子场景】", 3)
+    heading(doc, "（1）【具体规则】", 4)
     for text in (
         "功能说明：描述触发条件、适用角色、操作行为、业务规则、处理结果及边界。",
         "前置条件/权限：",
