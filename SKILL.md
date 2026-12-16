@@ -14,6 +14,9 @@ examples_zh:
 examples_en:
   - Turn a product idea into a reviewed PRD through three feedback rounds
   - Review an existing PRD for rules, workflows, permissions, and acceptance criteria
+  - Design a technical solution from confirmed requirements and source materials
+  - Produce an evidence-based test report from actual execution records
+  - Review a PRD, technical solution, or test report against its domain-specific quality rules
 version: 2.0.0
 author: QAFlowStudio
 ---
@@ -30,7 +33,7 @@ author: QAFlowStudio
 
 ### 全流程强制约束
 
-以下五项原则是本 Skill 的统一执行底线，适用于输入识别、材料调研、三轮交互、需求分析、模板选择、文档编写、变更处理和质量评审全过程；具体细则由各参考规范展开，不得因阶段切换或模板不同而弱化：
+以下五项原则是本 Skill 的统一执行底线，适用于输入识别、材料调研、三轮交互、专业分析、模板选择、文档编写、变更处理和质量评审全过程；具体细则由各参考规范展开，不得因阶段切换或模板不同而弱化：
 
 1. **不发散**：只处理用户明确授权的本次需求范围；关联材料只提取本次相关内容，不擅自增加功能、页面、规则或后续规划。
 2. **不冗余**：只描述本次新增、修改、删除及确有影响的内容；未变化内容不重复复述，不适用章节直接省略，不为填模板而扩写。
