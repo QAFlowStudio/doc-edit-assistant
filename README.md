@@ -3,10 +3,10 @@
   <h1>Doc Edit Assistant</h1>
   <h3>From Source Material to Clear, Reliable Documents</h3>
   <p><strong>面向 AI Agent 的专业文档编辑与设计 Skill</strong></p>
-  <p>以专业文档编辑与设计为定位，当前以需求文档为核心应用场景；依据用户输入和来源材料，完成内容整理、结构优化、问题识别与规范交付。</p>
+  <p>支持 PRD、技术方案和测试报告三类专业文档；依据用户输入和来源材料，完成内容分析、问题澄清、结构设计、质量门禁与规范交付。</p>
 
   <p>
-    <img src="https://img.shields.io/badge/Skill-v1.9.0-2563EB" alt="Skill version 1.9.0">
+    <img src="https://img.shields.io/badge/Skill-v2.0.0-2563EB" alt="Skill version 2.0.0">
     <img src="https://img.shields.io/badge/Agent-Codex%20%7C%20Claude%20Code%20%7C%20WorkBuddy%20%7C%20DeepSeek%20Harness%20%7C%20CodeBuddy%20%7C%20CodeArts%20Agent-475569" alt="Codex, Claude Code, WorkBuddy, DeepSeek Harness, CodeBuddy, and CodeArts Agent">
     <img src="https://img.shields.io/badge/Output-Markdown%20%7C%20Feishu%20%7C%20Word%20%7C%20PDF%20%7C%20HTML-0F766E" alt="Markdown, Feishu, Word, PDF and HTML output">
   </p>
@@ -22,12 +22,12 @@
 
 <table>
   <tr>
-    <td width="50%">🔎 <strong>需求识别与分析</strong><br><sub>读取需求描述、草稿、会议纪要和调研资料，提取目标、范围、角色、流程、规则与风险</sub></td>
-    <td width="50%">🧭 <strong>智能分级与路由</strong><br><sub>独立判断需求复杂度和调研深度，选择匹配的文档结构</sub></td>
+    <td width="50%">🔎 <strong>多类型文档分析</strong><br><sub>识别 PRD、技术方案和测试报告，按领域提取目标、范围、架构、执行结果与风险</sub></td>
+    <td width="50%">🧭 <strong>类型与规模双路由</strong><br><sub>先识别文档类型，再按专业维度评估 L0–L3，选择对应模板</sub></td>
   </tr>
   <tr>
-    <td>💬 <strong>三轮需求共创</strong><br><sub>先识别问题，再澄清方案，最后确认完整草案；吸收反馈后直接修订交付</sub></td>
-    <td>📝 <strong>按需生成 PRD</strong><br><sub>从内置模板中选择并裁剪，并可将同一份主稿导出为 Word、PDF、HTML</sub></td>
+    <td>💬 <strong>三轮文档共创</strong><br><sub>先识别问题，再澄清方案，最后确认完整草案；吸收反馈后直接修订交付</sub></td>
+    <td>📝 <strong>按需生成专业文档</strong><br><sub>三类文档各有 L0–L3 模板，可将同一份主稿导出为 Word、PDF、HTML</sub></td>
   </tr>
   <tr>
     <td>🔗 <strong>关联与可追溯</strong><br><sub>检查功能之间的依赖、业务衔接、数据/状态关系，以及需求到验收的对应关系</sub></td>
@@ -49,7 +49,7 @@
 
 ## 工作流程
 
-从需求材料到 PRD 交付，三轮反馈是需求共创检查点，嵌入原有分析与质量流程，不替代复杂度判断、模板路由和交付门禁。
+从来源材料到专业文档交付，三轮反馈是文档共创检查点，嵌入原有分析与质量流程，不替代复杂度判断、模板路由和交付门禁。
 
 <p align="center">
   <img src="assets/prd-workflow.svg" width="85%" alt="Doc Edit Assistant 工作流程图">
@@ -62,11 +62,11 @@
 
 ## 智能决策
 
-需求复杂度与调研深度是两个独立维度：**复杂度决定文档结构，调研深度决定需要补充多少信息。**
+文档类型、专业复杂度和调研深度分开决策：**文档类型决定专业规范，复杂度决定模板规模，调研深度决定需要补充多少信息。**
 
-### 需求复杂度
+### 专业规模与模板路由
 
-依据范围与功能、用户与角色、流程与状态、规则与数据、依赖与协作、业务风险六个维度评估。
+PRD、技术方案和测试报告分别使用不同的专业评分维度；不得把 PRD 的业务复杂度分数直接用于技术方案或测试报告。
 
 | 级别 | 分数 | 典型情况 | 默认模板 |
 |---|---:|---|---|
@@ -76,6 +76,22 @@
 | **L3 大型** | 9–12 | 多模块/系统、复杂流程或广泛影响 | [复杂项目](templates/complex-initiative.md) |
 
 资金、计费、结算、关键库存结果、权限隐私、安全合规、核心状态、不可逆操作和数据一致性等高风险事项会触发风险升级。未知维度标记 U，不按 0 分计算；风险升级意味着补足关键分析和验收，不代表必须扩大文档篇幅。
+
+
+
+### 三类文档与 12 个规模模板
+
+| 文档类型 | L0 | L1 | L2 | L3 |
+|---|---|---|---|---|
+| PRD | [微小变更](templates/micro-change.md) | [小型需求](templates/small-feature.md) | [标准需求](templates/standard-requirement.md) | [复杂项目](templates/complex-initiative.md) |
+| 技术方案 | [技术变更](templates/technical-solution/L0-technical-change.md) | [轻量方案](templates/technical-solution/L1-lightweight-solution.md) | [标准方案](templates/technical-solution/L2-standard-solution.md) | [架构设计](templates/technical-solution/L3-architecture-design.md) |
+| 测试报告 | [测试记录](templates/test-report/L0-test-record.md) | [简版报告](templates/test-report/L1-brief-report.md) | [标准报告](templates/test-report/L2-standard-report.md) | [综合报告](templates/test-report/L3-comprehensive-report.md) |
+
+- PRD：按业务范围、角色、流程、规则、依赖和业务风险评估。
+- 技术方案：按系统范围、架构变化、数据接口、技术依赖、非功能要求和实施风险评估。
+- 测试报告：按测试范围、测试类型、版本环境、执行批次、缺陷风险和证据追溯复杂度评估。
+
+各类型的评分细则、强制升级条件和模板边界见 [文档类型路由](references/document-type-routing.md)、[技术方案路由](references/technical-solution-routing.md) 和 [测试报告路由](references/test-report-routing.md)。
 
 ### 调研深度
 
@@ -87,13 +103,13 @@
 
 L0/L1 也可能需要 R1/R2，但不会因此自动使用大型模板。材料篇幅、文件数量和参与人数不直接决定复杂度或调研深度。
 
-## 三轮需求共创
+## 三轮文档共创
 
 | 轮次 | 目标 | 主要产物 |
 |---|---|---|
 | **第一轮：理解与识别** | 对齐当前理解，识别问题、缺口、冲突和风险 | 问题清单、影响说明、待决策事项 |
 | **第二轮：澄清与决策** | 补充关键信息，收敛范围、流程、规则和方案 | 澄清结果、关键方案及影响 |
-| **第三轮：草案与确认** | 展示完整需求草案，吸收最终修改意见 | 修订后的正式文档与质量结论 |
+| **第三轮：草案与确认** | 展示完整文档草案，吸收最终修改意见 | 修订后的正式文档与质量结论 |
 
 三轮不是为了凑轮次提问。没有待澄清问题时，直接请用户确认阶段成果；简单需求每轮可以很简短。纯文档评审、格式转换和局部润色不强制执行三轮。用户明确授权跳过交互或直接出稿时，按授权处理并说明确认限制。
 
@@ -110,9 +126,9 @@ L0/L1 也可能需要 R1/R2，但不会因此自动使用大型模板。材料�
 
 飞书适配稿是可复制的排版内容，**不代表自动创建或写入飞书云文档**；在线写入取决于宿主平台是否具备相应连接器、授权和文档权限。
 
-**统一导出方式：** 将 PRD 保存为 Markdown 主稿后，安装导出依赖并执行 `python scripts/export_prd.py 需求主稿.md --style internet --formats docx,pdf,html --out-dir dist`。公文风格使用 `--style government`。原有两套 Word 模板脚本仍用于生成空白/示例模板。飞书云文档在线写入仍依赖连接器、授权和文档权限。
+**统一导出方式：** 将对应类型文档保存为 Markdown 主稿后，安装导出依赖并执行 `python scripts/export_prd.py 需求主稿.md --style internet --formats docx,pdf,html --out-dir dist`。公文风格使用 `--style government`。原有两套 Word 模板脚本仍用于生成空白/示例模板。飞书云文档在线写入仍依赖连接器、授权和文档权限。
 
-所有模板统一保留三个必备章节：**需求背景、需求目标、功能清单**。功能清单用于概览，具体规则和验收以对应功能的详细描述为准；其他章节按本次需求裁剪。
+PRD 模板继续保留需求背景、需求目标、功能清单三个必备章节；技术方案和测试报告使用各自的专业结构，不套用 PRD 章节约束。
 
 ## 怎么使用
 
@@ -123,6 +139,8 @@ L0/L1 也可能需要 R1/R2，但不会因此自动使用大型模板。材料�
 | 从需求描述形成 PRD | 「根据这段需求描述梳理问题，经过需求澄清后形成需求文档。」 |
 | 整理调研资料 | 「读取会议纪要和调研资料，提取事实、冲突和待确认事项。」 |
 | 评审现有 PRD | 「评审这份需求文档，检查范围、角色、规则、流程、验收和冗余。」 |
+| 设计技术方案 | 「基于已确认需求和现有技术资料，分析风险并形成 L0–L3 技术方案。」 |
+| 生成测试报告 | 「读取本次版本的测试执行记录和缺陷数据，核对统计口径并形成测试报告。」 |
 | 处理需求变更 | 「对比原需求和本次变更，只修订受影响的内容。」 |
 | 轻量修改 | 「只调整这个字段，按小需求处理，不要重复描述未变化页面。」 |
 | 输出双格式 | 「输出 Markdown 和飞书适配稿，确保内容一致。」 |
@@ -135,7 +153,7 @@ L0/L1 也可能需要 R1/R2，但不会因此自动使用大型模板。材料�
     <th width="50%">⛔ 不负责 / 不会擅自做</th>
   </tr>
   <tr>
-    <td>需求理解、分析、分级、调研决策和 PRD 编写</td>
+    <td>PRD、技术方案和测试报告的识别、分析、分级、路由与编写</td>
     <td>不替代产品负责人做关键业务决策</td>
   </tr>
   <tr>
@@ -152,7 +170,7 @@ L0/L1 也可能需要 R1/R2，但不会因此自动使用大型模板。材料�
   </tr>
   <tr>
     <td>从产品、设计、研发和测试视角检查需求可理解性</td>
-    <td>不替代技术方案设计、代码实现或真实系统验证</td>
+    <td>不替代代码实现、真实测试执行或正式发布审批</td>
   </tr>
 </table>
 
@@ -177,8 +195,8 @@ WorkBuddy、DeepSeek Harness、CodeBuddy、CodeArts Agent 等宿主适配和模�
 如果希望了解或扩展 Skill，可从以下入口开始：
 
 - [SKILL.md](SKILL.md)：执行入口，包含完整工作流程、决策规则和行为约束。
-- [需求模板](templates/)：L0–L3 不同复杂度的需求文档模板。
-- [设计规范](references/)：需求分析、交互、流程、质量评审和输出规范。
+- [PRD、技术方案与测试报告模板](templates/)：L0–L3 不同复杂度的需求文档模板。
+- [文档类型、专业分析与工作流规范](references/)：需求分析、交互、流程、质量评审和输出规范。
 - [评测用例](tests/)：用于检查分级路由、需求交互和文档质量的回归案例。
 - [统一导出器](scripts/export_prd.py)：从同一份 Markdown 主稿生成 Word、PDF 和 HTML。
 - [平台运行验收](tests/runtime/README.md)：Codex、Claude Code、WorkBuddy、DeepSeek Harness、CodeBuddy、CodeArts Agent 及模型组合的统一真实交互验收标准。
@@ -220,4 +238,4 @@ WorkBuddy、DeepSeek Harness、CodeBuddy、CodeArts Agent 等宿主适配和模�
 
 ---
 
-**当前版本：1.9.0** · 详细执行规则以 [SKILL.md](SKILL.md) 为准。
+**当前版本：2.0.0** · 详细执行规则以 [SKILL.md](SKILL.md) 为准。
