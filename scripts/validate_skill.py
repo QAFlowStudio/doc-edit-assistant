@@ -66,7 +66,7 @@ REQUIRED_TEXT = {
         "Markdown、飞书、Word、PDF、HTML 输出路由、统一导出器用法及生成能力边界",
         "10.1 宿主环境适配",
         "references/host-runtime-compatibility.md",
-        "DeepSeek、混元、GLM、Kimi、MiniMax",
+        "DeepSeek 是模型品牌；DeepSeek Harness 是 Agent 宿主/运行框架",
     ],
     "references/output-formats.md": [
         "规范支持与仓库内置生成能力边界",
