@@ -171,53 +171,22 @@ L0/L1 也可能需要 R1/R2，但不会因此自动使用大型模板。材料�
 
 WorkBuddy、DeepSeek Harness、CodeBuddy、CodeArts Agent 等宿主适配和模型选择说明见 [宿主环境与国内模型兼容指南](references/host-runtime-compatibility.md)。各宿主的可用模型会随版本、套餐和配置变化，不在核心 Skill 中锁定具体型号。
 
-## 安装
+## 安装与快捷部署
 
-### Codex / Claude Code
+本项目适配 Codex、Claude Code、WorkBuddy、DeepSeek Harness、CodeBuddy Code 和 Huawei CodeArts Agent。各宿主的官方 Skill 目录、元数据要求、原生安装方式、快捷命令、安装验证和更新/卸载说明已集中整理，避免把第三方安装器误写成平台官方能力。
 
-两个平台共用同一份 Skill，不需要维护不同版本。
+**从这里开始：** [安装指南（INSTALL.md）](INSTALL.md)
 
-| 平台 | 项目级安装目录 | 个人级安装目录 |
+| 宿主 | 快捷安装方式 | 关键入口 |
 |---|---|---|
-| Codex | `.agents/skills/prd-design-assistant/` | `~/.agents/skills/prd-design-assistant/` |
-| Claude Code | `.claude/skills/prd-design-assistant/` | `~/.claude/skills/prd-design-assistant/` |
+| Codex | 内置 `$skill-installer` 或 Git clone | `.agents/skills/prd-design-assistant/` |
+| Claude Code | Git clone 到官方 Skill 目录 | `.claude/skills/prd-design-assistant/` |
+| WorkBuddy | 生成专用 ZIP 后上传 | Skills → Add Skill → Upload Skill |
+| DeepSeek Harness | Git clone 到官方扫描目录 | `.dsh/skills/` 或 `.agents/skills/` |
+| CodeBuddy Code | Git clone 到官方 Skill 目录 | `.codebuddy/skills/prd-design-assistant/` |
+| Huawei CodeArts Agent | 官方 `npx skills add` 或 IDE ZIP 导入 | `.codeartsdoer/skills/` |
 
-将仓库完整克隆或复制到对应目录，保留 `SKILL.md`、`references/`、`templates/` 和 `scripts/` 等目录结构，然后重新加载或启动会话即可调用。
-
-### WorkBuddy
-
-1. 下载 CI 产物中的 `prd-design-assistant-workbuddy.zip`，或在仓库根目录执行 `python scripts/package_workbuddy_skill.py` 生成。
-2. 在 WorkBuddy 中进入「专家 → 技能 → 添加技能 → 上传技能」，选择 ZIP 包。
-3. 在「已安装」中启用 PRD Design Assistant，并新建会话验证 Skill 加载。
-4. 将本次 PRD 项目目录授权给 WorkBuddy；需要导出文件时，确认 Bash/Python 执行权限和依赖可用。
-
-WorkBuddy 版 ZIP 保留 Skill 所需的主指令、参考资料、模板、导出脚本和依赖清单，不包含仓库测试、CI 配置和 Git 元数据。详细说明见 [WorkBuddy 兼容指南](references/host-runtime-compatibility.md)。
-
-### DeepSeek Harness
-
-1. 下载 CI 产物中的 `prd-design-assistant-deepseek-harness.zip`，解压到项目的 `.dsh/skills/`，确保最终路径为 `.dsh/skills/prd-design-assistant/SKILL.md`。
-2. 也可使用兼容目录 `.agents/skills/`；DeepSeek Harness 官方本地 Skill Provider 同时扫描这两个项目级目录。
-3. 确认 Skill 被发现后，检查 Harness 当前执行宿主是否能读取 references、访问项目文件并执行 Python/Shell。
-
-### CodeBuddy Code
-
-1. 下载 CI 产物中的 `prd-design-assistant-codebuddy.zip`，解压到项目的 `.codebuddy/skills/`，确保最终路径为 `.codebuddy/skills/prd-design-assistant/SKILL.md`。
-2. 个人级安装可解压到 `~/.codebuddy/skills/prd-design-assistant/`。
-3. 在 CodeBuddy Code 中执行 `/skills` 检查 Skill 是否发现；确认 `Read`、`Write`、`Bash` 等所需工具在权限策略中可用，并检查 Bash 沙箱与 Python 依赖。
-
-### Huawei CodeArts Agent
-
-1. 从 CI artifact 获取 `prd-design-assistant-codearts-agent.zip`。
-2. 在 CodeArts Agent IDE 中打开「设置 → 技能与规则 → 全部已安装」，选择「项目级」或「个人级」，通过「导入」上传 ZIP 并完成安全检测。
-3. 在技能列表确认已启用，通过 `/prd-design-assistant` 调用。
-4. IDE 项目级目录为 `.codeartsdoer/skills/prd-design-assistant/`，个人级目录为 `%USERPROFILE%/.codeartsdoer/skills/prd-design-assistant/`。CodeArts CLI 对应目录为 `.codeartsdoer/skills/prd-design-assistant/` 和 `~/.codeartsdoer/skills/prd-design-assistant/`。
-5. 官方 IDE ZIP 导入限制为 5 MB；打包器会检查压缩包大小。导出前检查终端/Python权限和依赖。
-
-### 导出依赖
-
-需要生成 Word/PDF/HTML 时，在宿主可执行的 Python 环境中安装 `requirements-export.txt`。WorkBuddy 个人 Skill 的 Python 环境与 Connector CLI 的托管 runtime 不是同一概念，具体以当前宿主权限和环境为准。
-
-**运行说明：** Skill 的文件读写、联网及外部文档连接能力，取决于宿主平台提供的工具、权限和会话配置。仓库静态检查通过不等于已完成所有平台的真实运行时验证。
+安装方式必须区分宿主原生支持与快捷目录复制。没有官方 CLI 的平台，不使用虚构的统一安装命令。完整步骤、PowerShell 示例、作用域、更新卸载和官方文档链接见 [INSTALL.md](INSTALL.md)。
 
 ## 项目资源
 
