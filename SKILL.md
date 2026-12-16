@@ -318,3 +318,4 @@ PRD 按 `references/three-round-interaction.md` 执行；技术方案和测试�
 - `tests/three-round-interaction-cases.md`：三轮交互回归案例
 - `tests/evaluation/benchmark-cases.json`：结构化真实对话评测输入与逐轮预期
 - `tests/evaluation/scorecard.md`：真实三轮执行记录和质量评分模板
+- `tests/evaluation/compound-task-cases.md`：PRD、技术方案和测试报告复合交付的端到端业务评测案例
