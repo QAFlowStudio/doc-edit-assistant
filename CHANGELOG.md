@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.8.0] - 2026-12-16
+
+### Added
+- 新增 DeepSeek Harness 原生 Skill 安装适配，覆盖 `.dsh/skills/` 与兼容的 `.agents/skills/` 项目级发现目录。
+- 新增 CodeBuddy Code 原生 Skill 安装适配，覆盖项目级与用户级目录、`/skills` 发现检查、工具权限和 Bash 沙箱说明。
+- 新增 DeepSeek Harness 与 CodeBuddy 专用 ZIP 打包器及包结构测试，并纳入 GitHub Actions 构建产物。
+- 扩展宿主真实运行时验收矩阵，分别覆盖两个宿主的 Skill 发现、资源读取和文档导出。
+
+### Changed
+- 将 DeepSeek Harness（宿主/运行框架）与 DeepSeek（模型）明确区分，避免把模型 API 能力等同于本地执行能力。
+- 统一 README、SKILL.md、宿主兼容指南和验收矩阵中的适配状态及安装路径。
+
+### Limitations
+- CI 只验证静态结构、打包内容和导出器，不代表 DeepSeek Harness 或 CodeBuddy 的真实会话、工具权限和文件导出已通过；宿主运行状态须按验收矩阵实测。
+
+
+
 ## [1.7.0] - 2026-12-16
 
 ### Added
