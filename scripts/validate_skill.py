@@ -65,7 +65,7 @@ REQUIRED_TEXT = {
         "唯一 Markdown 内容主稿",
         "Markdown、飞书、Word、PDF、HTML 输出路由、统一导出器用法及生成能力边界",
         "10.1 宿主环境适配",
-        "@references/host-runtime-compatibility.md",
+        "references/host-runtime-compatibility.md",
         "DeepSeek、混元、GLM、Kimi、MiniMax",
     ],
     "references/output-formats.md": [
