@@ -1,6 +1,6 @@
 ---
 name: prd-design-assistant
-description: Turn requirement documents, research materials, drafts, and explicit ideas into right-sized product requirements. Decide requirement complexity and research depth, guide users through three structured feedback rounds, select a minimal sufficient template, and deliver quality-reviewed Markdown or Feishu-ready requirements without inventing facts or drifting into technical design.
+description: Turn requirement documents, research materials, drafts, and explicit ideas into right-sized product requirements. Decide requirement complexity and research depth, guide users through three structured feedback rounds, select a minimal sufficient template, and deliver quality-reviewed requirements in Markdown, Feishu-ready content, Word, PDF, or HTML when the host environment supports the requested output; never invent facts or drift into technical design.
 ---
 
 # PRD Design Assistant（智能 PRD 设计助手）
@@ -175,9 +175,9 @@ description: Turn requirement documents, research materials, drafts, and explici
 - “公文版式风格”是另一套独立预设，Word 可按 `references/word-output.md` 执行；不得将公文排版规则自动套用到互联网通用风格。
 - 默认 Markdown（.md）。
 - 用户指定飞书时，输出可复制到飞书文档的适配稿；只有具备相应连接器、授权和目标文档权限时才可执行云文档写入。
-- 用户指定 Word（.docx）时，按已选风格生成可编辑 Word 文档：互联网通用风格使用 `scripts/generate_word_internet_template.py`；只有明确选择公文版式时才使用 `scripts/generate_word_template.py` 和 `references/word-output.md`。不得仅把 Markdown 改扩展名。
-- 用户指定 PDF（.pdf）时，生成适合屏幕阅读和打印的 PDF；根据实际生成能力选择可用工具，不得仅修改文件扩展名。PDF 可采用清晰、稳定的分页与排版，但不强制套用 GB/T 9704—2012 的 Word 字体、字号、页边距规范。
-- 用户指定 HTML（.html）时，生成语义化、结构清晰且适合浏览器阅读的 HTML；优先使用标准标题、段落、列表、表格和必要的语义元素，避免依赖外部脚本、远程资源或固定屏幕尺寸。样式应简洁、可读并适配不同屏幕。
+- 用户指定 Word（.docx）时，目标是按已选风格交付可编辑 Word 文档：互联网通用风格对应 `scripts/generate_word_internet_template.py`；明确选择公文版式时对应 `scripts/generate_word_template.py` 和 `references/word-output.md`。**仓库脚本只生成模板骨架，不会自动填充本次 PRD 主稿**；最终文档填充/生成依赖宿主 Agent 的 DOCX 工具。不得仅把 Markdown 改扩展名。
+- 用户指定 PDF（.pdf）时，目标是生成适合屏幕阅读和打印的 PDF；仓库只定义 PDF 输出规范，没有内置 PDF 导出脚本，必须根据宿主环境实际可用的 PDF/文档转换工具生成，不得仅修改文件扩展名或声称未生成的文件已交付。PDF 可采用清晰、稳定的分页与排版，但不强制套用 GB/T 9704—2012 的 Word 字体、字号、页边距规范。
+- 用户指定 HTML（.html）时，目标是生成语义化、结构清晰且适合浏览器阅读的 HTML；仓库只定义 HTML 输出规范，没有内置 HTML 导出脚本，必须确认宿主环境具备实际文件生成/写入能力；优先使用标准标题、段落、列表、表格和必要的语义元素，避免依赖外部脚本、远程资源或固定屏幕尺寸。样式应简洁、可读并适配不同屏幕。
 - **内容模型统一、风格与格式解耦**：Markdown、飞书、Word、PDF 和 HTML 共用同一份需求内容主稿及章节语义。先选定独立风格预设，再将其等价映射到各格式；不得因为输出格式不同而切换风格。
 - 双格式/多格式先生成唯一内容主稿，再分别渲染；事实、章节语义、编号逻辑、规则、验收和待确认项必须一致，不得因格式变化而补造或删改需求含义。
 - Word 公文版式模板参考 GB/T 9704—2012 的部分视觉规范，属于可选 PRD 公文风格，不代表 PRD 是党政机关正式公文，也不宣称满足正式公文全部要素。互联网通用风格使用独立 Word 模板，不套用该公文版式。
@@ -239,7 +239,8 @@ description: Turn requirement documents, research materials, drafts, and explici
 - `references/requirement-writing.md`：需求表达与验收
 - `references/ui-field-and-module-spec.md`：页面模块、字段字典、按钮权限、关联文档范围和测试点明确性
 - `references/quality-review.md`：质量门禁
-- `references/output-formats.md`：Markdown/飞书/Word 输出路由
+- `references/output-formats.md`：Markdown、飞书、Word、PDF、HTML 输出路由及生成能力边界
+- `references/document-style-internet-general.md`：国内互联网企业通用文档风格与跨格式映射
 - `references/word-output.md`：Word 模板版式、生成与校验规范
 - `templates/`：L0–L3 模板
 - `tests/decision-routing-cases.md`：分级回归案例
