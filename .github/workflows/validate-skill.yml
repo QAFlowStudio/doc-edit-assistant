@@ -31,13 +31,13 @@ jobs:
       - name: Build sample multi-format exports
         run: python scripts/export_prd.py tests/fixtures/sample-prd.md --style internet --formats docx,pdf,html --out-dir dist/export-smoke
       - name: Build WorkBuddy Skill package
-        run: python scripts/package_workbuddy_skill.py --output dist/prd-design-assistant-workbuddy.zip
+        run: python scripts/package_workbuddy_skill.py --output dist/doc-edit-assistant-workbuddy.zip
       - name: Build DeepSeek Harness Skill package
-        run: python scripts/package_deepseek_harness_skill.py --output dist/prd-design-assistant-deepseek-harness.zip
+        run: python scripts/package_deepseek_harness_skill.py --output dist/doc-edit-assistant-deepseek-harness.zip
       - name: Build CodeBuddy Skill package
-        run: python scripts/package_codebuddy_skill.py --output dist/prd-design-assistant-codebuddy.zip
+        run: python scripts/package_codebuddy_skill.py --output dist/doc-edit-assistant-codebuddy.zip
       - name: Build CodeArts Agent Skill package
-        run: python scripts/package_codearts_agent_skill.py --output dist/prd-design-assistant-codearts-agent.zip
+        run: python scripts/package_codearts_agent_skill.py --output dist/doc-edit-assistant-codearts-agent.zip
       - name: Validate Skill structure and references
         run: python scripts/validate_skill.py
       - name: Upload document artifacts
