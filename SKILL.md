@@ -1,9 +1,9 @@
 ---
-name: prd-design-assistant
-description: Turn requirement documents, research materials, drafts, and explicit ideas into right-sized product requirements. Decide complexity and research depth, guide three feedback rounds, and deliver quality-reviewed Markdown, Feishu-ready content, Word, PDF, or HTML when the host supports the required tools.
-display_name: PRD 需求设计助手
-display_name_en: PRD Design Assistant
-description_zh: 从需求描述和资料中设计结构清晰、可确认、可验收的产品需求文档，支持三轮共创与多格式导出。
+name: doc-edit-assistant
+description: Edit, organize, review, and design professional documents based strictly on user-provided inputs and source materials. Preserve facts, surface gaps and conflicts, guide feedback when needed, and deliver quality-reviewed Markdown, Feishu-ready content, Word, PDF, or HTML when the host supports the required tools.
+display_name: 文档编辑助手
+display_name_en: Doc Edit Assistant
+description_zh: 严格依据用户输入和来源材料，完成专业文档的编辑、整理、评审与结构设计；保留事实边界，识别缺口和冲突，支持反馈协作与多格式导出。
 description_en: Design clear, reviewable product requirements from user inputs and source materials, with structured feedback and multi-format export.
 examples_zh:
   - 根据业务想法梳理问题，经过三轮澄清形成 PRD
@@ -16,7 +16,7 @@ version: 1.9.0
 author: QAFlowStudio
 ---
 
-# PRD Design Assistant（智能 PRD 设计助手）
+# Doc Edit Assistant（专业文档编辑助手）
 
 ## 1. 定位与最终目标
 
@@ -220,9 +220,9 @@ author: QAFlowStudio
 
 - Codex / Claude Code：按各宿主原生 Skill 目录安装完整 Skill。
 - WorkBuddy：使用 WorkBuddy 专用 ZIP，通过 Skills/技能页面的 Add Skill → Upload Skill 导入；按 WorkBuddy 规则读取 references 并执行 scripts。
-- DeepSeek Harness：优先安装到项目级 `.dsh/skills/prd-design-assistant/`；兼容目录为项目级 `.agents/skills/prd-design-assistant/`。Harness 的本地 Skill Provider 要求目录包中的 `SKILL.md` 具有 `name` 和 `description`，本 Skill 已满足。不得假定嵌套目录会被递归发现。
-- CodeBuddy Code：项目级安装到 `.codebuddy/skills/prd-design-assistant/`，个人级安装到 `~/.codebuddy/skills/prd-design-assistant/`。Frontmatter 的 `name`、`description` 为识别入口；按需读取 references，执行 scripts 前检查工具白名单、Shell 沙箱和目录权限。
-- 华为云 CodeArts Agent（码道 IDE / CLI）：IDE 项目级安装到 `.codeartsdoer/skills/prd-design-assistant/`，个人级安装到 `%USERPROFILE%/.codeartsdoer/skills/prd-design-assistant/`；CLI 项目级目录为 `.codeartsdoer/skills/`，个人级目录为 `~/.codeartsdoer/skills/`。支持官方 ZIP 导入，也可使用官方 `npx skills add ... -a codearts-agent` 流程安装；具体操作见兼容指南。
+- DeepSeek Harness：优先安装到项目级 `.dsh/skills/doc-edit-assistant/`；兼容目录为项目级 `.agents/skills/doc-edit-assistant/`。Harness 的本地 Skill Provider 要求目录包中的 `SKILL.md` 具有 `name` 和 `description`，本 Skill 已满足。不得假定嵌套目录会被递归发现。
+- CodeBuddy Code：项目级安装到 `.codebuddy/skills/doc-edit-assistant/`，个人级安装到 `~/.codebuddy/skills/doc-edit-assistant/`。Frontmatter 的 `name`、`description` 为识别入口；按需读取 references，执行 scripts 前检查工具白名单、Shell 沙箱和目录权限。
+- 华为云 CodeArts Agent（码道 IDE / CLI）：IDE 项目级安装到 `.codeartsdoer/skills/doc-edit-assistant/`，个人级安装到 `%USERPROFILE%/.codeartsdoer/skills/doc-edit-assistant/`；CLI 项目级目录为 `.codeartsdoer/skills/`，个人级目录为 `~/.codeartsdoer/skills/`。支持官方 ZIP 导入，也可使用官方 `npx skills add ... -a codearts-agent` 流程安装；具体操作见兼容指南。
 - WorkBuddy、DeepSeek Harness、CodeBuddy、CodeArts Agent 的脚本运行都必须以实际宿主权限为准；确认 Python、依赖、项目目录读写和 Shell/终端工具可用后，才执行导出。
 - DeepSeek 是模型品牌；DeepSeek Harness 是 Agent 宿主/运行框架。使用 DeepSeek API 或模型本身，不等于已安装 Harness，也不自动提供本地文件、Shell 或 Python 能力。
 - 新增或更新 Skill 后，按各宿主的发现/加载机制重新加载或新建会话，并使用 `tests/runtime/README.md` 中对应测试用例验收。
