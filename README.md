@@ -6,9 +6,9 @@
   <p>将需求描述、调研资料和现有文档转化为清晰、适量、可确认、可验收的产品需求文档。</p>
 
   <p>
-    <img src="https://img.shields.io/badge/Skill-v1.5.0-2563EB" alt="Skill version 1.5.0">
+    <img src="https://img.shields.io/badge/Skill-v1.5.1-2563EB" alt="Skill version 1.5.1">
     <img src="https://img.shields.io/badge/Agent-Codex%20%7C%20Claude%20Code-475569" alt="Codex and Claude Code">
-    <img src="https://img.shields.io/badge/Output-Markdown%20%7C%20Feishu-0F766E" alt="Markdown and Feishu-ready output">
+    <img src="https://img.shields.io/badge/Output-Markdown%20%7C%20Feishu%20%7C%20Word-0F766E" alt="Markdown, Feishu and Word output">
   </p>
 </div>
 
@@ -216,4 +216,4 @@ L0/L1 也可能需要 R1/R2，但不会因此自动使用大型模板。材料�
 
 ---
 
-当前 Skill 版本：**1.4.5**。详细执行规则以仓库根目录的 [SKILL.md](SKILL.md) 为准。
+当前 Skill 版本：**1.5.1**。详细执行规则以仓库根目录的 [SKILL.md](SKILL.md) 为准。
