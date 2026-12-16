@@ -112,7 +112,7 @@
 
 ## 6. Word（.docx）输出与风格映射
 
-用户明确要求 Word 时，生成可编辑的 `.docx` 文件，并根据已选风格映射样式。选择“公文版式风格”时，按 `references/word-output.md` 和 `scripts/generate_word_template.py` 的内置公文模板执行；选择“国内互联网企业通用文档风格”时，按 `references/document-style-internet-general.md` 和 `scripts/generate_word_internet_template.py` 执行，不得误用公文模板。模板按需裁剪章节，保留需求内容主稿。
+用户明确要求 Word 时，目标交付为可编辑的 `.docx` 文件，并根据已选风格映射样式。选择“公文版式风格”时，使用 `references/word-output.md` 和 `scripts/generate_word_template.py` 生成的公文模板骨架；选择“国内互联网企业通用文档风格”时，使用 `references/document-style-internet-general.md` 和 `scripts/generate_word_internet_template.py` 生成的互联网风格模板骨架，不得误用另一套模板。**两个脚本只生成模板骨架，不会自动将本次 PRD 主稿填充为完整文档**；最终 `.docx` 填充/生成依赖宿主 Agent 的 DOCX 文件工具。
 
 公文风格模板仅在用户明确选择时使用，借鉴 GB/T 9704—2012 的部分视觉规范；互联网通用风格使用独立模板。两者不得混用。具体字体在目标机器缺失时允许 Word 字体回退，但必须保留东亚字体族设置和字号层级。
 
