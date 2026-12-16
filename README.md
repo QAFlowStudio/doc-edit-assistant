@@ -149,6 +149,7 @@ Doc Edit Assistant 可运行于支持 Skill 加载、文件访问和必要工具
 完整安装步骤、目录作用域和验证方式见[安装指南](INSTALL.md)。
 
 </details>
+
 - **完整执行规范：** [SKILL.md](SKILL.md)。
 - **专业评分与模板路由：** [文档类型路由](references/document-type-routing.md)、[技术方案路由](references/technical-solution-routing.md)、[测试报告路由](references/test-report-routing.md)。
 - **交付偏好确认：** [技术方案与测试报告交付偏好](references/document-delivery-preferences.md)。
