@@ -26,6 +26,9 @@ REQUIRED_FILES = [
     "tests/test_export_prd.py",
     "tests/fixtures/sample-prd.md",
     "tests/runtime/README.md",
+    "references/host-runtime-compatibility.md",
+    "scripts/package_workbuddy_skill.py",
+    "tests/test_workbuddy_package.py",
     "references/ui-field-and-module-spec.md",
     "tests/decision-routing-cases.md",
     "tests/page-location-granularity-cases.md",
@@ -57,6 +60,9 @@ REQUIRED_TEXT = {
         "requirements-export.txt",
         "唯一 Markdown 内容主稿",
         "Markdown、飞书、Word、PDF、HTML 输出路由、统一导出器用法及生成能力边界",
+        "10.1 宿主环境适配",
+        "@references/host-runtime-compatibility.md",
+        "DeepSeek、混元、GLM、Kimi、MiniMax",
     ],
     "references/output-formats.md": [
         "规范支持与仓库内置生成能力边界",
@@ -76,10 +82,22 @@ REQUIRED_TEXT = {
         "test_internet_style_exports_three_real_formats",
         "test_government_style_exports_three_real_formats",
     ],
+    "tests/test_workbuddy_package.py": [
+        "test_package_contains_skill_runtime_and_resources",
+    ],
+    "references/host-runtime-compatibility.md": [
+        "模型与宿主分离",
+        "WorkBuddy 适配",
+        "DeepSeek 的两种使用方式",
+        "WorkBuddy 个人 Skill 的实际 Python 解释器",
+        "MCP",
+    ],
     "tests/runtime/README.md": [
         "Codex interactive runtime: NOT RUN",
         "Claude Code interactive runtime: NOT RUN",
         "A CI pass must never be copied",
+        "WorkBuddy interactive runtime: NOT RUN",
+        "Domestic model behavior (including DeepSeek): NOT RUN",
     ],
     "tests/decision-routing-cases.md": [
         "案例 12：输出规范不得冒充内置导出器",
@@ -429,8 +447,8 @@ for dependency in ("python-docx", "mistune", "beautifulsoup4", "reportlab"):
     if dependency not in (ROOT / "requirements-export.txt").read_text(encoding="utf-8"):
         fail(f"requirements-export.txt missing dependency: {dependency}")
 runtime_acceptance = (ROOT / "tests/runtime/README.md").read_text(encoding="utf-8")
-if "Codex interactive runtime: NOT RUN" not in runtime_acceptance or "Claude Code interactive runtime: NOT RUN" not in runtime_acceptance:
-    fail("runtime acceptance must distinguish unexecuted host tests from CI checks")
+if any(marker not in runtime_acceptance for marker in ("Codex interactive runtime: NOT RUN", "Claude Code interactive runtime: NOT RUN", "WorkBuddy interactive runtime: NOT RUN", "Domestic model behavior (including DeepSeek): NOT RUN")):
+    fail("runtime acceptance must distinguish unexecuted host/model tests from CI checks")
 
-print(f"PASS: {len(REQUIRED_FILES)} required files, Markdown links, protocol markers, exporter contract, and {len(cases)} benchmark cases validated.")
+print(f"PASS: {len(REQUIRED_FILES)} required files, Markdown links, protocol markers, exporter contract, WorkBuddy package contract, and {len(cases)} benchmark cases validated.")
 print("NOTE: Static validation only; real multi-turn model behavior requires separate dialogue evaluation.")
