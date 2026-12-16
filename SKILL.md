@@ -202,7 +202,7 @@ author: QAFlowStudio
 本 Skill 的需求设计规则与模型厂商无关；文件读取、Skill 加载、Shell/Python 执行、依赖安装和文件写入由宿主提供。不得将模型名称等同于宿主能力。
 
 - Codex / Claude Code：按各宿主原生 Skill 目录安装完整 Skill。
-- WorkBuddy：使用 WorkBuddy 专用 ZIP，通过「专家 → 技能 → 添加技能 → 上传技能」导入；按 WorkBuddy 规则读取 references 并执行 scripts。
+- WorkBuddy：使用 WorkBuddy 专用 ZIP，通过 Skills/技能页面的 Add Skill → Upload Skill 导入；按 WorkBuddy 规则读取 references 并执行 scripts。
 - DeepSeek Harness：优先安装到项目级 `.dsh/skills/prd-design-assistant/`；兼容目录为项目级 `.agents/skills/prd-design-assistant/`。Harness 的本地 Skill Provider 要求目录包中的 `SKILL.md` 具有 `name` 和 `description`，本 Skill 已满足。不得假定嵌套目录会被递归发现。
 - CodeBuddy Code：项目级安装到 `.codebuddy/skills/prd-design-assistant/`，个人级安装到 `~/.codebuddy/skills/prd-design-assistant/`。Frontmatter 的 `name`、`description` 为识别入口；按需读取 references，执行 scripts 前检查工具白名单、Shell 沙箱和目录权限。
 - 华为云 CodeArts Agent（码道 IDE / CLI）：IDE 项目级安装到 `.codeartsdoer/skills/prd-design-assistant/`，个人级安装到 `%USERPROFILE%/.codeartsdoer/skills/prd-design-assistant/`；CLI 项目级目录为 `.codeartsdoer/skills/`，个人级目录为 `~/.codeartsdoer/skills/`。支持官方 ZIP 导入，也可使用官方 `npx skills add ... -a codearts-agent` 流程安装；具体操作见兼容指南。
