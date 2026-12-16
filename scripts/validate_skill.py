@@ -462,7 +462,7 @@ for category, filenames in DOCUMENT_TYPE_TEMPLATES.items():
         if category == "test-report" and ("PASS" not in content or "FAIL" not in content):
             fail(f"{rel} missing execution status fields")
 test_routing = (ROOT / "references/test-report-routing.md").read_text(encoding="utf-8")
-for marker in ("计划执行", "不得计为通过", "没有真实执行记录", "不得形成通过率"):
+for marker in ("计划执行", "不得计为通过", "未提供真实执行记录时", "不得形成通过率"):
     if marker not in test_routing:
         fail(f"test-report routing missing evidence safeguard: {marker}")
 
