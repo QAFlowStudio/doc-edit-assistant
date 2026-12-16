@@ -60,6 +60,14 @@ REQUIRED_FILES = [
     "templates/test-report/L3-comprehensive-report.md",
 ]
 REQUIRED_TEXT = {
+    "README.md": [
+        "三类文档与 12 个规模模板",
+        "技术方案",
+        "测试报告",
+        "templates/technical-solution/L0-technical-change.md",
+        "templates/test-report/L3-comprehensive-report.md",
+        "当前版本：2.0.0",
+    ],
     "INSTALL.md": [
         "Codex 内置安装器",
         "Claude Code",
