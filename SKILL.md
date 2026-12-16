@@ -201,7 +201,7 @@ author: QAFlowStudio
 
 本 Skill 的需求设计规则与模型厂商无关；文件读取、Skill 加载、Shell/Python 执行、依赖安装和文件写入由宿主提供。不得将模型名称等同于宿主能力。
 
-- Codex / Claude Code：按 README 中的平台目录安装完整 Skill。
+- Codex / Claude Code：按各宿主原生 Skill 目录安装完整 Skill。
 - WorkBuddy：按 `references/host-runtime-compatibility.md` 打包并通过「专家 → 技能 → 添加技能 → 上传技能」导入；WorkBuddy 所需 Frontmatter 元数据已在本文件中声明。
 - WorkBuddy 的参考资料应通过 `@references/xxx.md` 显式引用；运行脚本前确认项目目录授权、Bash/Python 可用和导出依赖状态。
 - DeepSeek、混元、GLM、Kimi、MiniMax 等属于模型，不是 Skill 宿主。模型选择不替代文件系统、命令执行和工具回传能力。
