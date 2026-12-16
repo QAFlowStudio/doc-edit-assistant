@@ -16,6 +16,7 @@ REQUIRED_FILES = [
     "references/technical-solution-routing.md",
     "references/test-report-routing.md",
     "tests/document-type-routing-cases.md",
+    "tests/test_document_type_routing.py",
     "references/decision-routing.md",
     "references/document-review-and-rewrite.md",
     "references/quality-review.md",
