@@ -157,7 +157,7 @@ L0/L1 也可能需要 R1/R2，但不会因此自动使用大型模板。材料�
 
 ## 宿主与模型兼容
 
-**模型与宿主分离：** Codex、Claude Code、WorkBuddy 是运行 Skill 的宿主；DeepSeek、混元、GLM、Kimi、MiniMax 等是宿主可选用的模型。模型负责理解与推理，宿主负责加载 Skill、读取文件、执行脚本和保存产物。仅接入模型 API 不代表具备本地文件操作能力。
+**模型与宿主分离：** Codex、Claude Code、WorkBuddy、DeepSeek Harness、CodeBuddy Code、Huawei CodeArts Agent 是运行 Skill 的宿主；DeepSeek、混元、GLM、Kimi、MiniMax 等是宿主可选用的模型。模型负责理解与推理，宿主负责加载 Skill、读取文件、执行脚本和保存产物。仅接入模型 API 不代表具备本地文件操作能力。
 
 | 适配对象 | 定位 | 当前适配方式 |
 |---|---|---|
@@ -169,7 +169,7 @@ L0/L1 也可能需要 R1/R2，但不会因此自动使用大型模板。材料�
 | Huawei CodeArts Agent | 国内 Agent 宿主 | 原生 Skill；IDE 项目/个人级目录、ZIP 导入和 CLI 目录安装 |
 | DeepSeek / 混元 / GLM / Kimi / MiniMax | 模型 | 在支持 Skill 与工具执行的宿主中使用；按统一运行验收矩阵验证 |
 
-WorkBuddy、DeepSeek Harness、CodeBuddy、CodeArts Agent 国内宿主适配和模型选择说明见 [宿主环境与国内模型兼容指南](references/host-runtime-compatibility.md)。当前模型列表会随 WorkBuddy 版本、套餐和配置变化，不在核心 Skill 中锁定具体型号。
+WorkBuddy、DeepSeek Harness、CodeBuddy、CodeArts Agent 等宿主适配和模型选择说明见 [宿主环境与国内模型兼容指南](references/host-runtime-compatibility.md)。各宿主的可用模型会随版本、套餐和配置变化，不在核心 Skill 中锁定具体型号。
 
 ## 安装
 
