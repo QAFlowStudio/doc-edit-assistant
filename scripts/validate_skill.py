@@ -47,6 +47,26 @@ REQUIRED_TEXT = {
         "操作者/角色",
         "流程与状态流转规范",
         "现有需求文档评审与修订规范",
+        "仓库脚本只生成模板骨架",
+        "没有内置 PDF 导出脚本",
+        "没有内置 HTML 导出脚本",
+        "Markdown、飞书、Word、PDF、HTML 输出路由及生成能力边界",
+    ],
+    "references/output-formats.md": [
+        "规范支持与仓库内置生成能力边界",
+        "脚本不负责将实际 PRD 主稿自动填入模板",
+        "仓库没有专用 PDF 导出脚本",
+        "仓库没有专用 HTML 导出脚本",
+    ],
+    "references/quality-review.md": [
+        "Word 文档是否为有效、可编辑的 DOCX",
+        "PDF 是否为真实可打开、可检索的 PDF",
+        "HTML 是否为真实 HTML 文件",
+        "不得把模板骨架或静态校验说成完整文档导出",
+    ],
+    "tests/decision-routing-cases.md": [
+        "案例 12：输出规范不得冒充内置导出器",
+        "以上 11 个路由案例",
     ],
     "references/document-review-and-rewrite.md": [
         "证据化的优点与缺点",
