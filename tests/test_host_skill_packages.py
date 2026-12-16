@@ -47,7 +47,7 @@ class HostSkillPackageTests(unittest.TestCase):
                 self.assertIn(prefix + required, names)
             self.assertIn("name: doc-edit-assistant", skill_text)
             self.assertIn("description:", skill_text)
-            self.assertIn("version: 2.0.0", skill_text)
+            self.assertIn("version: 2.1.0", skill_text)
             self.assertFalse(any(name.startswith(prefix + "tests/") for name in names))
             self.assertFalse(any(name.startswith(prefix + ".github/") for name in names))
             self.assertTrue(install_root)
