@@ -16,7 +16,7 @@ WorkBuddy 官方 Skill 规范支持 Markdown + YAML Frontmatter，并允许 Skil
 
 ### 安装
 
-1. 在仓库 Releases / CI 产物中取得 prd-design-assistant-workbuddy.zip，或从源码根目录按本指南打包。
+1. 从 CI 产物中取得 prd-design-assistant-workbuddy.zip，或从源码根目录按本指南打包。
 2. 打开 WorkBuddy，进入「专家 → 技能 → 添加技能 → 上传技能」，选择 ZIP 技能包。
 3. 在「已安装」中确认 PRD Design Assistant 已启用。
 4. 新建会话，要求 WorkBuddy 说明已加载的 Skill 名称、版本和工作流程。
