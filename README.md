@@ -1,8 +1,8 @@
 <div align="center">
 
-  <h1>PRD Design Assistant</h1>
-  <h3>From Ideas to Clear Product Requirements</h3>
-  <p><strong>面向 AI Agent 的智能产品需求设计 Skill</strong></p>
+  <h1>Doc Edit Assistant</h1>
+  <h3>From Source Material to Clear, Reliable Documents</h3>
+  <p><strong>面向 AI Agent 的专业文档编辑与设计 Skill</strong></p>
   <p>将需求描述、调研资料和现有文档转化为清晰、适量、可确认、可验收的产品需求文档。</p>
 
   <p>
@@ -13,7 +13,7 @@
 </div>
 
 <p align="center">
-  不只是整理需求：从<strong>材料识别 → 需求分析 → 智能决策 → 三轮共创 → 质量门禁 → 文档交付</strong>，形成完整的需求设计流程。
+  不只是文字润色：从<strong>材料识别 → 内容分析 → 问题澄清 → 结构设计 → 质量门禁 → 文档交付</strong>，形成完整的专业文档处理流程。
 </p>
 
 ---
@@ -52,7 +52,7 @@
 从需求材料到 PRD 交付，三轮反馈是需求共创检查点，嵌入原有分析与质量流程，不替代复杂度判断、模板路由和交付门禁。
 
 <p align="center">
-  <img src="assets/prd-workflow.svg" width="85%" alt="PRD Design Assistant 工作流程图">
+  <img src="assets/prd-workflow.svg" width="85%" alt="Doc Edit Assistant 工作流程图">
 </p>
 
 - **输入识别：** 支持已有需求文档评审、需求变更、调研资料整理、草稿完善和口头需求梳理。依赖指定文档时，必须先成功读取正文。
@@ -198,11 +198,11 @@ WorkBuddy、DeepSeek Harness、CodeBuddy、CodeArts Agent 等宿主适配和模�
 
 | 宿主 | 快捷安装方式 | 关键入口 |
 |---|---|---|
-| Codex | 内置 `$skill-installer` 或 Git clone | `.agents/skills/prd-design-assistant/` |
-| Claude Code | Git clone 到官方 Skill 目录 | `.claude/skills/prd-design-assistant/` |
+| Codex | 内置 `$skill-installer` 或 Git clone | `.agents/skills/doc-edit-assistant/` |
+| Claude Code | Git clone 到官方 Skill 目录 | `.claude/skills/doc-edit-assistant/` |
 | WorkBuddy | 生成专用 ZIP 后上传 | Skills → Add Skill → Upload Skill |
 | DeepSeek Harness | Git clone 到官方扫描目录 | `.dsh/skills/` 或 `.agents/skills/` |
-| CodeBuddy Code | Git clone 到官方 Skill 目录 | `.codebuddy/skills/prd-design-assistant/` |
+| CodeBuddy Code | Git clone 到官方 Skill 目录 | `.codebuddy/skills/doc-edit-assistant/` |
 | Huawei CodeArts Agent | 官方 `npx skills add` 或 IDE ZIP 导入 | `.codeartsdoer/skills/` |
 
 安装方式必须区分宿主原生支持与快捷目录复制。没有官方 CLI 的平台，不使用虚构的统一安装命令。完整步骤、PowerShell 示例、作用域、更新卸载和官方文档链接见 [INSTALL.md](INSTALL.md)。
@@ -211,11 +211,11 @@ WorkBuddy、DeepSeek Harness、CodeBuddy、CodeArts Agent 等宿主适配和模�
 
 | 宿主 | 项目级目录 | 用户级目录 |
 |---|---|---|
-| Codex | `.agents/skills/prd-design-assistant/` | `~/.agents/skills/prd-design-assistant/` |
-| Claude Code | `.claude/skills/prd-design-assistant/` | `~/.claude/skills/prd-design-assistant/` |
-| DeepSeek Harness | `.dsh/skills/prd-design-assistant/`（兼容 `.agents/skills/prd-design-assistant/`） | `~/.dsh/skills/prd-design-assistant/` 或 `~/.agents/skills/prd-design-assistant/` |
-| CodeBuddy Code | `.codebuddy/skills/prd-design-assistant/` | `~/.codebuddy/skills/prd-design-assistant/` |
-| Huawei CodeArts Agent | `.codeartsdoer/skills/prd-design-assistant/` | IDE：`%USERPROFILE%/.codeartsdoer/skills/prd-design-assistant/`；CLI：`~/.codeartsdoer/skills/prd-design-assistant/` |
+| Codex | `.agents/skills/doc-edit-assistant/` | `~/.agents/skills/doc-edit-assistant/` |
+| Claude Code | `.claude/skills/doc-edit-assistant/` | `~/.claude/skills/doc-edit-assistant/` |
+| DeepSeek Harness | `.dsh/skills/doc-edit-assistant/`（兼容 `.agents/skills/doc-edit-assistant/`） | `~/.dsh/skills/doc-edit-assistant/` 或 `~/.agents/skills/doc-edit-assistant/` |
+| CodeBuddy Code | `.codebuddy/skills/doc-edit-assistant/` | `~/.codebuddy/skills/doc-edit-assistant/` |
+| Huawei CodeArts Agent | `.codeartsdoer/skills/doc-edit-assistant/` | IDE：`%USERPROFILE%/.codeartsdoer/skills/doc-edit-assistant/`；CLI：`~/.codeartsdoer/skills/doc-edit-assistant/` |
 | WorkBuddy | 按官方项目 Skill 目录机制 | 默认用户配置目录；推荐 ZIP 导入 |
 
 ---
