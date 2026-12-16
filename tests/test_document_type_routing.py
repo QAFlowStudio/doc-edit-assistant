@@ -58,7 +58,7 @@ class DocumentTypeRoutingTests(unittest.TestCase):
         preferences = (ROOT / "references/document-delivery-preferences.md").read_text(encoding="utf-8")
         workflow = (ROOT / "references/document-workflow-adaptation.md").read_text(encoding="utf-8")
         skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
-        for marker in ("文档风格", "输出格式", "阅读对象", "表达详略", "用户确认偏好后", "不计入三轮反馈", "国内互联网企业通用专业风格"):
+        for marker in ("文档风格", "输出格式", "阅读对象", "表达详略", "用户确认偏好后", "不计入三轮反馈周期", "国内互联网企业通用专业风格"):
             self.assertIn(marker, preferences)
         self.assertIn("首步交付偏好确认", workflow)
         self.assertIn("references/document-delivery-preferences.md", skill)
