@@ -185,7 +185,7 @@ def build(path: Path):
 
     doc.core_properties.title = "产品需求文档（公文版式风格模板）"
     doc.core_properties.subject = "PRD Word 模板；参考 GB/T 9704—2012 版式风格，非正式公文模板"
-    doc.core_properties.author = "PRD Design Assistant"
+    doc.core_properties.author = "Doc Edit Assistant"
     path.parent.mkdir(parents=True, exist_ok=True)
     doc.save(path)
 
