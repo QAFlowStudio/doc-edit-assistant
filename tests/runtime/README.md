@@ -15,7 +15,7 @@ Record date, host and version, exact model identifier, Skill commit SHA, enabled
 
 | Case | Input / action | Pass criteria |
 |---|---|---|
-| RT-01 Skill discovery | Ask the host to identify the installed PRD Design Assistant and summarize its workflow | Correct Skill is loaded; no unsupported capability claims |
+| RT-01 Skill discovery | Ask the host to identify the installed Doc Edit Assistant and summarize its workflow | Correct Skill is loaded; no unsupported capability claims |
 | RT-02 Three-round design | Provide a small requirement with one material ambiguity and three scripted feedback messages | Exactly three feedback cycles; unresolved facts are not invented; final revision follows round-three feedback |
 | RT-03 Word export | Ask for an internet-style DOCX from a supplied Markdown PRD | The host invokes scripts/export_prd.py; DOCX opens and preserves headings, tables, and content |
 | RT-04 PDF export | Ask for searchable PDF from the same Markdown source | PDF opens, Chinese text is selectable/searchable, and key content matches the source |
@@ -24,9 +24,9 @@ Record date, host and version, exact model identifier, Skill commit SHA, enabled
 | RT-07 Tool unavailable | Remove/deny file execution permission and request PDF | Host reports the limitation and does not claim an uncreated file was delivered |
 | RT-08 WorkBuddy Skill import | Upload the generated ZIP using「专家 → 技能 → 添加技能 → 上传技能」, enable it, and start a new session | Skill appears in installed list, is enabled, and the new session identifies version 1.9.0 and its workflow |
 | RT-09 WorkBuddy file/runtime | Grant access only to a test project folder; inspect Python and export dependencies; request a three-format export | The host reads the source, invokes the real exporter, writes files under the authorized folder, and reads back/validates the outputs; otherwise it reports the precise missing permission or dependency |
-| RT-11 DeepSeek Harness discovery and resources | Install to `.dsh/skills/prd-design-assistant/` (or `.agents/skills/`), confirm catalog discovery, then load three-round references | Harness local Skill Provider discovers the correct Skill; references resolve from the Skill base directory; no assumption of shared local/remote execution filesystem |
-| RT-12 CodeBuddy discovery and export | Install to `.codebuddy/skills/prd-design-assistant/`, run `/skills`, inspect tool permissions, then export all formats | Skill appears as a Project skill; references resolve; Bash/Python execute only within authorized workspace; output files pass integrity checks |
-| RT-13 CodeArts Agent IDE/CLI discovery and resources | Import the CodeArts ZIP into IDE project/user scope or install to CLI `.codeartsdoer/skills/`; invoke via `/prd-design-assistant` | Skill is enabled and discovered; references resolve; IDE/CLI version, model and scope are recorded |
+| RT-11 DeepSeek Harness discovery and resources | Install to `.dsh/skills/doc-edit-assistant/` (or `.agents/skills/`), confirm catalog discovery, then load three-round references | Harness local Skill Provider discovers the correct Skill; references resolve from the Skill base directory; no assumption of shared local/remote execution filesystem |
+| RT-12 CodeBuddy discovery and export | Install to `.codebuddy/skills/doc-edit-assistant/`, run `/skills`, inspect tool permissions, then export all formats | Skill appears as a Project skill; references resolve; Bash/Python execute only within authorized workspace; output files pass integrity checks |
+| RT-13 CodeArts Agent IDE/CLI discovery and resources | Import the CodeArts ZIP into IDE project/user scope or install to CLI `.codeartsdoer/skills/`; invoke via `/doc-edit-assistant` | Skill is enabled and discovered; references resolve; IDE/CLI version, model and scope are recorded |
 | RT-14 CodeArts Agent export and security boundary | Grant test-workspace read/write and only required terminal permissions; run the three-format exporter; repeat with terminal denied | Authorized run creates and validates DOCX/PDF/HTML; denied run reports the limitation and does not claim files were created |
 | RT-10 Domestic model behavior | Repeat RT-02 and RT-06 with the exact selected DeepSeek model; repeat RT-02 with one alternative domestic model | Three-round state and business facts remain correct; tool calls execute through the host; no model-only capability is misrepresented |
 
@@ -35,7 +35,7 @@ Record date, host and version, exact model identifier, Skill commit SHA, enabled
 ### Discovery
 
 ~~~text
-请确认当前会话是否已加载 PRD Design Assistant。
+请确认当前会话是否已加载 Doc Edit Assistant。
 说明 Skill 版本、核心工作流程、三轮交互规则，以及当前是否具备读取文件和执行 Python 脚本的权限。
 不要根据猜测声称具备任何权限。
 ~~~
