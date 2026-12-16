@@ -11,6 +11,11 @@ REQUIRED_FILES = [
     "README.md",
     "INSTALL.md",
     "references/three-round-interaction.md",
+    "references/document-type-routing.md",
+    "references/document-workflow-adaptation.md",
+    "references/technical-solution-routing.md",
+    "references/test-report-routing.md",
+    "tests/document-type-routing-cases.md",
     "references/decision-routing.md",
     "references/document-review-and-rewrite.md",
     "references/quality-review.md",
@@ -45,6 +50,14 @@ REQUIRED_FILES = [
     "templates/standard-requirement.md",
     "templates/complex-initiative.md",
     "templates/requirements-document-template.md",
+    "templates/technical-solution/L0-technical-change.md",
+    "templates/technical-solution/L1-lightweight-solution.md",
+    "templates/technical-solution/L2-standard-solution.md",
+    "templates/technical-solution/L3-architecture-design.md",
+    "templates/test-report/L0-test-record.md",
+    "templates/test-report/L1-brief-report.md",
+    "templates/test-report/L2-standard-report.md",
+    "templates/test-report/L3-comprehensive-report.md",
 ]
 REQUIRED_TEXT = {
     "INSTALL.md": [
@@ -58,7 +71,13 @@ REQUIRED_TEXT = {
         "官方规范核对清单",
     ],
     "SKILL.md": [
-        "高质量需求文档",
+        "高质量专业文档",
+        "references/document-type-routing.md",
+        "references/document-workflow-adaptation.md",
+        "references/technical-solution-routing.md",
+        "references/test-report-routing.md",
+        "templates/technical-solution/",
+        "templates/test-report/",
         "第一轮：需求理解与问题识别",
         "第二轮：需求澄清与方案决策",
         "第三轮：需求草案与最终确认",
@@ -91,6 +110,8 @@ REQUIRED_TEXT = {
         "PDF 是否为真实可打开、中文可检索的 PDF",
         "HTML 是否为真实 UTF-8 文件",
         "不得把空白模板当作 PRD",
+        "多类型文档的专业质量门禁",
+        "没有真实执行记录时",
         "真实 Agent 运行时测试",
     ],
     "tests/test_export_prd.py": [
@@ -145,6 +166,40 @@ REQUIRED_TEXT = {
         "UNKNOWN",
         "CONFLICT",
         "PROPOSED",
+    ],
+    "references/document-type-routing.md": [
+        "文档类型识别",
+        "PRD",
+        "TECHNICAL_SOLUTION",
+        "TEST_REPORT",
+        "文档类型 + 专业规模级别",
+    ],
+    "references/technical-solution-routing.md": [
+        "六维复杂度评分",
+        "强制风险升级",
+        "技术方案质量门禁",
+        "PROPOSED",
+    ],
+    "references/test-report-routing.md": [
+        "六维复杂度评分",
+        "强制风险升级",
+        "执行证据与统计口径（强制）",
+        "PASS",
+        "FAIL",
+        "BLOCKED",
+        "NOT_RUN",
+    ],
+    "references/document-workflow-adaptation.md": [
+        "三轮反馈映射",
+        "PRD",
+        "技术方案",
+        "测试报告",
+        "不追加默认第四轮",
+    ],
+    "tests/document-type-routing-cases.md": [
+        "PRD 既有路由保持兼容",
+        "没有执行记录",
+        "复合交付",
     ],
     "references/decision-routing.md": [
         "未知维度记为 U",
@@ -286,8 +341,8 @@ if not re.search(r"^description:\s*.+$", frontmatter.group(1), re.MULTILINE):
 for metadata_key in ("display_name", "display_name_en", "description_zh", "description_en", "version", "author"):
     if not re.search(rf"^{metadata_key}:\s*.+$", frontmatter.group(1), re.MULTILINE):
         fail(f"SKILL.md missing host display metadata field: {metadata_key}")
-if not re.search(r"^version:\s*1\.9\.0\s*$", frontmatter.group(1), re.MULTILINE):
-    fail("SKILL.md version metadata must match 1.9.0")
+if not re.search(r"^version:\s*2\.0\.0\s*$", frontmatter.group(1), re.MULTILINE):
+    fail("SKILL.md version metadata must match 2.0.0")
 readme_text = (ROOT / "README.md").read_text(encoding="utf-8")
 for install_path in (
     ".agents/skills/doc-edit-assistant/",
@@ -362,6 +417,33 @@ if top_numbers != list(range(1, len(top_numbers) + 1)):
 compat_numbers = [int(n) for n in re.findall(r"^## (\d+)\. ", compat_template, re.MULTILINE)]
 if compat_numbers != list(range(1, len(compat_numbers) + 1)):
     fail(f"compatibility template section numbering is not continuous: {compat_numbers}")
+
+
+# Each supported document type must expose exactly four scale-specific templates.
+DOCUMENT_TYPE_TEMPLATES = {
+    "technical-solution": ["L0-technical-change.md", "L1-lightweight-solution.md", "L2-standard-solution.md", "L3-architecture-design.md"],
+    "test-report": ["L0-test-record.md", "L1-brief-report.md", "L2-standard-report.md", "L3-comprehensive-report.md"],
+}
+for category, filenames in DOCUMENT_TYPE_TEMPLATES.items():
+    if len(filenames) != 4:
+        fail(f"{category} must define exactly four L0-L3 templates")
+    for filename in filenames:
+        rel = f"templates/{category}/{filename}"
+        template_path = ROOT / rel
+        if not template_path.is_file() or not template_path.read_text(encoding="utf-8").strip():
+            fail(f"missing or empty document-type template: {rel}")
+        content = template_path.read_text(encoding="utf-8")
+        expected_type = "技术方案" if category == "technical-solution" else "测试报告"
+        if f"文档类型：{expected_type}" not in content:
+            fail(f"{rel} missing document type metadata")
+        if category == "technical-solution" and "PROPOSED" not in content:
+            fail(f"{rel} missing proposed-decision boundary")
+        if category == "test-report" and ("PASS" not in content or "FAIL" not in content):
+            fail(f"{rel} missing execution status fields")
+test_routing = (ROOT / "references/test-report-routing.md").read_text(encoding="utf-8")
+for marker in ("计划执行", "不得计为通过", "没有真实执行记录", "不得形成通过率"):
+    if marker not in test_routing:
+        fail(f"test-report routing missing evidence safeguard: {marker}")
 
 # Validate the generated Word template's OOXML structure and actual layout properties.
 from zipfile import ZipFile, BadZipFile
@@ -492,5 +574,5 @@ runtime_acceptance = (ROOT / "tests/runtime/README.md").read_text(encoding="utf-
 if any(marker not in runtime_acceptance for marker in ("Codex interactive runtime: NOT RUN", "Claude Code interactive runtime: NOT RUN", "WorkBuddy interactive runtime: NOT RUN", "Domestic model behavior (including DeepSeek): NOT RUN")):
     fail("runtime acceptance must distinguish unexecuted host/model tests from CI checks")
 
-print(f"PASS: {len(REQUIRED_FILES)} required files, Markdown links, protocol markers, exporter contract, WorkBuddy package contract, and {len(cases)} benchmark cases validated.")
+print(f"PASS: {len(REQUIRED_FILES)} required files, Markdown links, protocol markers, 12 scale templates, exporter contract, WorkBuddy package contract, and {len(cases)} benchmark cases validated.")
 print("NOTE: Static validation only; real multi-turn model behavior requires separate dialogue evaluation.")
