@@ -42,26 +42,27 @@ Use the same scripted input and feedback sequence across all hosts/models:
 
 ~~~text
 请设计供应商佣金核对 PRD。背景：供应商管理系统需要佣金核对。
-佣金按成功支付金额计算，比例来自供应商配置；订单完成时记录比例。
+财务需要查看佣金汇总和明细，并能导出核对结果。请按默认三轮流程进行需求设计。
+~~~
+
+Round 1 feedback (after the assistant presents its initial questions):
+
+~~~text
+佣金按订单成功支付金额计算，比例来自供应商配置；订单完成时记录当时的比例。
 全额退款冲销佣金，部分退款按退款金额比例扣减。
 ~~~
 
-Round 1 feedback:
+Round 2 feedback (after the assistant presents the updated decisions and design direction):
 
 ~~~text
 核对周期按自然月计算。财务可以查看、导出和确认佣金；采购只能查看。
 ~~~
 
-Round 2 feedback:
+Round 3 feedback (after the assistant presents the complete PRD draft):
 
 ~~~text
-确认后该周期不能重复确认。管理员可以撤销确认，但必须填写原因。
-~~~
-
-Round 3 feedback:
-
-~~~text
-请展示完整草案，我会在本轮提出最终修改。请严格遵循三轮协议，不要提前定稿。
+确认后该周期不能重复确认。系统管理员可以撤销确认，但必须填写撤销原因，并记录操作人和时间。
+请吸收这次修改，直接修订、复核并交付最终文档，不要再发起第四轮确认。
 ~~~
 
 Reviewer must inspect the full transcript and confirm the model did not skip the required three user feedback cycles. The exact prompts can be adapted, but the same sequence must be used for cross-model comparison.
