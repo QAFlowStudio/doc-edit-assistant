@@ -30,6 +30,7 @@ class WorkBuddyPackageTests(unittest.TestCase):
                 "references/three-round-interaction.md",
                 "references/document-type-routing.md",
                 "references/document-workflow-adaptation.md",
+                "references/document-delivery-preferences.md",
                 "references/technical-solution-routing.md",
                 "references/test-report-routing.md",
                 "templates/standard-requirement.md",
