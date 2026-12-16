@@ -223,7 +223,7 @@ REQUIRED_TEXT = {
         "阅读对象",
         "表达详略",
         "用户确认偏好后",
-        "不计入三轮反馈",
+        "不计入三轮专业反馈周期",
         "国内互联网企业通用专业风格",
     ],
     "references/document-workflow-adaptation.md": [
