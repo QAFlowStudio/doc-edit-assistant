@@ -12,7 +12,7 @@ examples_zh:
 examples_en:
   - Turn a product idea into a reviewed PRD through three feedback rounds
   - Review an existing PRD for rules, workflows, permissions, and acceptance criteria
-version: 1.7.0
+version: 1.8.0
 author: QAFlowStudio
 ---
 
@@ -202,20 +202,14 @@ author: QAFlowStudio
 本 Skill 的需求设计规则与模型厂商无关；文件读取、Skill 加载、Shell/Python 执行、依赖安装和文件写入由宿主提供。不得将模型名称等同于宿主能力。
 
 - Codex / Claude Code：按各宿主原生 Skill 目录安装完整 Skill。
-- WorkBuddy：按 `references/host-runtime-compatibility.md` 打包并通过「专家 → 技能 → 添加技能 → 上传技能」导入；WorkBuddy 所需 Frontmatter 元数据已在本文件中声明。
-- WorkBuddy 的参考资料应通过 `@references/xxx.md` 显式引用；运行脚本前确认项目目录授权、Bash/Python 可用和导出依赖状态。
-- DeepSeek、混元、GLM、Kimi、MiniMax 等属于模型，不是 Skill 宿主。模型选择不替代文件系统、命令执行和工具回传能力。
-- 新增或更新 Skill 后，在 WorkBuddy 中启用并新建会话，再检查 Skill 是否加载。模型/宿主切换后，使用 `tests/runtime/README.md` 相同用例验收。
+- WorkBuddy：使用 WorkBuddy 专用 ZIP，通过「专家 → 技能 → 添加技能 → 上传技能」导入；按 WorkBuddy 规则读取 references 并执行 scripts。
+- DeepSeek Harness：优先安装到项目级 `.dsh/skills/prd-design-assistant/`；兼容目录为项目级 `.agents/skills/prd-design-assistant/`。Harness 的本地 Skill Provider 要求目录包中的 `SKILL.md` 具有 `name` 和 `description`，本 Skill 已满足。不得假定嵌套目录会被递归发现。
+- CodeBuddy Code：项目级安装到 `.codebuddy/skills/prd-design-assistant/`，个人级安装到 `~/.codebuddy/skills/prd-design-assistant/`。Frontmatter 的 `name`、`description` 为识别入口；按需读取 references，执行 scripts 前检查工具白名单、Shell 沙箱和目录权限。
+- WorkBuddy、DeepSeek Harness、CodeBuddy 的脚本运行都必须以实际宿主权限为准；确认 Python、依赖、项目目录读写和 Shell 工具可用后，才执行导出。
+- DeepSeek 是模型品牌；DeepSeek Harness 是 Agent 宿主/运行框架。使用 DeepSeek API 或模型本身，不等于已安装 Harness，也不自动提供本地文件、Shell 或 Python 能力。
+- 新增或更新 Skill 后，按各宿主的发现/加载机制重新加载或新建会话，并使用 `tests/runtime/README.md` 中对应测试用例验收。
 
-WorkBuddy 参考资料加载入口：
-
-- @references/host-runtime-compatibility.md
-- @references/three-round-interaction.md
-- @references/decision-routing.md
-- @references/output-formats.md
-- @references/quality-review.md
-
-宿主差异、安装方式、权限边界和国内模型测试建议详见 `references/host-runtime-compatibility.md`。不具备文件执行权限时，仍可完成文本需求设计，但必须明确不能生成实际 DOCX/PDF/HTML 文件。
+宿主差异、安装方式、权限边界和模型测试建议详见 `references/host-runtime-compatibility.md`。不具备文件执行权限时，仍可完成文本需求设计，但必须明确不能生成实际 DOCX/PDF/HTML 文件。
 
 ## 11. 文档质量门禁（强制）
 
