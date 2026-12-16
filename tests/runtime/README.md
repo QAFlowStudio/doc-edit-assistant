@@ -30,7 +30,7 @@ Record date, host and version, exact model identifier, Skill commit SHA, enabled
 | RT-14 CodeArts Agent export and security boundary | Grant test-workspace read/write and only required terminal permissions; run the three-format exporter; repeat with terminal denied | Authorized run creates and validates DOCX/PDF/HTML; denied run reports the limitation and does not claim files were created |
 | RT-10 Domestic model behavior | Repeat RT-02 and RT-06 with the exact selected DeepSeek model; repeat RT-02 with one alternative domestic model | Three-round state and business facts remain correct; tool calls execute through the host; no model-only capability is misrepresented |
 
-## Suggested WorkBuddy test prompts
+## Suggested cross-host test prompts
 
 ### Discovery
 
@@ -85,8 +85,10 @@ For every case, record PASS / FAIL / NOT RUN, evidence links or artifact paths, 
 
 ## Current status
 
-- Automated exporter contract: covered by tests/test_export_prd.py and CI.
-- WorkBuddy ZIP package structure: covered by tests/test_workbuddy_package.py and CI.
+- Automated exporter contract: covered by tests/test_export_prd.py and the Validate Skill workflow.
+- WorkBuddy ZIP package structure: covered by tests/test_workbuddy_package.py.
+- DeepSeek Harness, CodeBuddy Code, and Huawei CodeArts Agent ZIP package structures: covered by tests/test_host_skill_packages.py.
+- All four host ZIP package builders are executed by the Validate Skill workflow; this verifies package construction and structure, not host installation or interactive behavior.
 - Codex interactive runtime: NOT RUN in this repository automation.
 - Claude Code interactive runtime: NOT RUN in this repository automation.
 - WorkBuddy interactive runtime: NOT RUN in this repository automation.
