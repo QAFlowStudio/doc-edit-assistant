@@ -140,6 +140,8 @@ Doc Edit Assistant 可运行于支持 Skill 加载、文件访问和必要工具
 
 **Doc Edit Assistant v2.1.0**
 
+当前版本：2.1.0
+
 <sub>让 AI Agent 不只生成文档，更能理解文档、组织决策并交付可靠成果。</sub>
 
 </div>
