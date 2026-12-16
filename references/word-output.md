@@ -4,6 +4,8 @@
 
 本文件仅定义可选的“公文版式风格”。它不是 Word 的默认风格；默认 Word 样式遵循 `references/document-style-internet-general.md`。用户明确选择公文版式风格时才使用本规范及公文模板。
 
+**完整 PRD 导出：** 本文件定义公文风格 Word 的版式规则。生成填充了本次需求内容的 DOCX 时，应使用 `scripts/export_prd.py --style government --formats docx`；`scripts/generate_word_template.py` 仅生成空白/示例模板骨架。
+
 - 用户指定 Word、DOCX 或正式评审稿时，输出可编辑的 `.docx`，而不是仅输出 Markdown。
 - 先完成唯一的 PRD 内容主稿，再将主稿映射到 Word；Word 仅改变呈现方式，不改变事实、需求编号、业务规则、验收或确认状态。
 - 根据 L0–L3 裁剪章节；不适用章节删除，不保留空章节，不为了填满模板而扩写。

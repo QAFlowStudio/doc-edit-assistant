@@ -121,7 +121,7 @@ CI 自动测试会实际生成两套风格的 DOCX/PDF/HTML 并解析关键内�
 
 ## 6. Word（.docx）输出与风格映射
 
-用户明确要求 Word 时，目标交付为可编辑的 `.docx` 文件，并根据已选风格映射样式。选择“公文版式风格”时，使用 `references/word-output.md` 和 `scripts/generate_word_template.py` 生成的公文模板骨架；选择“国内互联网企业通用文档风格”时，使用 `references/document-style-internet-general.md` 和 `scripts/generate_word_internet_template.py` 生成的互联网风格模板骨架，不得误用另一套模板。**两个脚本只生成模板骨架，不会自动将本次 PRD 主稿填充为完整文档**；最终 `.docx` 填充/生成依赖宿主 Agent 的 DOCX 文件工具。
+用户明确要求 Word 时，使用 `scripts/export_prd.py --formats docx` 从唯一 Markdown 主稿生成可编辑 DOCX。默认使用 `--style internet`；明确选择公文版式时使用 `--style government`。原有 `scripts/generate_word_template.py` 和 `scripts/generate_word_internet_template.py` 仅用于单独生成空白/示例模板，不参与完整 PRD 的默认导出流程。
 
 公文风格模板仅在用户明确选择时使用，借鉴 GB/T 9704—2012 的部分视觉规范；互联网通用风格使用独立模板。两者不得混用。具体字体在目标机器缺失时允许 Word 字体回退，但必须保留东亚字体族设置和字号层级。
 

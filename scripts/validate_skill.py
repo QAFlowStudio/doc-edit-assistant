@@ -63,6 +63,7 @@ REQUIRED_TEXT = {
         "scripts/export_prd.py",
         "DOCX、PDF 和 HTML",
         "同一份 .md 主稿",
+        "使用 `scripts/export_prd.py --formats docx` 从唯一 Markdown 主稿生成可编辑 DOCX",
     ],
     "references/quality-review.md": [
         "Word 是否由 scripts/export_prd.py",
