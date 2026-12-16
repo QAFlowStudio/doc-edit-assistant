@@ -264,22 +264,98 @@ compat_numbers = [int(n) for n in re.findall(r"^## (\d+)\. ", compat_template, r
 if compat_numbers != list(range(1, len(compat_numbers) + 1)):
     fail(f"compatibility template section numbering is not continuous: {compat_numbers}")
 
-# Validate the generated Word template when the CI workflow has built it.
+# Validate the generated Word template's OOXML structure and actual layout properties.
 from zipfile import ZipFile, BadZipFile
+from docx import Document as WordDocument
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml.ns import qn
+from docx.shared import Cm, Pt
+
 word_template = ROOT / "dist" / "PRD-党政公文风格模板.docx"
 if word_template.exists():
     try:
         with ZipFile(word_template) as archive:
-            required_parts = {"[Content_Types].xml", "word/document.xml", "word/styles.xml"}
+            required_parts = {
+                "[Content_Types].xml",
+                "word/document.xml",
+                "word/styles.xml",
+                "word/footer1.xml",
+                "word/footer2.xml",
+            }
             missing_parts = required_parts.difference(archive.namelist())
             if missing_parts:
                 fail(f"generated Word template missing OOXML parts: {sorted(missing_parts)}")
             document_xml = archive.read("word/document.xml").decode("utf-8")
-            for marker in ("需求背景", "需求目标", "功能清单", "功能详细描述"):
+            for marker in ("需求背景", "需求目标", "功能清单", "功能详细描述", "（1）"):
                 if marker not in document_xml:
-                    fail(f"generated Word template missing required PRD section: {marker}")
+                    fail(f"generated Word template missing required PRD content: {marker}")
+            if document_xml.count("<w:docGrid") != 1:
+                fail("generated Word template must contain exactly one document grid")
+
+        word = WordDocument(word_template)
+        section = word.sections[0]
+        for attr, expected in (
+            ("page_width", Cm(21)),
+            ("page_height", Cm(29.7)),
+            ("top_margin", Cm(3.7)),
+            ("bottom_margin", Cm(3.5)),
+            ("left_margin", Cm(2.8)),
+            ("right_margin", Cm(2.6)),
+        ):
+            if abs(getattr(section, attr) - expected) > 2:
+                fail(f"generated Word template has incorrect {attr}")
+
+        grid = section._sectPr.find(qn("w:docGrid"))
+        if grid is None or grid.get(qn("w:type")) != "linesAndChars":
+            fail("generated Word template must define a linesAndChars document grid")
+        if grid.get(qn("w:linePitch")) != "560" or grid.get(qn("w:charSpace")) != "0":
+            fail("generated Word template document grid must use a 28 pt line pitch")
+
+        normal = word.styles["Normal"]
+        normal_east = normal._element.rPr.rFonts.get(qn("w:eastAsia"))
+        if normal_east != "仿宋_GB2312" or normal.font.size != Pt(16):
+            fail("Word body must use 16 pt 仿宋_GB2312")
+        if normal.paragraph_format.line_spacing != Pt(28):
+            fail("Word body must use fixed 28 pt line spacing")
+
+        expected_styles = {
+            "PRD 一级标题": "黑体",
+            "PRD 二级标题": "楷体_GB2312",
+            "PRD 三级标题": "仿宋_GB2312",
+            "PRD 四级标题": "仿宋_GB2312",
+        }
+        for style_name, east_font in expected_styles.items():
+            style = word.styles[style_name]
+            actual_east = style._element.rPr.rFonts.get(qn("w:eastAsia"))
+            if actual_east != east_font or style.font.size != Pt(16):
+                fail(f"Word heading style {style_name} has incorrect font or size")
+            if style.font.bold:
+                fail(f"Word heading style {style_name} must not force bold")
+
+        title_runs = [run for p in word.paragraphs for run in p.runs if run.text == "产品需求文档"]
+        if not title_runs:
+            fail("Word template title is missing")
+        title_run = title_runs[0]
+        title_east = title_run._element.rPr.rFonts.get(qn("w:eastAsia"))
+        if title_east != "方正小标宋简体" or title_run.font.size != Pt(22) or title_run.bold:
+            fail("Word title must be centered, 22 pt 方正小标宋简体, and not bold")
+
+        if not word.settings.odd_and_even_pages_header_footer:
+            fail("Word template must enable separate odd/even page footers")
+        if section.footer.paragraphs[0].alignment != WD_ALIGN_PARAGRAPH.RIGHT:
+            fail("odd-page number must be right-aligned")
+        if section.even_page_footer.paragraphs[0].alignment != WD_ALIGN_PARAGRAPH.LEFT:
+            fail("even-page number must be left-aligned")
+        for footer in (section.footer, section.even_page_footer):
+            xml = footer._element.xml
+            if "PAGE" not in xml or 'w:val="28"' not in xml:
+                fail("page number must use a PAGE field in 14 pt text")
+            if "— " not in "".join(p.text for p in footer.paragraphs):
+                fail("page number must have a leading one-character dash")
     except BadZipFile:
         fail("generated Word template is not a valid DOCX package")
+    except (KeyError, AttributeError, TypeError, ValueError) as exc:
+        fail(f"generated Word template layout validation failed: {exc}")
 
 print(f"PASS: {len(REQUIRED_FILES)} required files, Markdown links, protocol markers, and {len(cases)} benchmark cases validated.")
 print("NOTE: Static validation only; real multi-turn model behavior requires separate dialogue evaluation.")
