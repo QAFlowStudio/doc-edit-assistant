@@ -6,7 +6,7 @@
   <p>支持 PRD、技术方案和测试报告三类专业文档；依据用户输入和来源材料，完成内容分析、问题澄清、结构设计、质量门禁与规范交付。</p>
 
   <p>
-    <img src="https://img.shields.io/badge/Skill-v2.1.0-2563EB" alt="Skill version 2.0.0">
+    <img src="https://img.shields.io/badge/Skill-v2.1.0-2563EB" alt="Skill version 2.1.0">
     <img src="https://img.shields.io/badge/Agent-Codex%20%7C%20Claude%20Code%20%7C%20WorkBuddy%20%7C%20DeepSeek%20Harness%20%7C%20CodeBuddy%20%7C%20CodeArts%20Agent-475569" alt="Codex, Claude Code, WorkBuddy, DeepSeek Harness, CodeBuddy, and CodeArts Agent">
     <img src="https://img.shields.io/badge/Output-Markdown%20%7C%20Feishu%20%7C%20Word%20%7C%20PDF%20%7C%20HTML-0F766E" alt="Markdown, Feishu, Word, PDF and HTML output">
   </p>
