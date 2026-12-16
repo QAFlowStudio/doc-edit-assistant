@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="470" viewBox="0 0 1120 470" role="img" aria-labelledby="title desc">
 <title id="title">Doc Edit Assistant workflow</title>
-<desc id="desc">需求输入、事实提取、复杂度与调研决策、三轮共创、模板裁剪、质量门禁和文档交付流程。</desc>
+<desc id="desc">PRD、技术方案和测试报告统一的文档类型识别、事实提取、专业规模决策、三轮反馈、模板裁剪、质量门禁和交付流程。</desc>
 <defs>
   <style>
     .bg{fill:#f8fafc}.card{fill:#fff;stroke:#cbd5e1;stroke-width:1.5}.primary{fill:#eff6ff;stroke:#60a5fa;stroke-width:1.8}.green{fill:#ecfdf5;stroke:#6ee7b7;stroke-width:1.8}
@@ -10,31 +10,31 @@
   <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="#94a3b8" stroke-width="1.2"/></marker>
 </defs>
 <rect class="bg" x="0" y="0" width="1120" height="470" rx="18"/>
-<text x="40" y="42" class="t" font-size="20">从需求输入到高质量 PRD 交付</text>
-<text x="40" y="65" class="small">按业务复杂度与信息风险动态决策；三轮反馈嵌入主流程，不以轮次替代分析与质量门禁</text>
+<text x="40" y="42" class="t" font-size="20">从材料输入到高质量专业文档交付</text>
+<text x="40" y="65" class="small">先识别 PRD、技术方案或测试报告，再按专业复杂度与信息风险决策；三轮反馈不替代专业分析与质量门禁</text>
 
 <rect class="card" x="40" y="105" width="190" height="82" rx="12"/>
-<text class="t" x="135" y="137" text-anchor="middle">需求输入</text><text class="s" x="135" y="161" text-anchor="middle">文档 · 草稿 · 纪要 · 想法</text>
+<text class="t" x="135" y="137" text-anchor="middle" >文档输入</text><text class="s" x="135" y="161" text-anchor="middle">文档 · 草稿 · 纪要 · 想法</text>
 <path class="line" d="M230 146H270" marker-end="url(#arrow)"/>
 <rect class="card" x="278" y="105" width="190" height="82" rx="12"/>
 <text class="t" x="373" y="137" text-anchor="middle">事实提取</text><text class="s" x="373" y="161" text-anchor="middle">来源 · 缺口 · 冲突 · 风险</text>
 <path class="line" d="M468 146H508" marker-end="url(#arrow)"/>
 <rect class="primary" x="516" y="105" width="210" height="82" rx="12"/>
-<text class="t" x="621" y="137" text-anchor="middle">智能决策</text><text class="s" x="621" y="161" text-anchor="middle">复杂度 L0–L3 · 调研 R0–R2</text>
+<text class="t" x="621" y="137" text-anchor="middle">类型与规模路由</text><text class="s" x="621" y="161" text-anchor="middle">PRD / 技术方案 / 测试报告 · L0–L3</text>
 <path class="line" d="M726 146H766" marker-end="url(#arrow)"/>
 <rect class="primary" x="774" y="105" width="300" height="82" rx="12"/>
-<text class="t" x="924" y="137" text-anchor="middle">三轮需求共创</text>
+<text class="t" x="924" y="137" text-anchor="middle">三轮文档共创</text>
 <text class="s" x="924" y="161" text-anchor="middle">① 理解与识别　② 澄清与决策　③ 草案确认</text>
 
 <path class="line" d="M924 187V230H780V260" marker-end="url(#arrow)"/>
 <rect class="card" x="665" y="268" width="230" height="82" rx="12"/>
-<text class="t" x="780" y="300" text-anchor="middle">模板选择与裁剪</text><text class="s" x="780" y="324" text-anchor="middle">匹配规模 · 最小充分 · 按需展开</text>
+<text class="t" x="780" y="300" text-anchor="middle">模板选择与裁剪</text><text class="s" x="780" y="324" text-anchor="middle">类型匹配 · 专业规模 · 最小充分</text>
 <path class="line" d="M665 309H625" marker-end="url(#arrow)"/>
 <rect class="primary" x="385" y="268" width="230" height="82" rx="12"/>
-<text class="t" x="500" y="300" text-anchor="middle">质量门禁</text><text class="s" x="500" y="324" text-anchor="middle">准确 · 清晰 · 一致 · 可验收</text>
+<text class="t" x="500" y="300" text-anchor="middle">质量门禁</text><text class="s" x="500" y="324" text-anchor="middle">事实准确 · 专业完整 · 逻辑一致 · 可追溯</text>
 <path class="line" d="M385 309H345" marker-end="url(#arrow)"/>
 <rect class="green" x="65" y="268" width="270" height="82" rx="12"/>
-<text class="t" x="200" y="300" text-anchor="middle">文档交付</text><text class="s" x="200" y="324" text-anchor="middle">Markdown / 飞书适配稿</text>
+<text class="t" x="200" y="300" text-anchor="middle">文档交付</text><text class="s" x="200" y="324" text-anchor="middle">Markdown / 飞书 / Word / PDF / HTML</text>
 
 <path class="dash" d="M500 350V390H780V350"/>
 <text class="small" x="640" y="414" text-anchor="middle">发现问题 → 修复 → 复核；未解决事项按影响标记交付结论</text>
