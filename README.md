@@ -81,7 +81,7 @@
   </thead>
   <tbody>
     <tr>
-      <td><strong>PRD<br>需求文档</strong></td>
+      <td><strong>需求文档</strong></td>
       <td><a href="templates/micro-change.md">微小变更</a><br><sub>文案、单字段调整</sub></td>
       <td><a href="templates/small-feature.md">小型需求</a><br><sub>单一功能、小范围规则</sub></td>
       <td><a href="templates/standard-requirement.md">标准需求</a><br><sub>多场景、多规则</sub></td>
