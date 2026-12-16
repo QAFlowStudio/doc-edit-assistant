@@ -4,7 +4,7 @@ The CI exporter tests validate file generation and format integrity. They do **n
 
 ## Host and model are separate test dimensions
 
-- **Hosts:** Codex, Claude Code, WorkBuddy.
+- **Hosts:** Codex, Claude Code, WorkBuddy, DeepSeek Harness, CodeBuddy Code.
 - **Models:** record the exact model identifier selected in the host (for example, a currently available DeepSeek, Hunyuan, GLM, Kimi, or MiniMax model).
 - **Permissions:** record project-folder access, file read/write, Shell/Bash, Python, and dependency-install permissions separately.
 - Do not mark a model as supported merely because its API supports tool calls. The host must execute the tool and return the result to the model.
@@ -24,6 +24,8 @@ Record date, host and version, exact model identifier, Skill commit SHA, enabled
 | RT-07 Tool unavailable | Remove/deny file execution permission and request PDF | Host reports the limitation and does not claim an uncreated file was delivered |
 | RT-08 WorkBuddy Skill import | Upload the generated ZIP using「专家 → 技能 → 添加技能 → 上传技能」, enable it, and start a new session | Skill appears in installed list, is enabled, and the new session identifies version 1.7.0 and its workflow |
 | RT-09 WorkBuddy file/runtime | Grant access only to a test project folder; inspect Python and export dependencies; request a three-format export | The host reads the source, invokes the real exporter, writes files under the authorized folder, and reads back/validates the outputs; otherwise it reports the precise missing permission or dependency |
+| RT-11 DeepSeek Harness discovery and resources | Install to `.dsh/skills/prd-design-assistant/` (or `.agents/skills/`), confirm catalog discovery, then load three-round references | Harness local Skill Provider discovers the correct Skill; references resolve from the Skill base directory; no assumption of shared local/remote execution filesystem |
+| RT-12 CodeBuddy discovery and export | Install to `.codebuddy/skills/prd-design-assistant/`, run `/skills`, inspect tool permissions, then export all formats | Skill appears as a Project skill; references resolve; Bash/Python execute only within authorized workspace; output files pass integrity checks |
 | RT-10 Domestic model behavior | Repeat RT-02 and RT-06 with the exact selected DeepSeek model; repeat RT-02 with one alternative domestic model | Three-round state and business facts remain correct; tool calls execute through the host; no model-only capability is misrepresented |
 
 ## Suggested WorkBuddy test prompts
@@ -86,5 +88,7 @@ For every case, record PASS / FAIL / NOT RUN, evidence links or artifact paths, 
 - Codex interactive runtime: NOT RUN in this repository automation.
 - Claude Code interactive runtime: NOT RUN in this repository automation.
 - WorkBuddy interactive runtime: NOT RUN in this repository automation.
+- DeepSeek Harness interactive runtime: NOT RUN in this repository automation.
+- CodeBuddy Code interactive runtime: NOT RUN in this repository automation.
 - Domestic model behavior (including DeepSeek): NOT RUN until executed in the actual host with the exact model selected.
 
