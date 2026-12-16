@@ -215,21 +215,6 @@ WorkBuddy、DeepSeek Harness、CodeBuddy、CodeArts Agent 等宿主适配和模�
 - [CodeArts Agent 打包器](scripts/package_codearts_agent_skill.py)：生成可导入 CodeArts Agent IDE 的 Skill ZIP（自动检查 5 MB 限制）。
 - [CHANGELOG.md](CHANGELOG.md)：版本更新与变更记录。
 
-## 项目结构
-
-```text
-.
-├── SKILL.md                         # Skill 执行入口
-├── README.md                        # 项目说明
-├── CHANGELOG.md                     # 版本记录
-├── references/                      # 需求设计与质量规范
-├── templates/                       # L0–L3 需求模板
-├── tests/                            # 回归案例与评测基准
-├── examples/                         # 示例材料
-├── scripts/                          # 文档导出、模板生成与校验脚本
-├── requirements-export.txt           # DOCX/PDF/HTML 导出依赖
-└── .github/workflows/                # CI 自动检查
-```
 
 ---
 
