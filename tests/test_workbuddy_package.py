@@ -43,7 +43,7 @@ class WorkBuddyPackageTests(unittest.TestCase):
                 "templates/test-report/L3-comprehensive-report.md",
             ):
                 self.assertIn(prefix + required, names)
-            for metadata in ("display_name: 文档编辑助手", "description_zh:", "version: 2.0.0", "author: QAFlowStudio"):
+            for metadata in ("display_name: 文档编辑助手", "description_zh:", "version: 2.1.0", "author: QAFlowStudio"):
                 self.assertIn(metadata, skill_text)
             self.assertFalse(any(name.startswith(prefix + "tests/") for name in names))
             self.assertFalse(any(name.startswith(prefix + ".github/") for name in names))
