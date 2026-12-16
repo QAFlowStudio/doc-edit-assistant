@@ -171,7 +171,25 @@ L0/L1 也可能需要 R1/R2，但不会因此自动使用大型模板。材料�
 
 WorkBuddy、DeepSeek Harness、CodeBuddy、CodeArts Agent 等宿主适配和模型选择说明见 [宿主环境与国内模型兼容指南](references/host-runtime-compatibility.md)。各宿主的可用模型会随版本、套餐和配置变化，不在核心 Skill 中锁定具体型号。
 
-## 安装与快捷部署
+## 项目资源
+
+如果希望了解或扩展 Skill，可从以下入口开始：
+
+- [SKILL.md](SKILL.md)：执行入口，包含完整工作流程、决策规则和行为约束。
+- [需求模板](templates/)：L0–L3 不同复杂度的需求文档模板。
+- [设计规范](references/)：需求分析、交互、流程、质量评审和输出规范。
+- [评测用例](tests/)：用于检查分级路由、需求交互和文档质量的回归案例。
+- [统一导出器](scripts/export_prd.py)：从同一份 Markdown 主稿生成 Word、PDF 和 HTML。
+- [平台运行验收](tests/runtime/README.md)：Codex、Claude Code、WorkBuddy、DeepSeek Harness、CodeBuddy、CodeArts Agent 及模型组合的统一真实交互验收标准。
+- [WorkBuddy 打包器](scripts/package_workbuddy_skill.py)：生成可上传的 WorkBuddy 专用 Skill ZIP。
+- [DeepSeek Harness 打包器](scripts/package_deepseek_harness_skill.py)：生成可安装到 `.dsh/skills/` 的 Skill ZIP。
+- [CodeBuddy 打包器](scripts/package_codebuddy_skill.py)：生成可安装到 `.codebuddy/skills/` 的 Skill ZIP。
+- [CodeArts Agent 打包器](scripts/package_codearts_agent_skill.py)：生成可导入 CodeArts Agent IDE 的 Skill ZIP（自动检查 5 MB 限制）。
+- [CHANGELOG.md](CHANGELOG.md)：版本更新与变更记录。
+
+
+
+### 安装与快捷部署
 
 本项目适配 Codex、Claude Code、WorkBuddy、DeepSeek Harness、CodeBuddy Code 和 Huawei CodeArts Agent。各宿主的官方 Skill 目录、元数据要求、原生安装方式、快捷命令、安装验证和更新/卸载说明已集中整理，避免把第三方安装器误写成平台官方能力。
 
@@ -198,23 +216,6 @@ WorkBuddy、DeepSeek Harness、CodeBuddy、CodeArts Agent 等宿主适配和模�
 | CodeBuddy Code | `.codebuddy/skills/prd-design-assistant/` | `~/.codebuddy/skills/prd-design-assistant/` |
 | Huawei CodeArts Agent | `.codeartsdoer/skills/prd-design-assistant/` | IDE：`%USERPROFILE%/.codeartsdoer/skills/prd-design-assistant/`；CLI：`~/.codeartsdoer/skills/prd-design-assistant/` |
 | WorkBuddy | 按官方项目 Skill 目录机制 | 默认用户配置目录；推荐 ZIP 导入 |
-
-## 项目资源
-
-如果希望了解或扩展 Skill，可从以下入口开始：
-
-- [SKILL.md](SKILL.md)：执行入口，包含完整工作流程、决策规则和行为约束。
-- [需求模板](templates/)：L0–L3 不同复杂度的需求文档模板。
-- [设计规范](references/)：需求分析、交互、流程、质量评审和输出规范。
-- [评测用例](tests/)：用于检查分级路由、需求交互和文档质量的回归案例。
-- [统一导出器](scripts/export_prd.py)：从同一份 Markdown 主稿生成 Word、PDF 和 HTML。
-- [平台运行验收](tests/runtime/README.md)：Codex、Claude Code、WorkBuddy、DeepSeek Harness、CodeBuddy、CodeArts Agent 及模型组合的统一真实交互验收标准。
-- [WorkBuddy 打包器](scripts/package_workbuddy_skill.py)：生成可上传的 WorkBuddy 专用 Skill ZIP。
-- [DeepSeek Harness 打包器](scripts/package_deepseek_harness_skill.py)：生成可安装到 `.dsh/skills/` 的 Skill ZIP。
-- [CodeBuddy 打包器](scripts/package_codebuddy_skill.py)：生成可安装到 `.codebuddy/skills/` 的 Skill ZIP。
-- [CodeArts Agent 打包器](scripts/package_codearts_agent_skill.py)：生成可导入 CodeArts Agent IDE 的 Skill ZIP（自动检查 5 MB 限制）。
-- [CHANGELOG.md](CHANGELOG.md)：版本更新与变更记录。
-
 
 ---
 
