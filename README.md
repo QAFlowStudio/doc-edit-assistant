@@ -6,7 +6,7 @@
   <p>支持 PRD、技术方案和测试报告三类专业文档；依据用户输入和来源材料，完成内容分析、问题澄清、结构设计、质量门禁与规范交付。</p>
 
   <p>
-    <img src="https://img.shields.io/badge/Skill-v2.0.0-2563EB" alt="Skill version 2.0.0">
+    <img src="https://img.shields.io/badge/Skill-v2.1.0-2563EB" alt="Skill version 2.0.0">
     <img src="https://img.shields.io/badge/Agent-Codex%20%7C%20Claude%20Code%20%7C%20WorkBuddy%20%7C%20DeepSeek%20Harness%20%7C%20CodeBuddy%20%7C%20CodeArts%20Agent-475569" alt="Codex, Claude Code, WorkBuddy, DeepSeek Harness, CodeBuddy, and CodeArts Agent">
     <img src="https://img.shields.io/badge/Output-Markdown%20%7C%20Feishu%20%7C%20Word%20%7C%20PDF%20%7C%20HTML-0F766E" alt="Markdown, Feishu, Word, PDF and HTML output">
   </p>
@@ -49,12 +49,13 @@
 
 ## 工作流程
 
-从来源材料到专业文档交付，三轮反馈是文档共创检查点，嵌入原有分析与质量流程，不替代复杂度判断、模板路由和交付门禁。
+技术方案和测试报告在正式分析前，先确认文档风格、输出格式、阅读对象和表达详略；用户确认后再进入专业分析。该步骤不计入三轮反馈。PRD 继续沿用原有流程。从来源材料到专业文档交付，三轮反馈是文档共创检查点，嵌入原有分析与质量流程，不替代复杂度判断、模板路由和交付门禁。
 
 <p align="center">
   <img src="assets/prd-workflow.svg" width="85%" alt="Doc Edit Assistant 工作流程图">
 </p>
 
+- **首步偏好确认：** 技术方案和测试报告新建/设计任务，先确认互联网企业通用风格/公文规范/团队自定义风格、输出格式、阅读对象和表达详略；默认项可一键接受，已明确项不重复询问。
 - **输入识别：** 支持已有需求文档评审、需求变更、调研资料整理、草稿完善和口头需求梳理。依赖指定文档时，必须先成功读取正文。
 - **问题先行：** 集中呈现问题、缺口、冲突和风险，说明原因、影响及需要用户决策的事项，不擅自补全关键需求。
 - **按需推进：** 简单需求保持轻量；复杂需求围绕关键规则、角色、流程、数据、依赖和异常展开。
@@ -196,7 +197,8 @@ WorkBuddy、DeepSeek Harness、CodeBuddy、CodeArts Agent 等宿主适配和模�
 
 - [SKILL.md](SKILL.md)：执行入口，包含完整工作流程、决策规则和行为约束。
 - [PRD、技术方案与测试报告模板](templates/)：L0–L3 不同复杂度的需求文档模板。
-- [文档类型、专业分析与工作流规范](references/)：文档类型路由、专业分析、交互、质量评审和输出规范。
+- [文档类型、专业分析与工作流规范](references/)：文档类型路由、专业分析、首步交付偏好确认、交互、质量评审和输出规范。
+- [技术方案与测试报告交付偏好](references/document-delivery-preferences.md)：正式分析前确认风格、格式、阅读对象和详略。
 - [评测用例](tests/)：用于检查分级路由、需求交互和文档质量的回归案例。
 - [统一导出器](scripts/export_prd.py)：从同一份 Markdown 主稿生成 Word、PDF 和 HTML。
 - [平台运行验收](tests/runtime/README.md)：Codex、Claude Code、WorkBuddy、DeepSeek Harness、CodeBuddy、CodeArts Agent 及模型组合的统一真实交互验收标准。
@@ -238,4 +240,4 @@ WorkBuddy、DeepSeek Harness、CodeBuddy、CodeArts Agent 等宿主适配和模�
 
 ---
 
-**当前版本：2.0.0** · 详细执行规则以 [SKILL.md](SKILL.md) 为准。
+**当前版本：2.1.0** · 详细执行规则以 [SKILL.md](SKILL.md) 为准。
