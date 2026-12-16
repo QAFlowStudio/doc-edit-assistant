@@ -66,7 +66,71 @@ python scripts/export_prd.py 需求主稿.md --style internet --formats docx,pdf
 - 不要求联网访问或第三方 API 才能完成基础 PRD 设计与本地导出。
 - 对用户材料、需求文档和导出结果遵循宿主自身的数据权限与隐私规则。
 
-## 3. 国内模型适配
+## 3. DeepSeek Harness 适配
+
+DeepSeek Harness 是 DeepSeek AI 的 Agent Harness/运行框架，不能与 DeepSeek 模型或 API 混为一谈。Harness 官方本地 Skill Provider 支持目录包 `<name>/SKILL.md`，Frontmatter 必须包含 `name` 和 `description`；当前 Skill 已具备这两个字段。
+
+### 安装位置
+
+按官方本地 Skill Provider 的项目级扫描规则，优先使用：
+
+```text
+.dsh/skills/prd-design-assistant/
+├── SKILL.md
+├── references/
+├── templates/
+└── scripts/
+```
+
+兼容安装位置为 `.agents/skills/prd-design-assistant/`。不要将 Skill 再嵌套一层目录；官方扫描器不递归发现任意深度的 `**/SKILL.md`。也可按用户级目录安装到 `~/.dsh/skills/prd-design-assistant/` 或 `~/.agents/skills/prd-design-assistant/`。
+
+### 资源与脚本
+
+- Skill 被发现只证明 Frontmatter 和目录入口可识别，不代表 references、templates 已自动全部加载。
+- 需要引用资料时，使用 Harness 当前会话可用的文件读取工具，按 Skill 安装目录读取对应相对路径；不得假定宿主自动展开所有引用。
+- 运行 `scripts/export_prd.py` 时，先确认工具执行所在的 host/workspace 与 Skill 文件所在位置一致，并使用实际可访问的脚本路径。
+- 确认 Python、导出依赖、工作区读写权限和命令执行权限。Harness 的执行宿主可能与 UI/本地宿主不同，不能假定两者共享同一文件系统。
+- 若 Skill Provider 未启用或未挂载，目录存在也不会自动产生 Skill 能力；需检查当前 Harness preset/composition 是否包含本地 Skill Provider。
+
+### 验收
+
+1. 通过 Harness 当前 Skill catalog/工具确认 `prd-design-assistant` 已被发现。
+2. 要求模型读取并概述 `references/three-round-interaction.md`，确认引用资料可访问。
+3. 使用统一三轮测试用例，检查轮次、决策状态和最终修订。
+4. 在测试工作区运行导出器，验证 DOCX/PDF/HTML 实际产物。
+5. 记录 Harness 版本、preset/provider 配置、模型 ID、执行 host、目录权限和产物证据。
+
+## 4. CodeBuddy Code 适配
+
+CodeBuddy Code 官方 Skills 文档支持标准 `SKILL.md` + YAML Frontmatter，并支持 `scripts/`、`references/`、`assets/` 等打包资源。项目级和用户级目录分别为：
+
+- 项目级：`.codebuddy/skills/prd-design-assistant/`
+- 用户级：`~/.codebuddy/skills/prd-design-assistant/`
+
+### 安装与发现
+
+1. 下载 `prd-design-assistant-codebuddy.zip` 并解压到项目级 `.codebuddy/skills/`，或安装到用户级目录。
+2. 在 CodeBuddy Code 会话中运行 `/skills`，检查 PRD Design Assistant 是否出现在 Project skills 或 User skills。
+3. 当前项目的 Frontmatter 已包含必需的 `name` 和 `description`；其他扩展字段用于 WorkBuddy 展示，CodeBuddy 的核心识别不依赖这些字段。
+4. CodeBuddy 支持 `CODEBUDDY_SKILL_DIR` 变量，可用于定位当前 Skill 目录；当宿主需要显式定位脚本或参考资料时，优先使用该变量，避免依赖当前工作目录。
+
+### 工具权限与导出
+
+- Skill 的 `allowed-tools` 可用于限制工具白名单。导出流程需要读取用户输入、写入交付文件并执行 Python；请按组织安全策略显式授权所需的 Read/Write/Bash 能力。
+- 不要为了运行导出器而默认开放无限制 Shell。结合 CodeBuddy 工具白名单和 Bash 沙箱，按最小权限原则配置。
+- 执行前检查 `python --version` 和 `python -m pip show python-docx mistune beautifulsoup4 reportlab`。
+- 仅在环境允许且用户授权时安装 `requirements-export.txt`；导出后检查实际文件存在、可打开、PDF 中文可检索且多格式内容一致。
+- 项目级 Skill 优先于用户级同名 Skill；避免在两个目录放置不同版本的同名 Skill。
+
+### 验收
+
+1. 运行 `/skills` 确认 Skill 发现及来源。
+2. 确认 references 可按需读取，模板与脚本路径指向本 Skill 目录。
+3. 执行三轮需求设计测试，检查模型是否遵循三次反馈周期。
+4. 授予测试目录读写与必要 Shell 权限，执行多格式导出。
+5. 记录 CodeBuddy 版本、模型 ID、Skill commit、工具白名单、沙箱配置和产物证据。
+
+## 5. 国内模型适配
 
 WorkBuddy 是宿主，DeepSeek、混元、GLM、Kimi、MiniMax 等是可选模型。WorkBuddy 官方模型配置页当前列举了 Hy4、GLM-5.4/5.3/5.2、MiniMax-M4、Kimi-K3.1-Pro/K3、DeepSeek-V4.1-Flash、DeepSeek-V4-Pro 等示例，也支持通过自定义模型配置接入第三方模型；具体可用项随版本、套餐、企业管理员策略和区域变化，以客户端实际展示为准。
 
@@ -92,7 +156,7 @@ WorkBuddy 官方支持通过模型配置界面添加、编辑和删除自定义�
 
 不要将“模型支持 Tool Calls”误写成“模型可以直接执行本地脚本”。
 
-## 4. 通用宿主能力检查表
+## 6. 通用宿主能力检查表
 
 每个新宿主都按以下项目验收：
 
@@ -107,7 +171,7 @@ WorkBuddy 官方支持通过模型配置界面添加、编辑和删除自定义�
 | 多轮会话状态 | 能维持三轮反馈和决策台账 | 每轮显式复述状态；丢失时暂停并校准 |
 | 工具调用 | 模型与宿主能完成工具调用闭环 | 仅提供命令建议，不声称已执行 |
 
-## 5. 其他国内 Agent 宿主
+## 7. 其他国内 Agent 宿主
 
 新增宿主前，先确认它支持哪一种机制：
 
@@ -118,10 +182,14 @@ WorkBuddy 官方支持通过模型配置界面添加、编辑和删除自定义�
 
 所有新增宿主都必须通过 tests/runtime/README.md 的统一用例，并记录宿主版本、模型标识、权限、Skill commit 和产物证据。
 
-## 6. 官方参考
+## 8. 官方参考
 
 - WorkBuddy 技能基础结构与脚本规范：https://open.workbuddy.cn/docs/skill
 - WorkBuddy 技能安装与管理：https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market
 - WorkBuddy 模型配置、内置/自定义模型及数据流向：https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Model
 - WorkBuddy 连接器与 CLI runtime（仅适用于对应 Connector 场景）：https://open.workbuddy.cn/docs/connector
+- DeepSeek Harness Skill Filesystem：https://github.com/deepseek-ai/deepseek-harness/tree/master/packages/skill/skill-filesystem
+- DeepSeek Harness Skills 子系统与本地发现目录：https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/skills.md
+- CodeBuddy Code Skills：https://www.codebuddy.cn/docs/cli/skills
+- CodeBuddy IDE Skills：https://www.codebuddy.cn/docs/ide/Features/Skills
 - DeepSeek Tool Calls：https://api-docs.deepseek.com/zh-cn/guides/tool_calls/
