@@ -317,6 +317,9 @@ if word_template.exists():
             fail("Word body must use 16 pt 仿宋_GB2312")
         if normal.paragraph_format.line_spacing != Pt(28):
             fail("Word body must use fixed 28 pt line spacing")
+        body_example = next((p for p in word.paragraphs if p.text.startswith("说明需求来源")), None)
+        if body_example is None or body_example.paragraph_format.first_line_indent != Pt(32):
+            fail("Word body must use a two-character first-line indent")
 
         expected_styles = {
             "PRD 一级标题": "黑体",
