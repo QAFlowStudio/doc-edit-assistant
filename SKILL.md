@@ -228,7 +228,7 @@ PRD 按 `references/three-round-interaction.md` 执行；技术方案和测试�
 - 用户指定飞书时，输出可复制到飞书文档的适配稿；只有具备相应连接器、授权和目标文档权限时才可执行云文档写入。
 - 用户指定 Word（.docx）、PDF（.pdf）、HTML（.html）时，先形成并保存唯一 Markdown 文档主稿，再调用 `scripts/export_prd.py` 按需生成目标文件。默认使用 `--style internet`；用户明确选择公文版式时使用 `--style government`。多格式交付应一次调用，例如 `python scripts/export_prd.py 文档主稿.md --style internet --formats docx,pdf,html --out-dir dist`。
 - 导出前确认宿主环境有 Python 执行权限，并安装 `requirements-export.txt`；依赖不可用时交付 Markdown 主稿并说明限制，不得伪称文件已生成。
-- 两个 `scripts/generate_word_*_template.py` 仅用于单独生成空白/示例 Word 模板，不再将它们当作完整 PRD 的导出路径。不得仅把 Markdown 改扩展名。
+- 两个 `scripts/generate_word_*_template.py` 仅用于单独生成空白/示例 Word 模板，不再将它们当作完整文档的导出路径。不得仅把 Markdown 改扩展名。
 - 导出器保留标题、段落、列表、引用、表格、代码块和链接等常见 Markdown 结构；图片以替代文字/来源引用保留，不自动下载远程图片。导出后检查 DOCX 可打开、PDF 文本可检索、HTML 语义结构有效及多格式内容一致。
 - **内容模型统一、风格与格式解耦**：Markdown、飞书、Word、PDF 和 HTML 共用同一份文档内容主稿及其章节语义。先选定独立风格预设，再将其等价映射到各格式；不得因为输出格式不同而切换风格。
 - 双格式/多格式先生成唯一内容主稿，再分别渲染；事实、章节语义、编号逻辑、规则、验收和待确认项必须一致，不得因格式变化而补造或删改需求含义。
@@ -237,7 +237,7 @@ PRD 按 `references/three-round-interaction.md` 执行；技术方案和测试�
 
 ### 10.1 宿主环境适配
 
-本 Skill 的需求设计规则与模型厂商无关；文件读取、Skill 加载、Shell/Python 执行、依赖安装和文件写入由宿主提供。不得将模型名称等同于宿主能力。
+本 Skill 的文档设计规则与模型厂商无关；文件读取、Skill 加载、Shell/Python 执行、依赖安装和文件写入由宿主提供。不得将模型名称等同于宿主能力。
 
 - Codex / Claude Code：按各宿主原生 Skill 目录安装完整 Skill。
 - WorkBuddy：使用 WorkBuddy 专用 ZIP，通过 Skills/技能页面的 Add Skill → Upload Skill 导入；按 WorkBuddy 规则读取 references 并执行 scripts。
@@ -248,7 +248,7 @@ PRD 按 `references/three-round-interaction.md` 执行；技术方案和测试�
 - DeepSeek 是模型品牌；DeepSeek Harness 是 Agent 宿主/运行框架。使用 DeepSeek API 或模型本身，不等于已安装 Harness，也不自动提供本地文件、Shell 或 Python 能力。
 - 新增或更新 Skill 后，按各宿主的发现/加载机制重新加载或新建会话，并使用 `tests/runtime/README.md` 中对应测试用例验收。
 
-各宿主官方安装标准、快捷安装命令和安装验证步骤详见 `INSTALL.md`；运行时差异、权限边界和模型测试建议详见 `references/host-runtime-compatibility.md`。不具备文件执行权限时，仍可完成文本需求设计，但必须明确不能生成实际 DOCX/PDF/HTML 文件。
+各宿主官方安装标准、快捷安装命令和安装验证步骤详见 `INSTALL.md`；运行时差异、权限边界和模型测试建议详见 `references/host-runtime-compatibility.md`。不具备文件执行权限时，仍可完成文本编辑与文档设计，但必须明确不能生成实际 DOCX/PDF/HTML 文件。
 
 ## 11. 文档质量门禁（强制）
 
