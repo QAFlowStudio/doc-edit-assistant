@@ -130,7 +130,53 @@ CodeBuddy Code 官方 Skills 文档支持标准 `SKILL.md` + YAML Frontmatter，
 4. 授予测试目录读写与必要 Shell 权限，执行多格式导出。
 5. 记录 CodeBuddy 版本、模型 ID、Skill commit、工具白名单、沙箱配置和产物证据。
 
-## 5. 国内模型适配
+## 5. 华为云 CodeArts Agent（码道）适配
+
+CodeArts Agent 原生支持 Skill：Skill 是包含必需 `SKILL.md` 与可选 `scripts/`、`references/`、`assets/` 的目录包。Frontmatter 必须包含 `name` 和 `description`；本 Skill 已满足。IDE 支持本地项目级/个人级 Skill、ZIP 导入、技能市场和斜杠命令调用；CLI 也提供项目级与个人级技能目录。
+
+### IDE 安装
+
+- 项目级：`.codeartsdoer/skills/prd-design-assistant/`
+- 个人级：`%USERPROFILE%/.codeartsdoer/skills/prd-design-assistant/`
+
+安装步骤：
+
+1. 从 GitHub Actions 的 `prd-document-export-artifacts` 下载 `prd-design-assistant-codearts-agent.zip`。
+2. 打开 CodeArts Agent IDE，进入「设置 → 技能与规则 → 全部已安装」。
+3. 在「项目级」或「个人级」页签中，使用技能菜单的「导入」，选择 ZIP 包。
+4. 完成安全检测并添加；在技能列表中确认 PRD Design Assistant 已安装且启用。
+5. 在聊天框中使用 `/prd-design-assistant` 选择技能，或明确要求“使用 PRD Design Assistant”；确认响应识别出 Skill 版本 1.9.0。
+
+CodeArts Agent 官方文档说明每次仅支持上传一个 ZIP，包内可包含一个或多个 Skill 文件夹，ZIP 总大小不得超过 5 MB。当前打包器仅打包一个 Skill，并在 CI 中检查包大小限制。
+
+### CLI 安装
+
+CodeArts CLI 的目录规则：
+
+- 项目级：`.codeartsdoer/skills/prd-design-assistant/`
+- 个人级：`~/.codeartsdoer/skills/prd-design-assistant/`
+
+可在 CLI 中按当前版本支持的 Skill 发现机制安装目录包；如果使用官方 `npx skills` 安装器，应按 CodeArts Agent 官方 IDE 文档使用 `-a codearts-agent` 适配器并选择 Project 或 Global 作用域。不要把 IDE 的 `%USERPROFILE%` 路径写成 CLI 的跨平台通用路径。
+
+### 脚本执行和文件导出
+
+- CodeArts Agent 的工具集包括文件阅读、编辑和终端等能力；自定义 Agent 可关联 Skill 与工具集。是否可调用终端、访问工作区或安装依赖，仍由当前 Agent 配置和安全策略决定。
+- 优先在项目工作区执行导出器，确认终端当前目录、Skill 目录与 PRD 主稿的真实路径；不要假设 IDE、CLI、云端 Agent 的文件系统共享。
+- 执行前检查 `python --version` 和 `python -m pip show python-docx mistune beautifulsoup4 reportlab`。
+- 仅在用户授权且当前安全策略允许时安装 `requirements-export.txt`；导出后检查文件存在、可打开、PDF 中文可检索以及多格式内容一致。
+- CodeArts Agent 支持手动审批、AI 自动审批、完全访问等安全策略配置；本 Skill 不要求开启完全访问。优先按最小权限授权测试工作区的读写与必要终端命令。
+- 如果终端工具不可用，仍可完成文本需求设计，但不得声称已生成 DOCX/PDF/HTML 文件。
+
+### 验收
+
+1. IDE 导入 ZIP 后，在「技能与规则」中确认项目级或个人级安装状态为已启用。
+2. 使用 `/prd-design-assistant` 调用并核对版本、核心流程和三轮协议。
+3. 要求读取 `references/three-round-interaction.md`，确认 Skill 资源按需可访问。
+4. 按 RT-02 执行三轮需求设计，检查第三轮反馈后直接修订，不增加第四轮。
+5. 授权测试目录读写和必要终端权限，按 RT-03 至 RT-06 执行 DOCX/PDF/HTML 导出与回读校验。
+6. 记录 CodeArts Agent 版本（IDE/CLI）、模型 ID、Skill commit、项目/个人作用域、安全策略、终端/Python 权限和产物证据。
+
+## 6. 国内模型适配
 
 WorkBuddy 是宿主，DeepSeek、混元、GLM、Kimi、MiniMax 等是可选模型。WorkBuddy 官方模型配置页当前列举了 Hy4、GLM-5.4/5.3/5.2、MiniMax-M4、Kimi-K3.1-Pro/K3、DeepSeek-V4.1-Flash、DeepSeek-V4-Pro 等示例，也支持通过自定义模型配置接入第三方模型；具体可用项随版本、套餐、企业管理员策略和区域变化，以客户端实际展示为准。
 
@@ -156,7 +202,7 @@ WorkBuddy 官方支持通过模型配置界面添加、编辑和删除自定义�
 
 不要将“模型支持 Tool Calls”误写成“模型可以直接执行本地脚本”。
 
-## 6. 通用宿主能力检查表
+## 7. 通用宿主能力检查表
 
 每个新宿主都按以下项目验收：
 
@@ -171,7 +217,7 @@ WorkBuddy 官方支持通过模型配置界面添加、编辑和删除自定义�
 | 多轮会话状态 | 能维持三轮反馈和决策台账 | 每轮显式复述状态；丢失时暂停并校准 |
 | 工具调用 | 模型与宿主能完成工具调用闭环 | 仅提供命令建议，不声称已执行 |
 
-## 7. 其他国内 Agent 宿主
+## 8. 其他国内 Agent 宿主
 
 新增宿主前，先确认它支持哪一种机制：
 
@@ -182,7 +228,7 @@ WorkBuddy 官方支持通过模型配置界面添加、编辑和删除自定义�
 
 所有新增宿主都必须通过 tests/runtime/README.md 的统一用例，并记录宿主版本、模型标识、权限、Skill commit 和产物证据。
 
-## 8. 官方参考
+## 9. 官方参考
 
 - WorkBuddy 技能基础结构与脚本规范：https://open.workbuddy.cn/docs/skill
 - WorkBuddy 技能安装与管理：https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market
@@ -192,4 +238,7 @@ WorkBuddy 官方支持通过模型配置界面添加、编辑和删除自定义�
 - DeepSeek Harness Skills 子系统与本地发现目录：https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/skills.md
 - CodeBuddy Code Skills：https://www.codebuddy.cn/docs/cli/skills
 - CodeBuddy IDE Skills：https://www.codebuddy.cn/docs/ide/Features/Skills
+- 华为云 CodeArts Agent IDE Skills：https://support.huaweicloud.com/usermanual-codeartsagent/codeartsagent_ug_0024.html
+- 华为云 CodeArts Agent 桌面端/网页端 Skills：https://support.huaweicloud.com/usermanual-codeartsdesktop/desktop_0014.html
+- 华为云 CodeArts CLI Skills：https://support.huaweicloud.com/usermanual-cli/codeartsagent_cli_0019.html
 - DeepSeek Tool Calls：https://api-docs.deepseek.com/zh-cn/guides/tool_calls/
