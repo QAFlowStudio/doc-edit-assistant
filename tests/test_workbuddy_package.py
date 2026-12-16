@@ -31,7 +31,7 @@ class WorkBuddyPackageTests(unittest.TestCase):
                 "templates/standard-requirement.md",
             ):
                 self.assertIn(prefix + required, names)
-            for metadata in ("display_name: PRD 需求设计助手", "description_zh:", "version: 1.7.0", "author: QAFlowStudio"):
+            for metadata in ("display_name: PRD 需求设计助手", "description_zh:", "version: 1.8.0", "author: QAFlowStudio"):
                 self.assertIn(metadata, skill_text)
             self.assertFalse(any(name.startswith(prefix + "tests/") for name in names))
             self.assertFalse(any(name.startswith(prefix + ".github/") for name in names))
