@@ -1,48 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="500" viewBox="0 0 1120 500" role="img" aria-labelledby="title desc">
-<title id="title">Doc Edit Assistant workflow</title>
-<desc id="desc">文档输入后先确认交付偏好，再提取事实并识别文档类型和复杂度，经过三轮反馈、模板选择、质量门禁，最终交付专业文档。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="590" viewBox="0 0 1120 590" role="img" aria-labelledby="title desc">
+<title id="title">Doc Edit Assistant 完整工作流程</title>
+<desc id="desc">输入识别、材料读取与来源校验、按任务适用条件确认交付偏好、内容分析与问题识别、专业评估与智能路由、反馈与决策收敛、文档生成、质量门禁与修复复核，最后规范交付。三轮反馈贯穿设计过程，非设计任务可轻量处理。</desc>
 <defs>
   <style>
     .bg{fill:#f8fafc}.card{fill:#fff;stroke:#cbd5e1;stroke-width:1.5}.primary{fill:#eff6ff;stroke:#60a5fa;stroke-width:1.8}.green{fill:#ecfdf5;stroke:#6ee7b7;stroke-width:1.8}
     .t{font:600 16px Arial,'Microsoft YaHei',sans-serif;fill:#0f172a}.s{font:13px Arial,'Microsoft YaHei',sans-serif;fill:#475569}.small{font:12px Arial,'Microsoft YaHei',sans-serif;fill:#64748b}
-    .line{stroke:#94a3b8;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}.dash{stroke:#60a5fa;stroke-width:1.8;stroke-dasharray:5 5;fill:none}
+    .line{stroke:#94a3b8;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke:#60a5fa;stroke-width:1.8;stroke-dasharray:6 5;fill:none}
   </style>
   <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="#94a3b8" stroke-width="1.2"/></marker>
 </defs>
-<rect class="bg" x="0" y="0" width="1120" height="500" rx="18"/>
-<text x="38" y="40" class="t" font-size="20">从材料输入到高质量专业文档交付</text>
-<text x="38" y="64" class="small">先确认交付偏好，再按文档类型、专业复杂度与信息风险决策；三轮反馈不替代专业分析与质量门禁</text>
+<rect class="bg" x="0" y="0" width="1120" height="590" rx="18"/>
+<text x="38" y="40" class="t" font-size="20">从任务输入到专业文档交付</text>
+<text x="38" y="64" class="small">九个处理阶段；交付偏好按任务适用条件确认，三轮反馈贯穿分析与文档设计</text>
 
-<rect class="card" x="35" y="100" width="175" height="88" rx="12"/>
-<text class="t" x="122" y="134" text-anchor="middle">文档输入</text><text class="s" x="122" y="159" text-anchor="middle">需求 · 资料 · 草稿 · 记录</text>
-<path class="line" d="M210 144H232" marker-end="url(#arrow)"/>
+<!-- 第一行：1–5 -->
+<rect class="card" x="30" y="100" width="190" height="92" rx="12"/>
+<text class="t" x="125" y="132" text-anchor="middle">1. 输入识别</text><text class="s" x="125" y="158" text-anchor="middle">任务 · 类型 · 范围</text>
+<path class="line" d="M220 146H240" marker-end="url(#arrow)"/>
 
-<rect class="primary" x="240" y="100" width="185" height="88" rx="12"/>
-<text class="t" x="332" y="134" text-anchor="middle">交付偏好确认</text><text class="s" x="332" y="159" text-anchor="middle">风格 · 格式 · 对象 · 详略</text>
-<path class="line" d="M425 144H447" marker-end="url(#arrow)"/>
+<rect class="card" x="248" y="100" width="190" height="92" rx="12"/>
+<text class="t" x="343" y="132" text-anchor="middle">2. 材料与来源校验</text><text class="s" x="343" y="158" text-anchor="middle">读取正文 · 核验来源</text>
+<path class="line" d="M438 146H458" marker-end="url(#arrow)"/>
 
-<rect class="card" x="455" y="100" width="175" height="88" rx="12"/>
-<text class="t" x="542" y="134" text-anchor="middle">事实与问题识别</text><text class="s" x="542" y="159" text-anchor="middle">来源 · 缺口 · 冲突 · 风险</text>
-<path class="line" d="M630 144H652" marker-end="url(#arrow)"/>
+<rect class="primary" x="466" y="100" width="190" height="92" rx="12"/>
+<text class="t" x="561" y="132" text-anchor="middle">3. 交付偏好确认</text><text class="s" x="561" y="158" text-anchor="middle">适用任务执行 · 其余沿用</text>
+<path class="line" d="M656 146H676" marker-end="url(#arrow)"/>
 
-<rect class="primary" x="660" y="100" width="195" height="88" rx="12"/>
-<text class="t" x="757" y="134" text-anchor="middle">类型与规模路由</text><text class="s" x="757" y="159" text-anchor="middle">PRD / 技术方案 / 测试报告</text>
-<path class="line" d="M855 144H877" marker-end="url(#arrow)"/>
+<rect class="card" x="684" y="100" width="190" height="92" rx="12"/>
+<text class="t" x="779" y="132" text-anchor="middle">4. 内容分析</text><text class="s" x="779" y="158" text-anchor="middle">事实 · 缺口 · 冲突 · 风险</text>
+<path class="line" d="M874 146H894" marker-end="url(#arrow)"/>
 
-<rect class="primary" x="885" y="100" width="200" height="88" rx="12"/>
-<text class="t" x="985" y="134" text-anchor="middle">三轮文档共创</text><text class="s" x="985" y="159" text-anchor="middle">理解 · 澄清 · 草案确认</text>
+<rect class="primary" x="902" y="100" width="188" height="92" rx="12"/>
+<text class="t" x="996" y="132" text-anchor="middle">5. 专业评估与路由</text><text class="s" x="996" y="158" text-anchor="middle">类型 · 复杂度 · 风险 · 模板</text>
 
-<path class="line" d="M985 188V226H790V260" marker-end="url(#arrow)"/>
-<rect class="card" x="675" y="268" width="230" height="82" rx="12"/>
-<text class="t" x="790" y="300" text-anchor="middle">模板选择与裁剪</text><text class="s" x="790" y="324" text-anchor="middle">类型匹配 · L0–L3 · 最小充分</text>
-<path class="line" d="M675 309H635" marker-end="url(#arrow)"/>
-<rect class="primary" x="395" y="268" width="230" height="82" rx="12"/>
-<text class="t" x="510" y="300" text-anchor="middle">质量门禁</text><text class="s" x="510" y="324" text-anchor="middle">事实准确 · 专业完整 · 逻辑一致</text>
-<path class="line" d="M395 309H355" marker-end="url(#arrow)"/>
-<rect class="green" x="65" y="268" width="280" height="82" rx="12"/>
-<text class="t" x="205" y="300" text-anchor="middle">文档交付</text><text class="s" x="205" y="324" text-anchor="middle">Markdown / 飞书 / Word / PDF / HTML</text>
+<!-- 转入第二行 -->
+<path class="line" d="M996 192V235H996V270" marker-end="url(#arrow)"/>
+<rect class="primary" x="902" y="278" width="188" height="92" rx="12"/>
+<text class="t" x="996" y="310" text-anchor="middle">6. 反馈与决策收敛</text><text class="s" x="996" y="336" text-anchor="middle">理解 · 澄清 · 草案确认</text>
+<path class="line" d="M902 324H882" marker-end="url(#arrow)"/>
 
-<path class="dash" d="M510 350V392H790V350"/>
-<text class="small" x="650" y="416" text-anchor="middle">发现问题 → 修复 → 复核；未解决事项按影响标记交付结论</text>
-<text class="small" x="38" y="466">核心原则：不发散 · 不冗余 · 不模糊 · 不臆造 · 不空泛</text>
+<rect class="card" x="684" y="278" width="190" height="92" rx="12"/>
+<text class="t" x="779" y="310" text-anchor="middle">7. 文档生成</text><text class="s" x="779" y="336" text-anchor="middle">模板裁剪 · 完整主稿</text>
+<path class="line" d="M684 324H664" marker-end="url(#arrow)"/>
+
+<rect class="primary" x="466" y="278" width="190" height="92" rx="12"/>
+<text class="t" x="561" y="310" text-anchor="middle">8. 质量门禁与复核</text><text class="s" x="561" y="336" text-anchor="middle">检查 · 修复 · 重新验证</text>
+<path class="line" d="M466 324H446" marker-end="url(#arrow)"/>
+
+<rect class="green" x="248" y="278" width="190" height="92" rx="12"/>
+<text class="t" x="343" y="310" text-anchor="middle">9. 规范交付</text><text class="s" x="343" y="336" text-anchor="middle">格式输出 · 导出核验</text>
+
+<!-- 反馈为贯穿式检查点 -->
+<path class="dash" d="M996 385V425H779V385"/>
+<text class="small" x="888" y="449" text-anchor="middle">三轮反馈嵌入分析、决策与草案阶段</text>
+<path class="dash" d="M561 385V478H779V385"/>
+<text class="small" x="670" y="502" text-anchor="middle">质量问题：修复后重新复核；未解决事项明确标记</text>
+
+<text class="small" x="38" y="556">说明：偏好确认仅适用于规定的技术方案和测试报告设计任务；评审、润色、格式转换等任务按需轻量处理。</text>
 </svg>
