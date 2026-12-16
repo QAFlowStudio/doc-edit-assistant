@@ -210,7 +210,7 @@ author: QAFlowStudio
 - DeepSeek 是模型品牌；DeepSeek Harness 是 Agent 宿主/运行框架。使用 DeepSeek API 或模型本身，不等于已安装 Harness，也不自动提供本地文件、Shell 或 Python 能力。
 - 新增或更新 Skill 后，按各宿主的发现/加载机制重新加载或新建会话，并使用 `tests/runtime/README.md` 中对应测试用例验收。
 
-宿主差异、安装方式、权限边界和模型测试建议详见 `references/host-runtime-compatibility.md`。不具备文件执行权限时，仍可完成文本需求设计，但必须明确不能生成实际 DOCX/PDF/HTML 文件。
+各宿主官方安装标准、快捷安装命令和安装验证步骤详见 `INSTALL.md`；运行时差异、权限边界和模型测试建议详见 `references/host-runtime-compatibility.md`。不具备文件执行权限时，仍可完成文本需求设计，但必须明确不能生成实际 DOCX/PDF/HTML 文件。
 
 ## 11. 文档质量门禁（强制）
 
