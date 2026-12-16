@@ -46,7 +46,7 @@ class DocumentTypeRoutingTests(unittest.TestCase):
 
     def test_test_reports_require_execution_evidence_and_statuses(self):
         routing = (ROOT / "references/test-report-routing.md").read_text(encoding="utf-8")
-        for marker in ("不得计为通过", "没有真实执行记录", "不得形成通过率", "缺陷数为 0"):
+        for marker in ("不得计为通过", "未提供真实执行记录时", "不得形成通过率", "缺陷数为 0"):
             self.assertIn(marker, routing)
         for path in (ROOT / "templates/test-report").glob("*.md"):
             content = path.read_text(encoding="utf-8")
