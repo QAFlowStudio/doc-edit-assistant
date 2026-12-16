@@ -134,6 +134,21 @@ Doc Edit Assistant 可运行于支持 Skill 加载、文件访问和必要工具
 
 - **宿主与模型兼容：** 适配 Codex、Claude Code、WorkBuddy、DeepSeek Harness、CodeBuddy Code、Huawei CodeArts Agent。详见[宿主环境与模型兼容指南](references/host-runtime-compatibility.md)。
 - **安装与更新：** 各平台原生安装方式、目录、导入步骤及验证说明，见[安装指南](INSTALL.md)。
+
+<details>
+<summary>宿主安装目录速览</summary>
+
+| 宿主 | 项目级目录 | 用户级目录 |
+|---|---|---|
+| Codex | `.agents/skills/doc-edit-assistant/` | `~/.agents/skills/doc-edit-assistant/` |
+| Claude Code | `.claude/skills/doc-edit-assistant/` | `~/.claude/skills/doc-edit-assistant/` |
+| DeepSeek Harness | `.dsh/skills/doc-edit-assistant/` | `~/.dsh/skills/doc-edit-assistant/` 或 `~/.agents/skills/doc-edit-assistant/` |
+| CodeBuddy Code | `.codebuddy/skills/doc-edit-assistant/` | `~/.codebuddy/skills/doc-edit-assistant/` |
+| Huawei CodeArts Agent | `.codeartsdoer/skills/doc-edit-assistant/` | `%USERPROFILE%/.codeartsdoer/skills/doc-edit-assistant/` 或 `~/.codeartsdoer/skills/doc-edit-assistant/` |
+
+完整安装步骤、目录作用域和验证方式见[安装指南](INSTALL.md)。
+
+</details>
 - **完整执行规范：** [SKILL.md](SKILL.md)。
 - **专业评分与模板路由：** [文档类型路由](references/document-type-routing.md)、[技术方案路由](references/technical-solution-routing.md)、[测试报告路由](references/test-report-routing.md)。
 - **交付偏好确认：** [技术方案与测试报告交付偏好](references/document-delivery-preferences.md)。
