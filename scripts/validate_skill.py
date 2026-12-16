@@ -29,6 +29,9 @@ REQUIRED_FILES = [
     "references/host-runtime-compatibility.md",
     "scripts/package_workbuddy_skill.py",
     "tests/test_workbuddy_package.py",
+    "scripts/package_deepseek_harness_skill.py",
+    "scripts/package_codebuddy_skill.py",
+    "tests/test_host_skill_packages.py",
     "references/ui-field-and-module-spec.md",
     "tests/decision-routing-cases.md",
     "tests/page-location-granularity-cases.md",
@@ -88,6 +91,8 @@ REQUIRED_TEXT = {
     "references/host-runtime-compatibility.md": [
         "模型与宿主分离",
         "WorkBuddy 适配",
+        "DeepSeek Harness 适配",
+        "CodeBuddy Code 适配",
         "DeepSeek 的两种使用方式",
         "WorkBuddy 个人 Skill 的实际 Python 解释器",
         "MCP",
@@ -97,6 +102,8 @@ REQUIRED_TEXT = {
         "Claude Code interactive runtime: NOT RUN",
         "A CI pass must never be copied",
         "WorkBuddy interactive runtime: NOT RUN",
+        "DeepSeek Harness interactive runtime: NOT RUN",
+        "CodeBuddy Code interactive runtime: NOT RUN",
         "Domestic model behavior (including DeepSeek): NOT RUN",
     ],
     "tests/decision-routing-cases.md": [
@@ -255,14 +262,18 @@ if not re.search(r"^description:\s*.+$", frontmatter.group(1), re.MULTILINE):
 for metadata_key in ("display_name", "display_name_en", "description_zh", "description_en", "version", "author"):
     if not re.search(rf"^{metadata_key}:\s*.+$", frontmatter.group(1), re.MULTILINE):
         fail(f"SKILL.md missing WorkBuddy metadata field: {metadata_key}")
-if not re.search(r"^version:\s*1\.7\.0\s*$", frontmatter.group(1), re.MULTILINE):
-    fail("SKILL.md version metadata must match 1.7.0")
+if not re.search(r"^version:\s*1\.8\.0\s*$", frontmatter.group(1), re.MULTILINE):
+    fail("SKILL.md version metadata must match 1.8.0")
 readme_text = (ROOT / "README.md").read_text(encoding="utf-8")
 for install_path in (
     ".agents/skills/prd-design-assistant/",
     "~/.agents/skills/prd-design-assistant/",
     ".claude/skills/prd-design-assistant/",
     "~/.claude/skills/prd-design-assistant/",
+    ".dsh/skills/prd-design-assistant/",
+    ".agents/skills/prd-design-assistant/",
+    ".codebuddy/skills/prd-design-assistant/",
+    "~/.codebuddy/skills/prd-design-assistant/",
 ):
     if install_path not in readme_text:
         fail(f"README.md missing supported installation path: {install_path}")
