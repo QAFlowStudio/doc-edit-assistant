@@ -276,6 +276,11 @@ if not frontmatter:
     fail("SKILL.md must start with YAML frontmatter")
 if not re.search(r"^name:\s*prd-design-assistant\s*$", frontmatter.group(1), re.MULTILINE):
     fail("SKILL.md name must be prd-design-assistant")
+if len("prd-design-assistant") > 64 or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", "prd-design-assistant"):
+    fail("SKILL.md name violates CodeArts Agent naming constraints")
+description_match = re.search(r"^description:\s*(.+)$", frontmatter.group(1), re.MULTILINE)
+if not description_match or len(description_match.group(1)) > 1024:
+    fail("SKILL.md description must be non-empty and no longer than 1024 characters")
 if not re.search(r"^description:\s*.+$", frontmatter.group(1), re.MULTILINE):
     fail("SKILL.md must define a non-empty description")
 for metadata_key in ("display_name", "display_name_en", "description_zh", "description_en", "version", "author"):
