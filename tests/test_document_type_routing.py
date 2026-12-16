@@ -54,6 +54,19 @@ class DocumentTypeRoutingTests(unittest.TestCase):
             self.assertIn("PASS", content)
             self.assertIn("FAIL", content)
 
+    def test_delivery_preferences_are_confirmed_before_analysis(self):
+        preferences = (ROOT / "references/document-delivery-preferences.md").read_text(encoding="utf-8")
+        workflow = (ROOT / "references/document-workflow-adaptation.md").read_text(encoding="utf-8")
+        skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+        for marker in ("文档风格", "输出格式", "阅读对象", "表达详略", "用户确认后", "不计入三轮反馈", "国内互联网企业通用专业风格"):
+            self.assertIn(marker, preferences)
+        self.assertIn("首步交付偏好确认", workflow)
+        self.assertIn("references/document-delivery-preferences.md", skill)
+        for path in (ROOT / "templates/technical-solution").glob("*.md"):
+            self.assertTrue(any(word in path.read_text(encoding="utf-8") for word in ("摘要", "结论")))
+        for path in (ROOT / "templates/test-report").glob("*.md"):
+            self.assertTrue(any(word in path.read_text(encoding="utf-8") for word in ("摘要", "结论")))
+
     def test_existing_prd_template_paths_remain_unchanged(self):
         for rel in (
             "templates/micro-change.md",
