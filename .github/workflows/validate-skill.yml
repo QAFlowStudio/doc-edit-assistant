@@ -21,13 +21,15 @@ jobs:
           python-version: "3.x"
       - name: Install Word template dependency
         run: python -m pip install --disable-pip-version-check python-docx
-      - name: Build Word template
-        run: python scripts/generate_word_template.py --output dist/PRD-党政公文风格模板.docx
+      - name: Build Word templates
+        run: |
+          python scripts/generate_word_template.py --output dist/PRD-党政公文风格模板.docx
+          python scripts/generate_word_internet_template.py --output dist/PRD-国内互联网企业通用风格模板.docx
       - name: Validate Skill structure and references
         run: python scripts/validate_skill.py
-      - name: Upload Word template artifact
+      - name: Upload Word template artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: prd-word-template
-          path: dist/PRD-党政公文风格模板.docx
+          name: prd-word-style-templates
+          path: dist/*.docx
           if-no-files-found: error
