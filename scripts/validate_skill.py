@@ -101,7 +101,7 @@ REQUIRED_TEXT = {
         "现有需求文档评审与修订规范",
         "scripts/export_prd.py",
         "requirements-export.txt",
-        "唯一 Markdown 内容主稿",
+        "唯一 Markdown 文档主稿",
         "Markdown、飞书、Word、PDF、HTML 输出路由、统一导出器用法及生成能力边界",
         "10.1 宿主环境适配",
         "references/host-runtime-compatibility.md",
@@ -120,7 +120,7 @@ REQUIRED_TEXT = {
         "HTML 是否为真实 UTF-8 文件",
         "不得把空白模板当作 PRD",
         "多类型文档的专业质量门禁",
-        "没有真实执行记录时",
+        "无真实执行记录时",
         "真实 Agent 运行时测试",
     ],
     "tests/test_export_prd.py": [
