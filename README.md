@@ -132,7 +132,7 @@ PRD 模板继续保留需求背景、需求目标、功能清单三个必备章�
 
 ## 怎么使用
 
-**不需要记命令或手动走流程。** 安装 Skill 后，把需求材料交给 AI Agent，直接描述希望完成的任务即可。
+**不需要记命令或手动走流程。** 安装 Skill 后，把文档材料交给 AI Agent，直接描述希望完成的任务即可。
 
 | 任务 | 示例指令 |
 |---|---|
@@ -196,7 +196,7 @@ WorkBuddy、DeepSeek Harness、CodeBuddy、CodeArts Agent 等宿主适配和模�
 
 - [SKILL.md](SKILL.md)：执行入口，包含完整工作流程、决策规则和行为约束。
 - [PRD、技术方案与测试报告模板](templates/)：L0–L3 不同复杂度的需求文档模板。
-- [文档类型、专业分析与工作流规范](references/)：需求分析、交互、流程、质量评审和输出规范。
+- [文档类型、专业分析与工作流规范](references/)：文档类型路由、专业分析、交互、质量评审和输出规范。
 - [评测用例](tests/)：用于检查分级路由、需求交互和文档质量的回归案例。
 - [统一导出器](scripts/export_prd.py)：从同一份 Markdown 主稿生成 Word、PDF 和 HTML。
 - [平台运行验收](tests/runtime/README.md)：Codex、Claude Code、WorkBuddy、DeepSeek Harness、CodeBuddy、CodeArts Agent 及模型组合的统一真实交互验收标准。
