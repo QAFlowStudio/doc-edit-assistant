@@ -319,3 +319,5 @@ PRD 按 `references/three-round-interaction.md` 执行；技术方案和测试�
 - `tests/evaluation/benchmark-cases.json`：结构化真实对话评测输入与逐轮预期
 - `tests/evaluation/scorecard.md`：真实三轮执行记录和质量评分模板
 - `tests/evaluation/compound-task-cases.md`：PRD、技术方案和测试报告复合交付的端到端业务评测案例
+- `tests/evaluation/run-record-format.md`：真实 Agent 运行记录格式与审计要求
+- `scripts/validate_evaluation.py`：评测基准结构及真实运行记录完整性校验；不替代 Agent 真实执行
