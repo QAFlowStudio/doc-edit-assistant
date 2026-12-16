@@ -17,7 +17,7 @@ examples_en:
   - Design a technical solution from confirmed requirements and source materials
   - Produce an evidence-based test report from actual execution records
   - Review a PRD, technical solution, or test report against its domain-specific quality rules
-version: 2.0.0
+version: 2.1.0
 author: QAFlowStudio
 ---
 
@@ -51,7 +51,7 @@ author: QAFlowStudio
 - **技术方案/技术设计**：使用 `references/technical-solution-routing.md` 的技术专业维度评分与风险升级，路由到 `templates/technical-solution/` 下的 L0–L3 模板。
 - **测试报告/测试总结**：使用 `references/test-report-routing.md` 的测试专业维度评分与风险升级，路由到 `templates/test-report/` 下的 L0–L3 模板。测试计划、测试用例设计和测试报告是不同交付物，不得混淆。
 
-统一工作流的阶段和三轮反馈适配见 `references/document-workflow-adaptation.md`。不同类型不能共用 PRD 的评分维度或质量标准；复合任务必须拆成独立文档工作项，分别评估规模和选择模板。用户明确指定文档类型/模板时优先遵从，但不能静默降低必要的风险覆盖。
+统一工作流的阶段和三轮反馈适配见 `references/document-workflow-adaptation.md`。技术方案和测试报告的新建/设计任务，还必须在正式分析前执行 `references/document-delivery-preferences.md` 的首步交付偏好确认：确认文档风格、输出格式、阅读对象和表达详略；用户已明确的选项不重复询问，用户确认后再开展材料分析与专业设计。该确认不计入三轮反馈。不同类型不能共用 PRD 的评分维度或质量标准；复合任务必须拆成独立文档工作项，分别评估规模和选择模板。用户明确指定文档类型/模板时优先遵从，但不能静默降低必要的风险覆盖。
 
 ## 2. 输入识别与来源门禁
 
@@ -99,15 +99,17 @@ author: QAFlowStudio
 
 ## 4. 总体执行主流程（必须执行，按需轻量化）
 
+技术方案和测试报告的新建/设计任务，先完成文档类型的最小识别，再按 `references/document-delivery-preferences.md` 展示首步交付偏好确认；用户确认后才进入正式材料分析。PRD 原有流程不变。该确认不计入三轮反馈周期。
+
 原有主流程保持不变。三轮交互嵌入主流程，不能取代任何必要步骤：
 
-1. 输入识别与材料读取门禁。
-2. 文档类型识别，明确本次交付物和范围。
-3. 按文档类型执行专业分析、复杂度/风险/调研深度决策。
+1. 最小化输入识别与文档类型识别，明确本次交付物和范围。
+2. 技术方案/测试报告设计任务执行首步交付偏好确认；PRD 沿用原流程。
+3. 按文档类型执行材料读取门禁、专业分析、复杂度/风险/调研深度决策。
 4. 提取来源事实，分类并识别缺口、冲突和待决策项。
 5. 通过对应反馈检查点收敛内容，选择该类型的 L0–L3 模板。
 6. 形成文档草案并执行类型专属质量门禁。
-7. 修复、复核并按统一格式路由交付。
+7. 修复、复核并按已确认的风格和格式路由交付。
 
 ### 4.1 PRD 的分开判断
 以下 4.1–4.3 规则仅适用于 PRD；技术方案和测试报告分别使用对应路由规范。
