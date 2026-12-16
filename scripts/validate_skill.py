@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_FILES = [
     "SKILL.md",
     "README.md",
+    "INSTALL.md",
     "references/three-round-interaction.md",
     "references/decision-routing.md",
     "references/document-review-and-rewrite.md",
@@ -46,6 +47,16 @@ REQUIRED_FILES = [
     "templates/requirements-document-template.md",
 ]
 REQUIRED_TEXT = {
+    "INSTALL.md": [
+        "Codex 内置安装器",
+        "Claude Code",
+        "WorkBuddy",
+        "DeepSeek Harness",
+        "CodeBuddy Code",
+        "Huawei CodeArts Agent",
+        "npx skills add https://github.com/QAFlowStudio/prd-design-assistant --skill prd-design-assistant -a codearts-agent",
+        "官方规范核对清单",
+    ],
     "SKILL.md": [
         "高质量需求文档",
         "第一轮：需求理解与问题识别",
