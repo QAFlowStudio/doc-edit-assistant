@@ -40,6 +40,25 @@ class HostSkillPackageTests(unittest.TestCase):
             self.assertFalse(any(name.startswith(prefix + ".github/") for name in names))
             self.assertTrue(install_root)
 
+    def test_install_guide_covers_official_host_install_paths(self):
+        content = (ROOT / "INSTALL.md").read_text(encoding="utf-8")
+        for marker in (
+            "Codex",
+            ".agents/skills/prd-design-assistant/",
+            "Claude Code",
+            ".claude/skills/prd-design-assistant/",
+            "WorkBuddy",
+            "prd-design-assistant-workbuddy.zip",
+            "DeepSeek Harness",
+            ".dsh/skills/",
+            "CodeBuddy Code",
+            ".codebuddy/skills/prd-design-assistant/",
+            "Huawei CodeArts Agent",
+            "npx skills add https://github.com/QAFlowStudio/prd-design-assistant --skill prd-design-assistant -a codearts-agent",
+            "官方规范核对清单",
+        ):
+            self.assertIn(marker, content)
+
     def test_deepseek_harness_package(self):
         self._assert_package(
             "package_deepseek_harness_skill.py",
