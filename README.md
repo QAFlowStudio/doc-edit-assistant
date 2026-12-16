@@ -6,9 +6,9 @@
   <p>将需求描述、调研资料和现有文档转化为清晰、适量、可确认、可验收的产品需求文档。</p>
 
   <p>
-    <img src="https://img.shields.io/badge/Skill-v1.5.2-2563EB" alt="Skill version 1.5.2">
+    <img src="https://img.shields.io/badge/Skill-v1.5.3-2563EB" alt="Skill version 1.5.3">
     <img src="https://img.shields.io/badge/Agent-Codex%20%7C%20Claude%20Code-475569" alt="Codex and Claude Code">
-    <img src="https://img.shields.io/badge/Output-Markdown%20%7C%20Feishu%20%7C%20Word-0F766E" alt="Markdown, Feishu and Word output">
+    <img src="https://img.shields.io/badge/Output-Markdown%20%7C%20Feishu%20%7C%20Word%20%7C%20PDF%20%7C%20HTML-0F766E" alt="Markdown, Feishu, Word, PDF and HTML output">
   </p>
 </div>
 
@@ -101,9 +101,11 @@ L0/L1 也可能需要 R1/R2，但不会因此自动使用大型模板。材料�
 - **Markdown：** 默认格式，适合 Git 版本管理、差异比较和 AI Agent 读取。
 - **飞书适配稿：** 提供便于复制到飞书文档的标题、段落和表格排版。
 - **Word（.docx）：** 内置公文版式风格模板，适合正式评审、归档和跨部门流转。
+- **PDF（.pdf）：** 适合稳定分享、归档和打印，采用清晰分页与通用阅读排版。
+- **HTML（.html）：** 适合浏览器阅读与网页分发，使用语义化结构和响应式样式。
 - **双/多格式：** 从同一内容主稿派生，事实、编号、规则、验收和待确认项保持一致。
 
-**格式规范边界：** Word（.docx）执行参考 GB/T 9704—2012 的页面、字体、字号和版式要求；飞书文档与 Markdown 不设字体、字号、行距或页边距要求，使用各自平台的原生样式表达统一标题层级、章节结构和编号逻辑。三种格式共享同一内容主稿，排版差异不得改变需求含义或信息完整性。
+**格式规范边界：** Word（.docx）执行参考 GB/T 9704—2012 的页面、字体、字号和版式要求；飞书、Markdown、PDF 和 HTML 不强制套用该 Word 版式，各自按平台/载体特点进行可读性排版。五种格式共享同一内容主稿，排版差异不得改变需求含义或信息完整性。
 
 飞书适配稿是可复制的排版内容，**不代表自动创建或写入飞书云文档**；在线写入取决于宿主平台是否具备相应连接器、授权和文档权限。
 
@@ -142,7 +144,7 @@ L0/L1 也可能需要 R1/R2，但不会因此自动使用大型模板。材料�
     <td>不臆造缺失规则、菜单路径、字段取值或验收结果</td>
   </tr>
   <tr>
-    <td>输出 Markdown、飞书适配稿及双格式内容</td>
+    <td>输出 Markdown、飞书适配稿、Word、PDF、HTML 及多格式内容</td>
     <td>不把可复制的飞书排版稿说成已写入云文档</td>
   </tr>
   <tr>
@@ -167,7 +169,7 @@ L0/L1 也可能需要 R1/R2，但不会因此自动使用大型模板。材料�
   - [页面、字段与权限](references/ui-field-and-module-spec.md)
 - **质量与输出**
   - [质量评审](references/quality-review.md)
-  - [Markdown / 飞书 / Word 输出](references/output-formats.md)
+  - [Markdown / 飞书 / Word / PDF / HTML 输出](references/output-formats.md)
   - [Word 公文版式模板规范](references/word-output.md)
   - [Word 模板生成脚本](scripts/generate_word_template.py)
 - **模板**
@@ -218,4 +220,4 @@ L0/L1 也可能需要 R1/R2，但不会因此自动使用大型模板。材料�
 
 ---
 
-当前 Skill 版本：**1.5.2**。详细执行规则以仓库根目录的 [SKILL.md](SKILL.md) 为准。
+当前 Skill 版本：**1.5.3**。详细执行规则以仓库根目录的 [SKILL.md](SKILL.md) 为准。
