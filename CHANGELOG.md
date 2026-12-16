@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.7.0] - 2026-12-16
+
+### Added
+- 新增 WorkBuddy 国内宿主适配指南，覆盖 Skill 导入、Frontmatter、参考资料加载、脚本执行、权限和导出依赖边界。
+- 新增 WorkBuddy 专用 ZIP 打包器及包结构测试，CI 可构建可上传的 Skill 安装包。
+- 扩展 Agent 运行时验收矩阵，新增 WorkBuddy 导入、文件执行和 DeepSeek 等国内模型行为验收。
+
+### Changed
+- 将宿主与模型解耦：Codex、Claude Code、WorkBuddy 属于宿主；DeepSeek、混元、GLM、Kimi、MiniMax 属于可选模型。
+- 为 Skill 增加 WorkBuddy 所需的展示名称、中文描述、示例、版本和作者元数据。
+- README 与执行入口补充 WorkBuddy 安装路径和国内模型适配说明。
+
+### Limitations
+- WorkBuddy 及国内模型的真实交互测试仍需在实际宿主环境执行；CI 仅验证 Skill 包结构和导出器，不代表宿主/模型实测通过。
+- WorkBuddy 个人 Skill 的 Python 运行环境与 Connector CLI 托管 runtime 分开处理，实际能力以当前客户端权限和环境为准。
+
 ## [1.6.0] - 2026-12-16
 
 ### Added
