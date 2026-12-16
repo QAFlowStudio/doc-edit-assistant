@@ -6,8 +6,8 @@
   <p>将需求描述、调研资料和现有文档转化为清晰、适量、可确认、可验收的产品需求文档。</p>
 
   <p>
-    <img src="https://img.shields.io/badge/Skill-v1.6.0-2563EB" alt="Skill version 1.6.0">
-    <img src="https://img.shields.io/badge/Agent-Codex%20%7C%20Claude%20Code-475569" alt="Codex and Claude Code">
+    <img src="https://img.shields.io/badge/Skill-v1.7.0-2563EB" alt="Skill version 1.6.0">
+    <img src="https://img.shields.io/badge/Agent-Codex%20%7C%20Claude%20Code%20%7C%20WorkBuddy-475569" alt="Codex and Claude Code">
     <img src="https://img.shields.io/badge/Output-Markdown%20%7C%20Feishu%20%7C%20Word%20%7C%20PDF%20%7C%20HTML-0F766E" alt="Markdown, Feishu, Word, PDF and HTML output">
   </p>
 </div>
@@ -155,16 +155,44 @@ L0/L1 也可能需要 R1/R2，但不会因此自动使用大型模板。材料�
   </tr>
 </table>
 
+## 宿主与模型兼容
+
+**模型与宿主分离：** Codex、Claude Code、WorkBuddy 是运行 Skill 的宿主；DeepSeek、混元、GLM、Kimi、MiniMax 等是宿主可选用的模型。模型负责理解与推理，宿主负责加载 Skill、读取文件、执行脚本和保存产物。仅接入模型 API 不代表具备本地文件操作能力。
+
+| 适配对象 | 定位 | 当前适配方式 |
+|---|---|---|
+| Codex | Agent 宿主 | 原生 Skill 目录安装 |
+| Claude Code | Agent 宿主 | 原生 Skill 目录安装 |
+| WorkBuddy | 国内 Agent 宿主 | 专用 ZIP 包、WorkBuddy Frontmatter、参考资料加载入口和脚本执行说明 |
+| DeepSeek / 混元 / GLM / Kimi / MiniMax | 模型 | 在支持 Skill 与工具执行的宿主中使用；按统一运行验收矩阵验证 |
+
+WorkBuddy 国内宿主适配和模型选择说明见 [宿主环境与国内模型兼容指南](references/host-runtime-compatibility.md)。当前模型列表会随 WorkBuddy 版本、套餐和配置变化，不在核心 Skill 中锁定具体型号。
+
 ## 安装
 
-本仓库同时支持 **Codex** 和 **Claude Code**。两个平台共用同一份 Skill，不需要维护不同版本。
+### Codex / Claude Code
+
+两个平台共用同一份 Skill，不需要维护不同版本。
 
 | 平台 | 项目级安装目录 | 个人级安装目录 |
 |---|---|---|
 | Codex | `.agents/skills/prd-design-assistant/` | `~/.agents/skills/prd-design-assistant/` |
 | Claude Code | `.claude/skills/prd-design-assistant/` | `~/.claude/skills/prd-design-assistant/` |
 
-将仓库完整克隆或复制到对应目录，保留 `SKILL.md`、`references/`、`templates/` 和 `scripts/` 等目录结构，然后重新加载或启动会话即可调用。需要导出 Word/PDF/HTML 时，在宿主 Python 环境执行 `python -m pip install -r requirements-export.txt`。
+将仓库完整克隆或复制到对应目录，保留 `SKILL.md`、`references/`、`templates/` 和 `scripts/` 等目录结构，然后重新加载或启动会话即可调用。
+
+### WorkBuddy
+
+1. 下载 CI 产物中的 `prd-design-assistant-workbuddy.zip`，或在仓库根目录执行 `python scripts/package_workbuddy_skill.py` 生成。
+2. 在 WorkBuddy 中进入「专家 → 技能 → 添加技能 → 上传技能」，选择 ZIP 包。
+3. 在「已安装」中启用 PRD Design Assistant，并新建会话验证 Skill 加载。
+4. 将本次 PRD 项目目录授权给 WorkBuddy；需要导出文件时，确认 Bash/Python 执行权限和依赖可用。
+
+WorkBuddy 版 ZIP 保留 Skill 所需的主指令、参考资料、模板、导出脚本和依赖清单，不包含仓库测试、CI 配置和 Git 元数据。详细说明见 [WorkBuddy 兼容指南](references/host-runtime-compatibility.md)。
+
+### 导出依赖
+
+需要生成 Word/PDF/HTML 时，在宿主可执行的 Python 环境中安装 `requirements-export.txt`。WorkBuddy 个人 Skill 的 Python 环境与 Connector CLI 的托管 runtime 不是同一概念，具体以当前宿主权限和环境为准。
 
 **运行说明：** Skill 的文件读写、联网及外部文档连接能力，取决于宿主平台提供的工具、权限和会话配置。仓库静态检查通过不等于已完成所有平台的真实运行时验证。
 
@@ -177,7 +205,8 @@ L0/L1 也可能需要 R1/R2，但不会因此自动使用大型模板。材料�
 - [设计规范](references/)：需求分析、交互、流程、质量评审和输出规范。
 - [评测用例](tests/)：用于检查分级路由、需求交互和文档质量的回归案例。
 - [统一导出器](scripts/export_prd.py)：从同一份 Markdown 主稿生成 Word、PDF 和 HTML。
-- [平台运行验收](tests/runtime/README.md)：Codex、Claude Code 的真实交互验收标准。
+- [平台运行验收](tests/runtime/README.md)：Codex、Claude Code、WorkBuddy 及国内模型的统一真实交互验收标准。
+- [WorkBuddy 打包器](scripts/package_workbuddy_skill.py)：生成可上传的 WorkBuddy 专用 Skill ZIP。
 - [CHANGELOG.md](CHANGELOG.md)：版本更新与变更记录。
 
 ## 项目结构
@@ -198,4 +227,4 @@ L0/L1 也可能需要 R1/R2，但不会因此自动使用大型模板。材料�
 
 ---
 
-**当前版本：1.6.0** · 详细执行规则以 [SKILL.md](SKILL.md) 为准。
+**当前版本：1.7.0** · 详细执行规则以 [SKILL.md](SKILL.md) 为准。
