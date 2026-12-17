@@ -43,6 +43,19 @@ class FinalDocumentOutputTests(unittest.TestCase):
                 self.assertNotIn("大型方案不意味着每节必须保留", content)
                 self.assertNotIn("大型报告按实际项目裁剪", content)
 
+    def test_missing_information_does_not_automatically_trigger_clarification(self):
+        skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+        policy = (ROOT / "references/information-gap-and-clarification.md").read_text(encoding="utf-8")
+        three_rounds = (ROOT / "references/three-round-interaction.md").read_text(encoding="utf-8")
+        permissions = (ROOT / "references/ui-field-and-module-spec.md").read_text(encoding="utf-8")
+        self.assertIn("references/information-gap-and-clarification.md", skill)
+        self.assertIn("NOT_PROVIDED", policy)
+        self.assertIn("NO_DIFFERENCE", policy)
+        self.assertIn("不同答案会实质改变", policy)
+        self.assertIn("明确无差异/不适用时直接记录结论，不提问", three_rounds)
+        self.assertIn("无权限差异", permissions)
+        self.assertIn("不生成权限 UNKNOWN", permissions)
+
     def test_skill_requires_process_free_final_output(self):
         skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
         rules = (ROOT / "references/final-document-output.md").read_text(encoding="utf-8")
