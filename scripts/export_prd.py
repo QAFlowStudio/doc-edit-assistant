@@ -88,7 +88,8 @@ def add_inline_runs(paragraph, node, style, size=None, base_dir=None):
         if isinstance(item, NavigableString):
             if str(item):
                 run = paragraph.add_run(str(item))
-                set_run_font(run, "等宽字体" if code else east, size, bold, italic)
+                run_font = "等宽字体" if code and not any("\u4e00" <= char <= "\u9fff" for char in str(item)) else east
+                set_run_font(run, run_font, size, bold, italic)
             return
         if not isinstance(item, Tag):
             return
@@ -183,7 +184,9 @@ def export_docx(source_html: str, output: Path, style_name: str, base_dir: Path 
         elif name == "pre":
             p = doc.add_paragraph()
             p.paragraph_format.left_indent = Cm(0.5)
-            set_run_font(p.add_run(node.get_text()), "等宽字体", 9)
+            code_text = node.get_text()
+            code_font = "等宽字体" if not any("\u4e00" <= char <= "\u9fff" for char in code_text) else style["body_font"]
+            set_run_font(p.add_run(code_text), code_font, 9)
         elif name == "table":
             rows = node.find_all("tr")
             if not rows:
@@ -250,7 +253,7 @@ def pdf_inline(node) -> str:
     if node.name in ("em", "i"):
         return f"<i>{content}</i>"
     if node.name == "code":
-        return f"<font name='Courier'>{content}</font>"
+        return f"<font name='STSong-Light'>{content}</font>"
     if node.name == "br":
         return "<br/>"
     if node.name == "img":
@@ -288,7 +291,7 @@ def export_pdf(source_html: str, output: Path, style_name: str):
             for child in node.find_all(["p", "ul", "ol"], recursive=False):
                 add_block(child)
         elif name == "pre":
-            story.append(Preformatted(node.get_text(), ParagraphStyle("Code", fontName="Courier", fontSize=8, leading=10)))
+            story.append(Preformatted(node.get_text(), ParagraphStyle("Code", fontName="STSong-Light", fontSize=8, leading=11)))
         elif name == "table":
             data = []
             for row in node.find_all("tr"):
