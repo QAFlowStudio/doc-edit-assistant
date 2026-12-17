@@ -29,7 +29,7 @@ class EvaluationBenchmarkTests(unittest.TestCase):
 
     def test_core_matrix_and_compound_cases_are_required(self):
         errors = validate_benchmark(
-            {"schema_version": "1", "protocol": {}, "scoring_dimensions": {}, "cases": self.cases},
+            {"schema_version": "1", "protocol": {"rounds": 3, "after_third_feedback": "revise_and_deliver_without_fourth_confirmation"}, "scoring_dimensions": {}, "cases": self.cases},
             "CMP-01 CMP-02 CMP-03",
         )
         self.assertEqual(errors, [])
