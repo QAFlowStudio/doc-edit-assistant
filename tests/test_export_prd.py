@@ -44,10 +44,17 @@ class ExportPrdTests(unittest.TestCase):
             )
             output = root / "out"
             subprocess.run(
-                [sys.executable, str(EXPORTER), str(source), "--out-dir", str(output), "--formats", "docx"],
+                [sys.executable, str(EXPORTER), str(source), "--out-dir", str(output), "--formats", "docx,pdf"],
                 check=True, capture_output=True, text=True,
             )
-            word = Document(output / "source.docx")\n            docx_text = "\\n".join(p.text for p in word.paragraphs)\n            self.assertIn("Web 客户端 → 登录 API → 认证服务 → 会话服务", docx_text)\n            self.assertIn("受保护访问：Web 客户端 → 业务 API → 会话服务 → 业务处理", docx_text)\n            with zipfile.ZipFile(output / "source.docx") as package:
+            word = Document(output / "source.docx")
+            docx_text = "\n".join(p.text for p in word.paragraphs)
+            self.assertIn("Web 客户端 → 登录 API → 认证服务 → 会话服务", docx_text)
+            self.assertIn("受保护访问：Web 客户端 → 业务 API → 会话服务 → 业务处理", docx_text)
+            pdf_text = "\n".join(page.extract_text() or "" for page in PdfReader(str(output / "source.pdf")).pages)
+            self.assertIn("Web 客户端", pdf_text)
+            self.assertIn("受保护访问", pdf_text)
+            with zipfile.ZipFile(output / "source.docx") as package:
                 media = [name for name in package.namelist() if name.startswith("word/media/")]
                 self.assertTrue(media, "local image binary must be embedded")
                 rels = package.read("word/_rels/document.xml.rels").decode("utf-8")
