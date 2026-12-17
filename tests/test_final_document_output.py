@@ -1,3 +1,4 @@
+import unittest
 from pathlib import Path
 
 
@@ -19,28 +20,34 @@ TEMPLATES = [
 ]
 
 
-def test_all_templates_use_the_unified_confirmation_section():
-    for relative_path in TEMPLATES:
-        content = (ROOT / relative_path).read_text(encoding="utf-8")
-        assert "待确认事项与依赖说明" in content, relative_path
+class FinalDocumentOutputTests(unittest.TestCase):
+    def test_all_templates_use_the_unified_confirmation_section(self):
+        for relative_path in TEMPLATES:
+            with self.subTest(template=relative_path):
+                content = (ROOT / relative_path).read_text(encoding="utf-8")
+                self.assertIn("待确认事项与依赖说明", content)
+
+    def test_requirement_templates_do_not_emit_the_function_list_disclaimer(self):
+        for relative_path in TEMPLATES[:5]:
+            with self.subTest(template=relative_path):
+                content = (ROOT / relative_path).read_text(encoding="utf-8")
+                self.assertNotIn("注：功能清单用于概览本次需求范围", content)
+
+    def test_templates_do_not_contain_assistant_usage_notes(self):
+        for relative_path in TEMPLATES:
+            with self.subTest(template=relative_path):
+                content = (ROOT / relative_path).read_text(encoding="utf-8")
+                self.assertNotIn("使用原则：", content)
+
+    def test_skill_requires_process_free_final_output(self):
+        skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+        rules = (ROOT / "references/final-document-output.md").read_text(encoding="utf-8")
+        self.assertIn("references/final-document-output.md", skill)
+        self.assertIn("内部执行", rules)
+        self.assertIn("待确认事项与依赖说明", rules)
+        self.assertIn("未擅自改写", rules)
+        self.assertNotIn("注：功能清单用于概览本次需求范围", skill)
 
 
-def test_requirement_templates_do_not_emit_the_function_list_disclaimer():
-    for relative_path in TEMPLATES[:5]:
-        content = (ROOT / relative_path).read_text(encoding="utf-8")
-        assert "注：功能清单用于概览本次需求范围" not in content, relative_path
-
-
-def test_templates_do_not_contain_assistant_usage_notes():
-    for relative_path in TEMPLATES:
-        content = (ROOT / relative_path).read_text(encoding="utf-8")
-        assert "使用原则：" not in content, relative_path
-
-
-def test_skill_requires_process_free_final_output():
-    skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
-    rules = (ROOT / "references/final-document-output.md").read_text(encoding="utf-8")
-    assert "references/final-document-output.md" in skill
-    assert "内部执行" in rules
-    assert "待确认事项与依赖说明" in rules
-    assert "未擅自改写" in rules
+if __name__ == "__main__":
+    unittest.main()
