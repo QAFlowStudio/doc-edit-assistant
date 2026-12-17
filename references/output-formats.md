@@ -15,6 +15,8 @@
 
 ## 2.1 统一内容模型与风格/格式解耦（强制）
 
+非文字素材的识别、保留、位置调整和交付验收统一遵循 [原文非文字素材保留规范](non-text-assets-preservation.md)。所有格式转换都必须保留原始链接目标；图片/图表/附件应尽可能保留本体，受格式或资源访问限制时保留可访问引用并说明限制。
+
 **统一内容模型、风格与文件格式解耦**是所有输出格式的共同原则：
 
 - Markdown、飞书文档、Word、PDF 和 HTML 必须基于同一份文档内容主稿；文档事实、范围、章节语义、规则、编号逻辑、验证/验收标准、来源和待确认状态保持一致。
@@ -46,7 +48,7 @@
 | 飞书 | 提供可复制粘贴的适配规则 | 云文档写入仍依赖连接器和授权 |
 | Word（.docx） | scripts/export_prd.py 从 Markdown 主稿生成完整可编辑 DOCX | 需要安装 requirements-export.txt；原有两个 Word 脚本仅生成空白/示例模板 |
 | PDF（.pdf） | ReportLab 生成中文可检索 PDF | 需要安装 requirements-export.txt |
-| HTML（.html） | 生成 UTF-8、语义化、响应式 HTML，CSS 内嵌 | 图片保留原始引用，不自动下载或嵌入 |
+| HTML（.html） | 生成 UTF-8、语义化、响应式 HTML，CSS 内嵌 | 保留 Markdown 中的图片和超链接引用；外部资源显示取决于源地址可访问性 |
 
 命令示例：
 
@@ -55,7 +57,7 @@ python -m pip install -r requirements-export.txt
 python scripts/export_prd.py path/to/文档主稿.md --style internet --formats docx,pdf,html --out-dir dist
 ```
 
-默认 --style internet；用户明确选择公文版式时使用 --style government。可通过 --formats 只生成所需格式。图片在 DOCX/PDF 中以替代文字和来源引用呈现，HTML 保留图片引用，外部图片是否显示取决于来源可用性。导出器负责通用 Markdown 内容的格式渲染，不负责判断文档类型或验证专业事实。
+默认 --style internet；用户明确选择公文版式时使用 --style government。可通过 --formats 只生成所需格式。当前导出器对 DOCX/PDF 中的图片以替代文字和来源引用呈现，HTML 保留原始图片引用；这不等同于图片二进制已嵌入。超链接目标及图片/附件的实际显示情况必须按导出结果核验；若目标格式未能承载素材，应保留原始引用并在交付说明中明确限制，不得宣称已完整嵌入。导出器负责通用 Markdown 内容的格式渲染，不负责判断文档类型或验证专业事实。
 
 CI 自动测试会实际生成两套风格的 DOCX/PDF/HTML 并解析关键内容，但不代表 Codex、Claude Code 的真实 Agent 对话已经通过。
 
