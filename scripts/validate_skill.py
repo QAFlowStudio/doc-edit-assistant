@@ -404,7 +404,7 @@ skill_policy = (ROOT / "SKILL.md").read_text(encoding="utf-8")
 interaction_policy = (ROOT / "references/three-round-interaction.md").read_text(encoding="utf-8")
 if "UNKNOWN：缺失或含义不明确" in skill_policy:
     fail("SKILL.md contains a conflicting legacy UNKNOWN definition")
-if r"|\\n|" in interaction_policy:
+if r"|\n|" in interaction_policy:
     fail("three-round interaction table contains literal escaped newline markers")
 
 # The package must keep a host-neutral Skill identity and document both install locations.
