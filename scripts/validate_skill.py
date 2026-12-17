@@ -235,6 +235,12 @@ REQUIRED_TEXT = {
         "不计入三轮专业反馈周期",
         "国内互联网企业通用专业风格",
     ],
+    "references/information-gap-and-clarification.md": [
+        "NOT_PROVIDED",
+        "NO_DIFFERENCE",
+        "只有缺口真实存在",
+        "角色存在不代表一定存在权限差异",
+    ],
     "references/final-document-output.md": [
         "对话过程输出与最终文档交付分离",
         "章节映射",
