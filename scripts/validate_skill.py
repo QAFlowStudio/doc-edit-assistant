@@ -13,6 +13,9 @@ REQUIRED_FILES = [
     "references/three-round-interaction.md",
     "references/document-type-routing.md",
     "references/document-workflow-adaptation.md",
+    "references/final-document-output.md",
+    "tests/final-document-output-cases.md",
+    "tests/test_final_document_output.py",
     "references/document-delivery-preferences.md",
     "references/technical-solution-routing.md",
     "references/test-report-routing.md",
@@ -86,6 +89,8 @@ REQUIRED_TEXT = {
         "高质量专业文档",
         "references/document-type-routing.md",
         "references/document-workflow-adaptation.md",
+        "references/final-document-output.md",
+        "最终文档只呈现业务与决策结果",
         "references/technical-solution-routing.md",
         "references/test-report-routing.md",
         "templates/technical-solution/",
@@ -226,6 +231,12 @@ REQUIRED_TEXT = {
         "不计入三轮专业反馈周期",
         "国内互联网企业通用专业风格",
     ],
+    "references/final-document-output.md": [
+        "内部执行、外部只交付结果",
+        "章节映射",
+        "待确认事项与依赖说明",
+        "功能清单只列功能 ID",
+    ],
     "references/document-workflow-adaptation.md": [
         "首步交付偏好确认",
         "三轮反馈映射",
@@ -333,8 +344,8 @@ for md in ROOT.rglob("*.md"):
 if broken:
     fail("broken relative Markdown links:\n  " + "\n  ".join(broken))
 
-# Every PRD template must retain the same three mandatory sections, the fixed
-# scope note under the feature list, and a shallow heading hierarchy.
+# Every PRD template must retain the same three mandatory sections and a shallow
+# heading hierarchy. Explanatory notes under the feature list are prohibited.
 TEMPLATE_FILES = [
     "templates/micro-change.md",
     "templates/small-feature.md",
@@ -350,8 +361,8 @@ for rel in TEMPLATE_FILES:
     for required in ("需求背景", "需求目标", "功能清单", "功能详细描述"):
         if not any(required in title for title in heading_text):
             fail(f"{rel} missing required section: {required}")
-    if FEATURE_NOTE not in content:
-        fail(f"{rel} missing fixed feature-list note")
+    if "注：功能清单用于概览本次需求范围" in content:
+        fail(f"{rel} contains a prohibited feature-list disclaimer")
     too_deep = [title for marks, title in headings if len(marks) > 4]
     if too_deep:
         fail(f"{rel} exceeds four heading levels: {too_deep[0]}")
