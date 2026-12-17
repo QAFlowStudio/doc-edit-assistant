@@ -39,7 +39,7 @@ class ExportPrdTests(unittest.TestCase):
             Image.new("RGB", (16, 16), "white").save(root / "asset.png")
             source = root / "source.md"
             source.write_text(
-                "# 素材验证\n\n[外部链接](https://example.com/target)\n\n![本地图片](asset.png)\n",
+                "# 素材验证\n\n中文调用链：`Web 客户端 → 登录 API → 认证服务 → 会话服务`\n\n```text\n受保护访问：Web 客户端 → 业务 API → 会话服务 → 业务处理\n```\n\n[外部链接](https://example.com/target)\n\n![本地图片](asset.png)\n",
                 encoding="utf-8",
             )
             output = root / "out"
@@ -47,7 +47,7 @@ class ExportPrdTests(unittest.TestCase):
                 [sys.executable, str(EXPORTER), str(source), "--out-dir", str(output), "--formats", "docx"],
                 check=True, capture_output=True, text=True,
             )
-            with zipfile.ZipFile(output / "source.docx") as package:
+            word = Document(output / "source.docx")\n            docx_text = "\\n".join(p.text for p in word.paragraphs)\n            self.assertIn("Web 客户端 → 登录 API → 认证服务 → 会话服务", docx_text)\n            self.assertIn("受保护访问：Web 客户端 → 业务 API → 会话服务 → 业务处理", docx_text)\n            with zipfile.ZipFile(output / "source.docx") as package:
                 media = [name for name in package.namelist() if name.startswith("word/media/")]
                 self.assertTrue(media, "local image binary must be embedded")
                 rels = package.read("word/_rels/document.xml.rels").decode("utf-8")
