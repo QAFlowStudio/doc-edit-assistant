@@ -73,7 +73,7 @@ def validate_benchmark(data: dict, compound_text: str) -> list[str]:
                 errors.append(f"{case_id}: {round_key} must contain non-empty expected behaviors")
         feedback = case.get("user_feedback")
         if not isinstance(feedback, list) or len(feedback) != 3 or any(not isinstance(item, str) or not item.strip() for item in feedback):
-            errors.append(f"{case_id}: exactly three non-empty user_feedback entries are required")
+            errors.append(f"{case_id}: exactly three user_feedback entries are required and all must be non-empty")
         if not case.get("failure") or not isinstance(case.get("failure"), list):
             errors.append(f"{case_id}: missing explicit failure conditions")
         if case.get("document_type", "PRD") not in {"PRD", "TECHNICAL_SOLUTION", "TEST_REPORT", "COMPOUND"}:
