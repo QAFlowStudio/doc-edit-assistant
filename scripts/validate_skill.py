@@ -13,6 +13,10 @@ REQUIRED_FILES = [
     "references/three-round-interaction.md",
     "references/document-type-routing.md",
     "references/document-workflow-adaptation.md",
+    "references/final-document-output.md",
+    "references/information-gap-and-clarification.md",
+    "tests/final-document-output-cases.md",
+    "tests/test_final_document_output.py",
     "references/document-delivery-preferences.md",
     "references/technical-solution-routing.md",
     "references/test-report-routing.md",
@@ -86,6 +90,9 @@ REQUIRED_TEXT = {
         "高质量专业文档",
         "references/document-type-routing.md",
         "references/document-workflow-adaptation.md",
+        "references/final-document-output.md",
+        "references/information-gap-and-clarification.md",
+        "最终文档只呈现业务与决策结果",
         "references/technical-solution-routing.md",
         "references/test-report-routing.md",
         "templates/technical-solution/",
@@ -183,6 +190,8 @@ REQUIRED_TEXT = {
     ],
     "references/three-round-interaction.md": [
         "第 1 轮 / 共 3 轮",
+        "NOT_PROVIDED",
+        "NO_DIFFERENCE",
         "第 2 轮 / 共 3 轮",
         "第 3 轮 / 共 3 轮",
         "不再发起第四轮",
@@ -226,6 +235,18 @@ REQUIRED_TEXT = {
         "不计入三轮专业反馈周期",
         "国内互联网企业通用专业风格",
     ],
+    "references/information-gap-and-clarification.md": [
+        "NOT_PROVIDED",
+        "NO_DIFFERENCE",
+        "只有缺口真实存在",
+        "角色存在不代表一定存在权限差异",
+    ],
+    "references/final-document-output.md": [
+        "对话过程输出与最终文档交付分离",
+        "章节映射",
+        "待确认事项与依赖说明",
+        "功能清单只列功能 ID",
+    ],
     "references/document-workflow-adaptation.md": [
         "首步交付偏好确认",
         "三轮反馈映射",
@@ -255,6 +276,8 @@ REQUIRED_TEXT = {
     ],
     "references/ui-field-and-module-spec.md": [
         "查询区与列表区必须分别说明",
+        "无权限差异",
+        "不生成权限 UNKNOWN",
         "字段名称",
         "业务值",
         "所需角色/权限点",
@@ -283,6 +306,7 @@ REQUIRED_TEXT = {
     ],
     "references/quality-review.md": [
         "需求文档质量评分（内部自检）",
+        "信息缺口与澄清必要性（全类型强制）",
         "正确性与来源",
         "简洁性与适配",
         "PASS",
@@ -333,8 +357,8 @@ for md in ROOT.rglob("*.md"):
 if broken:
     fail("broken relative Markdown links:\n  " + "\n  ".join(broken))
 
-# Every PRD template must retain the same three mandatory sections, the fixed
-# scope note under the feature list, and a shallow heading hierarchy.
+# Every PRD template must retain the same three mandatory sections and a shallow
+# heading hierarchy. Explanatory notes under the feature list are prohibited.
 TEMPLATE_FILES = [
     "templates/micro-change.md",
     "templates/small-feature.md",
@@ -342,7 +366,6 @@ TEMPLATE_FILES = [
     "templates/complex-initiative.md",
     "templates/requirements-document-template.md",
 ]
-FEATURE_NOTE = "注：功能清单用于概览本次需求范围，具体需求内容及验收规则以对应功能的详细描述为准。"
 for rel in TEMPLATE_FILES:
     content = (ROOT / rel).read_text(encoding="utf-8")
     headings = re.findall(r"^(#{1,6})\s+(.+)$", content, re.MULTILINE)
@@ -350,8 +373,8 @@ for rel in TEMPLATE_FILES:
     for required in ("需求背景", "需求目标", "功能清单", "功能详细描述"):
         if not any(required in title for title in heading_text):
             fail(f"{rel} missing required section: {required}")
-    if FEATURE_NOTE not in content:
-        fail(f"{rel} missing fixed feature-list note")
+    if "注：功能清单用于概览本次需求范围" in content:
+        fail(f"{rel} contains a prohibited feature-list disclaimer")
     too_deep = [title for marks, title in headings if len(marks) > 4]
     if too_deep:
         fail(f"{rel} exceeds four heading levels: {too_deep[0]}")
