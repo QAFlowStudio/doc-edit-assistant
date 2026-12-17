@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import html
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 import mistune
 from bs4 import BeautifulSoup, NavigableString, Tag
 from docx import Document
@@ -46,7 +47,41 @@ def set_run_font(run, east: str, size: float, bold: bool = False, italic: bool =
     run.bold = bold
     run.italic = italic
 
-def add_inline_runs(paragraph, node, style, size=None):
+def add_hyperlink(paragraph, text: str, url: str, east: str, size: float, bold=False, italic=False):
+    relationship_id = paragraph.part.relate_to(
+        url,
+        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink",
+        is_external=True,
+    )
+    hyperlink = OxmlElement("w:hyperlink")
+    hyperlink.set(qn("r:id"), relationship_id)
+    run = OxmlElement("w:r")
+    properties = OxmlElement("w:rPr")
+    color = OxmlElement("w:color")
+    color.set(qn("w:val"), "0563C1")
+    properties.append(color)
+    underline = OxmlElement("w:u")
+    underline.set(qn("w:val"), "single")
+    properties.append(underline)
+    fonts = OxmlElement("w:rFonts")
+    fonts.set(qn("w:eastAsia"), east)
+    properties.append(fonts)
+    size_node = OxmlElement("w:sz")
+    size_node.set(qn("w:val"), str(int(size * 2)))
+    properties.append(size_node)
+    if bold:
+        properties.append(OxmlElement("w:b"))
+    if italic:
+        properties.append(OxmlElement("w:i"))
+    run.append(properties)
+    text_node = OxmlElement("w:t")
+    text_node.text = text
+    run.append(text_node)
+    hyperlink.append(run)
+    paragraph._p.append(hyperlink)
+
+
+def add_inline_runs(paragraph, node, style, size=None, base_dir=None):
     size = size or style["body_size"]
     east = style["body_font"]
     def walk(item, bold=False, italic=False, code=False):
@@ -65,8 +100,22 @@ def add_inline_runs(paragraph, node, style, size=None):
             return
         if item.name == "img":
             alt, src = item.get("alt", "图片"), item.get("src", "")
-            run = paragraph.add_run(f"[图片：{alt}]" + (f"（{src}）" if src else ""))
-            set_run_font(run, east, size, bold, italic)
+            parsed = urlsplit(src)
+            local_path = (Path(base_dir) / unquote(parsed.path)).resolve() if base_dir and not parsed.scheme and parsed.path else None
+            if local_path and local_path.is_file():
+                paragraph.add_run().add_picture(str(local_path), width=Cm(12))
+            else:
+                run = paragraph.add_run(f"[图片：{alt}]" + (f"（{src}）" if src else ""))
+                set_run_font(run, east, size, bold, italic)
+            return
+        if item.name == "a":
+            href = item.get("href", "")
+            label = item.get_text()
+            if href:
+                add_hyperlink(paragraph, label or href, href, east, size, bold, italic)
+            else:
+                for child in item.children:
+                    walk(child, bold, italic, code)
             return
         for child in item.children:
             walk(child, bold, italic, code)
@@ -77,7 +126,7 @@ def set_cell_shading(cell, fill="EAF0F6"):
     shd.set(qn("w:fill"), fill)
     cell._tc.get_or_add_tcPr().append(shd)
 
-def export_docx(source_html: str, output: Path, style_name: str):
+def export_docx(source_html: str, output: Path, style_name: str, base_dir: Path | None = None):
     style = STYLES[style_name]
     soup = BeautifulSoup(source_html, "html.parser")
     doc = Document()
@@ -113,9 +162,9 @@ def export_docx(source_html: str, output: Path, style_name: str):
         name = getattr(node, "name", None)
         if name in ("h1", "h2", "h3", "h4"):
             p = doc.add_paragraph(style=heading_styles[int(name[1])])
-            add_inline_runs(p, node, style, style["heading"][int(name[1])][1])
+            add_inline_runs(p, node, style, style["heading"][int(name[1])][1], base_dir)
         elif name == "p":
-            add_inline_runs(doc.add_paragraph(), node, style)
+            add_inline_runs(doc.add_paragraph(), node, style, base_dir=base_dir)
         elif name in ("ul", "ol"):
             for li in node.find_all("li", recursive=False):
                 p = doc.add_paragraph(style="List Bullet" if name == "ul" else "List Number")
@@ -124,7 +173,7 @@ def export_docx(source_html: str, output: Path, style_name: str):
                 for child in li.children:
                     if isinstance(child, Tag) and child.name in ("ul", "ol"):
                         continue
-                    add_inline_runs(p, child, style)
+                    add_inline_runs(p, child, style, base_dir=base_dir)
                 for nested in li.find_all(["ul", "ol"], recursive=False):
                     add_block(nested, depth + 1)
         elif name == "blockquote":
@@ -149,7 +198,7 @@ def export_docx(source_html: str, output: Path, style_name: str):
                     cell.text = ""
                     p = cell.paragraphs[0]
                     p.paragraph_format.first_line_indent = Pt(0)
-                    add_inline_runs(p, source_cell, style, min(style["body_size"], 10))
+                    add_inline_runs(p, source_cell, style, min(style["body_size"], 10), base_dir)
                     if ri == 0 or source_cell.name == "th":
                         set_cell_shading(cell)
                         for run in p.runs:
@@ -306,7 +355,7 @@ def main():
     basename = args.name or args.source.stem
     args.out_dir.mkdir(parents=True, exist_ok=True)
     if "docx" in formats:
-        export_docx(rendered, args.out_dir / f"{basename}.docx", args.style)
+        export_docx(rendered, args.out_dir / f"{basename}.docx", args.style, args.source.resolve().parent)
     if "pdf" in formats:
         export_pdf(rendered, args.out_dir / f"{basename}.pdf", args.style)
     if "html" in formats:
