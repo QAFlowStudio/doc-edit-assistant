@@ -60,7 +60,7 @@ class FinalDocumentOutputTests(unittest.TestCase):
         skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
         rules = (ROOT / "references/final-document-output.md").read_text(encoding="utf-8")
         self.assertIn("references/final-document-output.md", skill)
-        self.assertIn("内部执行", rules)
+        self.assertIn("内部分析与对话说明", rules)
         self.assertIn("待确认事项与依赖说明", rules)
         self.assertIn("未擅自改写", rules)
         self.assertNotIn("注：功能清单用于概览本次需求范围", skill)
