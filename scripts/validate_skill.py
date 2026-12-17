@@ -353,7 +353,6 @@ TEMPLATE_FILES = [
     "templates/complex-initiative.md",
     "templates/requirements-document-template.md",
 ]
-FEATURE_NOTE = "注：功能清单用于概览本次需求范围，具体需求内容及验收规则以对应功能的详细描述为准。"
 for rel in TEMPLATE_FILES:
     content = (ROOT / rel).read_text(encoding="utf-8")
     headings = re.findall(r"^(#{1,6})\s+(.+)$", content, re.MULTILINE)
