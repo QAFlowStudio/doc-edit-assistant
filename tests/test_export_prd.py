@@ -1,5 +1,6 @@
 from pathlib import Path
 import subprocess
+import shutil
 import sys
 import tempfile
 import unittest
@@ -19,7 +20,10 @@ class ExportPrdTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         output = Path(temp.name)
-        subprocess.run([sys.executable, str(EXPORTER), str(FIXTURE), "--out-dir", str(output), "--style", style],
+        source = output / "sample-prd.md"
+        shutil.copyfile(FIXTURE, source)
+        Image.new("RGB", (16, 16), "white").save(output / "asset.png")
+        subprocess.run([sys.executable, str(EXPORTER), str(source), "--out-dir", str(output), "--style", style],
             check=True, capture_output=True, text=True)
         return output
 
