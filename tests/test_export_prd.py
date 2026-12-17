@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 import zipfile
+from PIL import Image
 from bs4 import BeautifulSoup
 from docx import Document
 from pypdf import PdfReader
@@ -28,6 +29,26 @@ class ExportPrdTests(unittest.TestCase):
     def test_government_style_exports_three_real_formats(self):
         self.assert_all_formats(self.run_export("government"), "government")
 
+    def test_local_image_is_embedded_in_docx_and_external_link_is_clickable(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            Image.new("RGB", (16, 16), "white").save(root / "asset.png")
+            source = root / "source.md"
+            source.write_text(
+                "# 素材验证\n\n[外部链接](https://example.com/target)\n\n![本地图片](asset.png)\n",
+                encoding="utf-8",
+            )
+            output = root / "out"
+            subprocess.run(
+                [sys.executable, str(EXPORTER), str(source), "--out-dir", str(output), "--formats", "docx"],
+                check=True, capture_output=True, text=True,
+            )
+            with zipfile.ZipFile(output / "source.docx") as package:
+                media = [name for name in package.namelist() if name.startswith("word/media/")]
+                self.assertTrue(media, "local image binary must be embedded")
+                rels = package.read("word/_rels/document.xml.rels").decode("utf-8")
+                self.assertIn("https://example.com/target", rels)
+
     def assert_all_formats(self, output, style):
         docx_path, pdf_path, html_path = (output / "sample-prd.docx", output / "sample-prd.pdf", output / "sample-prd.html")
         for path in (docx_path, pdf_path, html_path):
@@ -35,11 +56,15 @@ class ExportPrdTests(unittest.TestCase):
             self.assertGreater(path.stat().st_size, 500, f"empty {path.name}")
         with zipfile.ZipFile(docx_path) as package:
             self.assertIn("word/document.xml", package.namelist())
+            rels = package.read("word/_rels/document.xml.rels").decode("utf-8")
+            self.assertIn("https://example.com/docs", rels)
+            self.assertTrue(any(name.startswith("word/media/") for name in package.namelist()))
         word = Document(docx_path)
         word_text = "\n".join(p.text for p in word.paragraphs)
         word_text += "\n" + "\n".join(cell.text for table in word.tables for row in table.rows for cell in row.cells)
         self.assertIn(EXPECTED, word_text)
         self.assertIn("需求目标", word_text)
+        self.assertIn("本地示意图", word_text)
         self.assertIn("同一份主稿生成三种格式", word_text)
         self.assertEqual(word.styles["Normal"].font.size.pt, 16 if style == "government" else 12)
         self.assertAlmostEqual(word.sections[0].left_margin.cm, 2.8 if style == "government" else 3.17, places=1)
