@@ -159,6 +159,7 @@ Doc Edit Assistant 可运行于支持 Skill 加载、文件访问和必要工具
 - **专业评分与模板路由：** [文档类型路由](references/document-type-routing.md)、[技术方案路由](references/technical-solution-routing.md)、[测试报告路由](references/test-report-routing.md)。
 - **交付偏好确认：** [技术方案与测试报告交付偏好](references/document-delivery-preferences.md)。
 - **文档风格规范：** [互联网企业通用文档风格](references/document-style-internet-general.md)。
+- **最终稿交付规范：** [最终文档输出规则](references/final-document-output.md)，统一清理过程说明、模板注释和冗余旁注。
 - **格式与导出：** [输出格式规范](references/output-formats.md)、[统一导出器](scripts/export_prd.py)。
 - **版本记录：** [CHANGELOG](CHANGELOG.md)。
 
