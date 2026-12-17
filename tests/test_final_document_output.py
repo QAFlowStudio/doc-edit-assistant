@@ -56,6 +56,20 @@ class FinalDocumentOutputTests(unittest.TestCase):
         self.assertIn("无权限差异", permissions)
         self.assertIn("不生成权限 UNKNOWN", permissions)
 
+    def test_non_text_source_assets_are_preserved(self):
+        skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+        policy = (ROOT / "references/non-text-assets-preservation.md").read_text(encoding="utf-8")
+        output = (ROOT / "references/final-document-output.md").read_text(encoding="utf-8")
+        formats = (ROOT / "references/output-formats.md").read_text(encoding="utf-8")
+        quality = (ROOT / "references/quality-review.md").read_text(encoding="utf-8")
+        self.assertIn("references/non-text-assets-preservation.md", skill)
+        self.assertIn("默认必须保留", policy)
+        self.assertIn("原始目标 URL", policy)
+        self.assertIn("位置可以调整", policy)
+        self.assertIn("超链接、图片、截图、流程图", output)
+        self.assertIn("图片在 DOCX/PDF 中以替代文字和来源引用呈现", formats)
+        self.assertIn("原文中的链接、图片、截图、流程图、图表、附件和音视频", quality)
+
     def test_skill_requires_process_free_final_output(self):
         skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
         rules = (ROOT / "references/final-document-output.md").read_text(encoding="utf-8")
