@@ -80,11 +80,7 @@ author: QAFlowStudio
 信息状态的判定与澄清触发统一遵循 `references/information-gap-and-clarification.md`：未提及不自动等于 UNKNOWN，明确无差异不构成待确认事项；只有真实且影响决策的信息缺口才进入澄清。
 
 按具体条目标记：
-- CONFIRMED：来源明确或用户已确认。
-- UNKNOWN：缺失或含义不明确。
-- CONFLICT：不同来源/决策互相矛盾。
-- PROPOSED：助手或参与方建议，未获确认。
-- OUT_OF_SCOPE：明确不属于本次范围。
+事实状态的完整定义、判定条件与处理方式统一以 `references/information-gap-and-clarification.md` 为准；本文件不重复定义状态枚举，避免多处定义漂移。
 
 重要需求、规则和验收尽量能追溯到来源。不得将建议、假设或模型常识写成已确认规则。三轮过程中持续维护事实状态和决策台账，详见 `references/three-round-interaction.md`。
 
