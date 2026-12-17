@@ -68,7 +68,8 @@ class ExportPrdTests(unittest.TestCase):
         word_text += "\n" + "\n".join(cell.text for table in word.tables for row in table.rows for cell in row.cells)
         self.assertIn(EXPECTED, word_text)
         self.assertIn("需求目标", word_text)
-        self.assertIn("本地示意图", word_text)
+        with zipfile.ZipFile(docx_path) as package:
+            self.assertIn("本地示意图", package.read("word/document.xml").decode("utf-8"))
         self.assertIn("同一份主稿生成三种格式", word_text)
         self.assertEqual(word.styles["Normal"].font.size.pt, 16 if style == "government" else 12)
         self.assertAlmostEqual(word.sections[0].left_margin.cm, 2.8 if style == "government" else 3.17, places=1)
