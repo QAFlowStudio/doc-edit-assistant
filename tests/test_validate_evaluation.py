@@ -1,0 +1,65 @@
+from copy import deepcopy
+import importlib.util
+import json
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location("validate_evaluation", ROOT / "scripts/validate_evaluation.py")
+VALIDATOR = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(VALIDATOR)
+
+
+class EvaluationValidatorTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.benchmark = json.loads((ROOT / "tests/evaluation/benchmark-cases.json").read_text(encoding="utf-8"))
+        cls.compound = (ROOT / "tests/evaluation/compound-task-cases.md").read_text(encoding="utf-8")
+
+    def test_current_25_case_benchmark_is_valid(self):
+        self.assertEqual(VALIDATOR.validate_benchmark(self.benchmark, self.compound), [])
+
+    def test_rejects_missing_round_expectation(self):
+        broken = deepcopy(self.benchmark)
+        broken["cases"][0]["expected"].pop("round2")
+        errors = VALIDATOR.validate_benchmark(broken, self.compound)
+        self.assertTrue(any("round2" in error for error in errors))
+
+    def test_rejects_empty_feedback_and_unknown_document_type(self):
+        broken = deepcopy(self.benchmark)
+        broken["cases"][0]["user_feedback"][1] = " "
+        broken["cases"][1]["document_type"] = "UNKNOWN_TYPE"
+        errors = VALIDATOR.validate_benchmark(broken, self.compound)
+        self.assertTrue(any("user_feedback" in error for error in errors))
+        self.assertTrue(any("document_type" in error for error in errors))
+
+    def test_rejects_protocol_that_allows_default_fourth_round(self):
+        broken = deepcopy(self.benchmark)
+        broken["protocol"]["after_third_feedback"] = "ask_again"
+        errors = VALIDATOR.validate_benchmark(broken, self.compound)
+        self.assertTrue(any("fourth confirmation" in error for error in errors))
+
+    def test_pass_record_requires_real_execution_evidence(self):
+        case_id = self.benchmark["cases"][0]["id"]
+        run = {
+            "case_id": case_id, "status": "PASS", "rounds_completed": 3,
+            "skill_commit": "abc123", "model": "test-model", "host": "test-host",
+            "executed_at": "2026-12-17T00:00:00Z",
+            "evidence": {"transcript": "transcript.md", "final_artifact": "final.md"},
+            "scores": {
+                "correctness_and_sources": 2, "business_or_domain_coverage": 2,
+                "verifiability": 2, "consistency_and_traceability": 2,
+                "conciseness_and_fit": 1,
+            },
+            "actual_document_type": "PRD", "actual_level": "L0",
+            "actual_template": "templates/micro-change.md", "open_blockers": [],
+        }
+        self.assertEqual(VALIDATOR.validate_result_records({"runs": [run]}, {case_id}), [])
+        broken = deepcopy(run)
+        broken["evidence"]["transcript"] = ""
+        errors = VALIDATOR.validate_result_records({"runs": [broken]}, {case_id})
+        self.assertTrue(any("evidence.transcript" in error for error in errors))
+
+
+if __name__ == "__main__":
+    unittest.main()
