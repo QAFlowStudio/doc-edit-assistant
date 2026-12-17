@@ -43,6 +43,12 @@ def validate_benchmark(data: dict, compound_text: str) -> list[str]:
     for key in ("schema_version", "protocol", "scoring_dimensions", "cases"):
         if key not in data:
             errors.append(f"benchmark missing top-level key: {key}")
+    protocol = data.get("protocol", {})
+    if protocol.get("rounds") != 3:
+        errors.append("protocol.rounds must be exactly 3")
+    if protocol.get("after_third_feedback") != "revise_and_deliver_without_fourth_confirmation":
+        errors.append("protocol.after_third_feedback must prohibit default fourth confirmation")
+
     cases = data.get("cases", [])
     if not isinstance(cases, list) or not cases:
         return errors + ["benchmark cases must be a non-empty array"]
@@ -62,12 +68,16 @@ def validate_benchmark(data: dict, compound_text: str) -> list[str]:
         if not expected.get("level") or not expected.get("template"):
             errors.append(f"{case_id}: missing expected level/template")
         for round_key in ("round1", "round2", "round3"):
-            if not isinstance(expected.get(round_key), list) or not expected[round_key]:
-                errors.append(f"{case_id}: {round_key} must contain expected behaviors")
-        if not isinstance(case.get("user_feedback"), list) or len(case["user_feedback"]) != 3:
-            errors.append(f"{case_id}: exactly three user_feedback entries are required")
-        if not case.get("failure"):
+            behaviors = expected.get(round_key)
+            if not isinstance(behaviors, list) or not behaviors or any(not isinstance(item, str) or not item.strip() for item in behaviors):
+                errors.append(f"{case_id}: {round_key} must contain non-empty expected behaviors")
+        feedback = case.get("user_feedback")
+        if not isinstance(feedback, list) or len(feedback) != 3 or any(not isinstance(item, str) or not item.strip() for item in feedback):
+            errors.append(f"{case_id}: exactly three non-empty user_feedback entries are required")
+        if not case.get("failure") or not isinstance(case.get("failure"), list):
             errors.append(f"{case_id}: missing explicit failure conditions")
+        if case.get("document_type", "PRD") not in {"PRD", "TECHNICAL_SOLUTION", "TEST_REPORT", "COMPOUND"}:
+            errors.append(f"{case_id}: unsupported document_type")
 
     for (doc_type, level), expected_id in CORE_MATRIX.items():
         case = by_id.get(expected_id)
