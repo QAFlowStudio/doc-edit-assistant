@@ -16,7 +16,7 @@ class EvaluationValidatorTests(unittest.TestCase):
         cls.benchmark = json.loads((ROOT / "tests/evaluation/benchmark-cases.json").read_text(encoding="utf-8"))
         cls.compound = (ROOT / "tests/evaluation/compound-task-cases.md").read_text(encoding="utf-8")
 
-    def test_current_25_case_benchmark_is_valid(self):
+    def test_current_29_case_benchmark_is_valid(self):
         self.assertEqual(VALIDATOR.validate_benchmark(self.benchmark, self.compound), [])
 
     def test_rejects_missing_round_expectation(self):
