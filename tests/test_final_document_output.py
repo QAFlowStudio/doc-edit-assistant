@@ -38,6 +38,10 @@ class FinalDocumentOutputTests(unittest.TestCase):
             with self.subTest(template=relative_path):
                 content = (ROOT / relative_path).read_text(encoding="utf-8")
                 self.assertNotIn("使用原则：", content)
+                self.assertNotIn("使用提醒：", content)
+                self.assertNotIn("大型模板不代表每节都必须填写", content)
+                self.assertNotIn("大型方案不意味着每节必须保留", content)
+                self.assertNotIn("大型报告按实际项目裁剪", content)
 
     def test_skill_requires_process_free_final_output(self):
         skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
