@@ -200,6 +200,8 @@ REQUIRED_TEXT = {
         "UNKNOWN",
         "CONFLICT",
         "PROPOSED",
+        "NOT_PROVIDED |",
+        "NO_DIFFERENCE |",
     ],
     "references/document-type-routing.md": [
         "文档类型识别",
@@ -247,6 +249,11 @@ REQUIRED_TEXT = {
         "默认必须保留",
         "原始目标 URL",
         "交付前强制检查",
+    ],
+    "references/output-formats.md": [
+        "本地相对图片嵌入 DOCX",
+        "PDF 当前保留图片替代文字/来源引用",
+        "为 DOCX 超链接建立可点击目标",
     ],
     "references/final-document-output.md": [
         "对话过程输出与最终文档交付分离",
@@ -391,6 +398,14 @@ for rel, markers in REQUIRED_TEXT.items():
     for marker in markers:
         if marker not in content:
             fail(f"{rel} missing required rule: {marker}")
+
+# Canonical information-state definitions and Markdown table integrity.
+skill_policy = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+interaction_policy = (ROOT / "references/three-round-interaction.md").read_text(encoding="utf-8")
+if "UNKNOWN：缺失或含义不明确" in skill_policy:
+    fail("SKILL.md contains a conflicting legacy UNKNOWN definition")
+if r"|\\n|" in interaction_policy:
+    fail("three-round interaction table contains literal escaped newline markers")
 
 # The package must keep a host-neutral Skill identity and document both install locations.
 skill_text = (ROOT / "SKILL.md").read_text(encoding="utf-8")
