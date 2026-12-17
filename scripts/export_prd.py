@@ -103,7 +103,8 @@ def add_inline_runs(paragraph, node, style, size=None, base_dir=None):
             parsed = urlsplit(src)
             local_path = (Path(base_dir) / unquote(parsed.path)).resolve() if base_dir and not parsed.scheme and parsed.path else None
             if local_path and local_path.is_file():
-                paragraph.add_run().add_picture(str(local_path), width=Cm(12))
+                picture = paragraph.add_run().add_picture(str(local_path), width=Cm(12))
+                picture._inline.docPr.set("descr", alt)
             else:
                 run = paragraph.add_run(f"[图片：{alt}]" + (f"（{src}）" if src else ""))
                 set_run_font(run, east, size, bold, italic)
