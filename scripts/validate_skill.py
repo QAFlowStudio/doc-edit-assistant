@@ -15,6 +15,7 @@ REQUIRED_FILES = [
     "references/document-workflow-adaptation.md",
     "references/final-document-output.md",
     "references/information-gap-and-clarification.md",
+    "references/non-text-assets-preservation.md",
     "tests/final-document-output-cases.md",
     "tests/test_final_document_output.py",
     "references/document-delivery-preferences.md",
@@ -240,6 +241,12 @@ REQUIRED_TEXT = {
         "NO_DIFFERENCE",
         "只有缺口真实存在",
         "角色存在不代表一定存在权限差异",
+    ],
+    "references/non-text-assets-preservation.md": [
+        "原文非文字素材保留规范",
+        "默认必须保留",
+        "原始目标 URL",
+        "交付前强制检查",
     ],
     "references/final-document-output.md": [
         "对话过程输出与最终文档交付分离",
