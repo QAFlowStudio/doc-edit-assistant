@@ -221,11 +221,22 @@ def main() -> int:
     parser.add_argument("--results", type=Path, help="Optional JSON file containing real Agent run records")
     args = parser.parse_args()
 
-    data = json.loads(BENCHMARK.read_text(encoding="utf-8"))
-    compound_text = COMPOUND.read_text(encoding="utf-8")
+    try:
+        data = json.loads(BENCHMARK.read_text(encoding="utf-8"))
+        compound_text = COMPOUND.read_text(encoding="utf-8")
+    except (OSError, json.JSONDecodeError) as exc:
+        print("Evaluation validation: FAIL")
+        print(f"- unable to read benchmark inputs: {exc}")
+        return 1
     errors = validate_benchmark(data, compound_text)
+    results = None
     if args.results:
-        results = json.loads(args.results.read_text(encoding="utf-8"))
+        try:
+            results = json.loads(args.results.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            print("Evaluation validation: FAIL")
+            print(f"- unable to read result records: {exc}")
+            return 1
         errors.extend(validate_result_records(results, benchmark_case_ids(data)))
 
     if errors:
@@ -234,7 +245,7 @@ def main() -> int:
             print(f"- {error}")
         return 1
     print(f"Evaluation benchmark: PASS ({len(data['cases'])} structured cases; 12 core routes; 3 compound cases)")
-    if args.results:
+    if args.results and results is not None:
         passed = sum(run.get("status") == "PASS" for run in results["runs"] if isinstance(run, dict))
         not_run = sum(run.get("status") == "NOT_RUN" for run in results["runs"] if isinstance(run, dict))
         three_round_passes = sum(
