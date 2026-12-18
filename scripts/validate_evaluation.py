@@ -122,36 +122,48 @@ def validate_result_records(payload: dict, case_ids: set[str]) -> list[str]:
     if not isinstance(runs, list):
         return ["result file must contain a 'runs' array"]
     allowed_status = {"NOT_RUN", "PASS", "FAIL", "BLOCKED"}
-    seen = set()
+    seen_run_ids = set()
+    covered_case_ids = set()
     for index, run in enumerate(runs):
         if not isinstance(run, dict):
             errors.append(f"runs[{index}] must be a JSON object")
             continue
-        label = run.get("run_id", f"runs[{index}]")
+        run_id = run.get("run_id")
+        label = run_id if isinstance(run_id, str) and run_id.strip() else f"runs[{index}]"
+        if run_id is not None:
+            if not isinstance(run_id, str) or not run_id.strip():
+                errors.append(f"runs[{index}]: run_id must be a non-empty string")
+            elif run_id in seen_run_ids:
+                errors.append(f"{label}: duplicate run_id")
+            else:
+                seen_run_ids.add(run_id)
         case_id = run.get("case_id")
         if not isinstance(case_id, str) or case_id not in case_ids:
             errors.append(f"{label}: unknown or invalid case_id {case_id!r}")
             continue
+        covered_case_ids.add(case_id)
         status = run.get("status")
         if not isinstance(status, str) or status not in allowed_status:
             errors.append(f"{label}: invalid status")
             continue
         if status != "PASS":
             continue
-        if case_id in seen:
-            errors.append(f"{label}: duplicate PASS record for {case_id}")
-        seen.add(case_id)
+        if not isinstance(run_id, str) or not run_id.strip():
+            errors.append(f"{label}: PASS requires a unique non-empty run_id")
         for field in ("skill_commit", "model", "host", "executed_at"):
-            if not run.get(field):
-                errors.append(f"{label}: PASS requires {field}")
+            value = run.get(field)
+            if not isinstance(value, str) or not value.strip():
+                errors.append(f"{label}: PASS requires non-empty string {field}")
         evidence = run.get("evidence", {})
         if not isinstance(evidence, dict):
             errors.append(f"{label}: evidence must be a JSON object")
             evidence = {}
         for field in ("transcript", "final_artifact"):
-            if not evidence.get(field):
-                errors.append(f"{label}: PASS requires evidence.{field}")
-        if run.get("rounds_completed") != 3:
+            value = evidence.get(field)
+            if not isinstance(value, str) or not value.strip():
+                errors.append(f"{label}: PASS requires non-empty string evidence.{field}")
+        rounds_completed = run.get("rounds_completed")
+        if not isinstance(rounds_completed, int) or isinstance(rounds_completed, bool) or rounds_completed != 3:
             errors.append(f"{label}: PASS requires rounds_completed = 3")
         scores = run.get("scores", {})
         if not isinstance(scores, dict):
@@ -163,10 +175,18 @@ def validate_result_records(payload: dict, case_ids: set[str]) -> list[str]:
             errors.append(f"{label}: every score must be numeric and between 0 and 2")
         elif sum(scores.values()) < 9:
             errors.append(f"{label}: PASS requires a score of at least 9/10")
-        if run.get("open_blockers"):
+        blockers = run.get("open_blockers")
+        if not isinstance(blockers, list):
+            errors.append(f"{label}: open_blockers must be an array")
+        elif blockers:
             errors.append(f"{label}: PASS cannot contain open blockers")
-        if not run.get("actual_document_type") or not run.get("actual_level") or not run.get("actual_template"):
-            errors.append(f"{label}: PASS requires actual type, level and template")
+        for field in ("actual_document_type", "actual_level", "actual_template"):
+            value = run.get(field)
+            if not isinstance(value, str) or not value.strip():
+                errors.append(f"{label}: PASS requires non-empty string {field}")
+    missing_case_ids = case_ids - covered_case_ids
+    for missing_id in sorted(missing_case_ids):
+        errors.append(f"result records missing case: {missing_id}")
     return errors
 
 
