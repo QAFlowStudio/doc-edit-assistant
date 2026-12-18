@@ -112,7 +112,8 @@ class ExportPrdTests(unittest.TestCase):
         self.assertIn(EXPECTED, word_text)
         self.assertIn("需求目标", word_text)
         with zipfile.ZipFile(docx_path) as package:
-            self.assertIn("本地示意图", package.read("word/document.xml").decode("utf-8"))
+            document_xml = package.read("word/document.xml").decode("utf-8")
+            self.assertIn('descr="本地示意图"', document_xml)
         self.assertIn("同一份主稿生成三种格式", word_text)
         self.assertEqual(word.styles["Normal"].font.size.pt, 16 if style == "government" else 12)
         self.assertAlmostEqual(word.sections[0].left_margin.cm, 2.8 if style == "government" else 3.17, places=1)
@@ -122,6 +123,8 @@ class ExportPrdTests(unittest.TestCase):
         self.assertIn("需求目标", pdf_text)
         self.assertIn("同一份主稿生成三种格式", pdf_text)
         self.assertTrue([image for page in pdf.pages for image in page.images], "local image binary must be embedded in PDF")
+        self.assertIn("本地示意图", pdf_text)
+        self.assertIn("asset.png", pdf_text)
         soup = BeautifulSoup(html_path.read_text(encoding="utf-8"), "html.parser")
         self.assertEqual(soup.html.get("lang"), "zh-CN")
         self.assertEqual(soup.body.get("data-style"), style)
