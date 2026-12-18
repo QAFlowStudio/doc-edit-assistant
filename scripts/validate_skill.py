@@ -253,7 +253,7 @@ REQUIRED_TEXT = {
     "references/output-formats.md": [
         "本地相对图片安全嵌入 DOCX 和 PDF",
         "路径越界、损坏或不支持的图片",
-        "为 DOCX 超链接建立可点击目标",
+        "DOCX 超链接建立可点击关系",
         "PDF 保留可点击链接目标",
     ],
     "references/final-document-output.md": [
