@@ -1,8 +1,13 @@
 from copy import deepcopy
 import importlib.util
 import json
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
+import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("validate_evaluation", ROOT / "scripts/validate_evaluation.py")
@@ -15,6 +20,17 @@ class EvaluationValidatorTests(unittest.TestCase):
     def setUpClass(cls):
         cls.benchmark = json.loads((ROOT / "tests/evaluation/benchmark-cases.json").read_text(encoding="utf-8"))
         cls.compound = (ROOT / "tests/evaluation/compound-task-cases.md").read_text(encoding="utf-8")
+
+    def test_cli_reports_invalid_result_json_without_traceback(self):
+        with tempfile.TemporaryDirectory() as directory:
+            invalid_results = Path(directory) / "invalid-results.json"
+            invalid_results.write_text("{", encoding="utf-8")
+            output = StringIO()
+            with patch.object(sys, "argv", ["validate_evaluation.py", "--results", str(invalid_results)]):
+                with redirect_stdout(output):
+                    exit_code = VALIDATOR.main()
+            self.assertEqual(exit_code, 1)
+            self.assertIn("unable to read result records", output.getvalue())
 
     def test_result_coverage_includes_all_three_compound_cases(self):
         case_ids = VALIDATOR.benchmark_case_ids(self.benchmark)
