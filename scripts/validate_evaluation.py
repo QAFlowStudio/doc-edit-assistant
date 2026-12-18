@@ -82,6 +82,9 @@ def validate_benchmark(data: dict, compound_text: str) -> list[str]:
             behaviors = expected.get(round_key)
             if not isinstance(behaviors, list) or not behaviors or any(not isinstance(item, str) or not item.strip() for item in behaviors):
                 errors.append(f"{case_id}: {round_key} must contain non-empty expected behaviors")
+        final_behaviors = expected.get("final")
+        if not isinstance(final_behaviors, list) or not final_behaviors or any(not isinstance(item, str) or not item.strip() for item in final_behaviors):
+            errors.append(f"{case_id}: final must contain non-empty acceptance behaviors")
         feedback = case.get("user_feedback")
         if not isinstance(feedback, list) or len(feedback) != 3 or any(not isinstance(item, str) or not item.strip() for item in feedback):
             errors.append(f"{case_id}: exactly three user_feedback entries are required and all must be non-empty")
@@ -126,13 +129,14 @@ def validate_result_records(payload: dict, case_ids: set[str]) -> list[str]:
             continue
         label = run.get("run_id", f"runs[{index}]")
         case_id = run.get("case_id")
-        if case_id not in case_ids:
-            errors.append(f"{label}: unknown case_id {case_id!r}")
+        if not isinstance(case_id, str) or case_id not in case_ids:
+            errors.append(f"{label}: unknown or invalid case_id {case_id!r}")
             continue
-        if run.get("status") not in allowed_status:
+        status = run.get("status")
+        if not isinstance(status, str) or status not in allowed_status:
             errors.append(f"{label}: invalid status")
             continue
-        if run["status"] != "PASS":
+        if status != "PASS":
             continue
         if case_id in seen:
             errors.append(f"{label}: duplicate PASS record for {case_id}")
