@@ -102,11 +102,28 @@ def add_inline_runs(paragraph, node, style, size=None, base_dir=None):
         if item.name == "img":
             alt, src = item.get("alt", "图片"), item.get("src", "")
             parsed = urlsplit(src)
-            local_path = (Path(base_dir) / unquote(parsed.path)).resolve() if base_dir and not parsed.scheme and parsed.path else None
-            if local_path and local_path.is_file():
-                picture = paragraph.add_run().add_picture(str(local_path), width=Cm(12))
-                picture._inline.docPr.set("descr", alt)
-            else:
+            local_path = None
+            if base_dir and not parsed.scheme and parsed.path:
+                base_path = Path(base_dir).resolve()
+                candidate = (base_path / unquote(parsed.path)).resolve()
+                try:
+                    candidate.relative_to(base_path)
+                except ValueError:
+                    # Do not allow a relative image reference (including a symlink)
+                    # to escape the source document directory.
+                    candidate = None
+                if candidate is not None and candidate.is_file():
+                    local_path = candidate
+            embedded = False
+            if local_path:
+                try:
+                    picture = paragraph.add_run().add_picture(str(local_path), width=Cm(12))
+                    picture._inline.docPr.set("descr", alt)
+                    embedded = True
+                except (OSError, ValueError):
+                    # A broken or unsupported image must not abort the whole export.
+                    embedded = False
+            if not embedded:
                 run = paragraph.add_run(f"[图片：{alt}]" + (f"（{src}）" if src else ""))
                 set_run_font(run, east, size, bold, italic)
             return
