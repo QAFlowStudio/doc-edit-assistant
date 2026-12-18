@@ -79,7 +79,7 @@ class ExportPrdTests(unittest.TestCase):
             )
             output = root / "out"
             subprocess.run(
-                [sys.executable, str(EXPORTER), str(source), "--out-dir", str(output), "--formats", "docx,pdf"],
+                [sys.executable, str(EXPORTER), str(source), "--out-dir", str(output), "--formats", "docx,pdf,html"],
                 check=True, capture_output=True, text=True,
             )
             word = Document(output / "source.docx")
