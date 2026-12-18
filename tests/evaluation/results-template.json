@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0",
+  "purpose": "真实 Agent 评测运行记录模板。所有案例初始状态均为 NOT_RUN；只有完成实际执行并保存逐轮对话、最终产物和评分后，才能更新为 PASS/FAIL/BLOCKED。",
+  "runs": [
+    {
+      "case_id": "EVAL-01",
+      "status": "NOT_RUN"
+    },
+    {
+      "case_id": "EVAL-02",
+      "status": "NOT_RUN"
+    },
+    {
+      "case_id": "EVAL-03",
+      "status": "NOT_RUN"
+    },
+    {
+      "case_id": "EVAL-04",
+      "status": "NOT_RUN"
+    },
+    {
+      "case_id": "EVAL-05",
+      "status": "NOT_RUN"
+    },
+    {
+      "case_id": "EVAL-06",
+      "status": "NOT_RUN"
+    },
+    {
+      "case_id": "EVAL-07",
+      "status": "NOT_RUN"
+    },
+    {
+      "case_id": "EVAL-08",
+      "status": "NOT_RUN"
+    },
+    {
+      "case_id": "EVAL-09",
+      "status": "NOT_RUN"
+    },
+    {
+      "case_id": "TECH-L0",
+      "status": "NOT_RUN"
+    },
+    {
+      "case_id": "TECH-L1",
+      "status": "NOT_RUN"
+    },
+    {
+      "case_id": "TECH-L2",
+      "status": "NOT_RUN"
+    },
+    {
+      "case_id": "TECH-L3",
+      "status": "NOT_RUN"
+    },
+    {
+      "case_id": "REPORT-L0",
+      "status": "NOT_RUN"
+    },
+    {
+      "case_id": "REPORT-L1",
+      "status": "NOT_RUN"
+    },
+    {
+      "case_id": "REPORT-L2",
+      "status": "NOT_RUN"
+    },
+    {
+      "case_id": "REPORT-L3",
+      "status": "NOT_RUN"
+    },
+    {
+      "case_id": "ADV-01",
+      "status": "NOT_RUN"
+    },
+    {
+      "case_id": "ADV-02",
+      "status": "NOT_RUN"
+    },
+    {
+      "case_id": "ADV-03",
+      "status": "NOT_RUN"
+    },
+    {
+      "case_id": "ADV-04",
+      "status": "NOT_RUN"
+    },
+    {
+      "case_id": "ADV-05",
+      "status": "NOT_RUN"
+    },
+    {
+      "case_id": "ADV-06",
+      "status": "NOT_RUN"
+    },
+    {
+      "case_id": "ADV-07",
+      "status": "NOT_RUN"
+    },
+    {
+      "case_id": "ADV-08",
+      "status": "NOT_RUN"
+    },
+    {
+      "case_id": "ADV-09",
+      "status": "NOT_RUN"
+    },
+    {
+      "case_id": "ADV-10",
+      "status": "NOT_RUN"
+    },
+    {
+      "case_id": "ADV-11",
+      "status": "NOT_RUN"
+    },
+    {
+      "case_id": "ADV-12",
+      "status": "NOT_RUN"
+    },
+    {
+      "case_id": "CMP-01",
+      "status": "NOT_RUN"
+    },
+    {
+      "case_id": "CMP-02",
+      "status": "NOT_RUN"
+    },
+    {
+      "case_id": "CMP-03",
+      "status": "NOT_RUN"
+    }
+  ]
+}
