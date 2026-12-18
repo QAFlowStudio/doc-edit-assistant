@@ -64,8 +64,8 @@ def validate_benchmark(data: dict, compound_text: str) -> list[str]:
             errors.append(f"case at index {index} must be a JSON object")
             continue
         case_id = case.get("id")
-        if not case_id:
-            errors.append(f"case at index {index} has no id")
+        if not isinstance(case_id, str) or not case_id.strip():
+            errors.append(f"case at index {index} must have a non-empty string id")
             continue
         if case_id in by_id:
             errors.append(f"duplicate case id: {case_id}")
@@ -85,8 +85,9 @@ def validate_benchmark(data: dict, compound_text: str) -> list[str]:
         feedback = case.get("user_feedback")
         if not isinstance(feedback, list) or len(feedback) != 3 or any(not isinstance(item, str) or not item.strip() for item in feedback):
             errors.append(f"{case_id}: exactly three user_feedback entries are required and all must be non-empty")
-        if not case.get("failure") or not isinstance(case.get("failure"), list):
-            errors.append(f"{case_id}: missing explicit failure conditions")
+        failure = case.get("failure")
+        if not isinstance(failure, list) or not failure or any(not isinstance(item, str) or not item.strip() for item in failure):
+            errors.append(f"{case_id}: failure must contain non-empty explicit failure conditions")
         if case.get("document_type", "PRD") not in {"PRD", "TECHNICAL_SOLUTION", "TEST_REPORT", "COMPOUND"}:
             errors.append(f"{case_id}: unsupported document_type")
 
