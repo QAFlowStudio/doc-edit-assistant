@@ -251,9 +251,10 @@ REQUIRED_TEXT = {
         "交付前强制检查",
     ],
     "references/output-formats.md": [
-        "本地相对图片嵌入 DOCX",
-        "PDF 当前保留图片替代文字/来源引用",
+        "本地相对图片安全嵌入 DOCX 和 PDF",
+        "路径越界、损坏或不支持的图片",
         "为 DOCX 超链接建立可点击目标",
+        "PDF 保留可点击链接目标",
     ],
     "references/final-document-output.md": [
         "对话过程输出与最终文档交付分离",
