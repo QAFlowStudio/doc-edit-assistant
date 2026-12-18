@@ -120,7 +120,7 @@ def add_inline_runs(paragraph, node, style, size=None, base_dir=None):
                     picture = paragraph.add_run().add_picture(str(local_path), width=Cm(12))
                     picture._inline.docPr.set("descr", alt)
                     embedded = True
-                except (OSError, ValueError):
+                except Exception:
                     # A broken or unsupported image must not abort the whole export.
                     embedded = False
             if not embedded:
