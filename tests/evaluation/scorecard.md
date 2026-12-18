@@ -17,6 +17,8 @@
 |---|---|
 | 案例 ID | EVAL-xx |
 | 运行 ID | 每次执行唯一；同一案例重复稳定性复测使用不同运行 ID |
+| 协议模式 | THREE_ROUND / USER_AUTHORIZED_SKIP |
+| 实际完成轮数 | 按真实执行记录填写；授权跳过时为 0 |
 | 状态 | NOT_RUN / PASS / FAIL / BLOCKED |
 | 文档类型 / 需求或专业级别 / 调研深度 / 模板 | |
 | 第一轮问题质量 | 是否有证据、原因、影响、选项、建议；是否过滤低价值问题 |
@@ -73,6 +75,7 @@
 - 只有真实对话记录和实际产物可作为 PASS 证据；JSON 预期、静态文件检查、CI 成功均不等于 Agent 业务评测通过。
 - 结果文件必须为基准中的每个案例保留一条或多条记录；尚未执行的案例必须显式记录为 NOT_RUN，不得通过省略案例缩小覆盖分母。
 - 每次执行使用唯一 run_id；同一案例允许多次 PASS 记录用于稳定性复测，但每次必须有独立对话证据、最终产物和评分。重复 run_id 无效。
+- PASS 默认要求 THREE_ROUND 且 rounds_completed=3。仅当用户明确授权直接交付时，才可使用 USER_AUTHORIZED_SKIP、rounds_completed=0，并提供 evidence.skip_authorization 对应的对话证据；此类 PASS 不计入三轮协议符合率。
 
 
 ## 90 分目标验收门槛
