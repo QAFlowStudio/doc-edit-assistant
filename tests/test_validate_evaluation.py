@@ -98,6 +98,27 @@ class EvaluationValidatorTests(unittest.TestCase):
         self.assertTrue(any("duplicate run_id" in error for error in errors))
         self.assertTrue(any("missing case: EVAL-02" in error for error in errors))
 
+    def test_user_authorized_skip_is_recorded_without_claiming_three_rounds(self):
+        case_id = self.benchmark["cases"][0]["id"]
+        run = {
+            "run_id": "authorized-skip-1", "case_id": case_id, "status": "PASS",
+            "protocol_mode": "USER_AUTHORIZED_SKIP", "rounds_completed": 0,
+            "skill_commit": "abc123", "model": "test-model", "host": "test-host",
+            "executed_at": "2026-12-17T00:00:00Z",
+            "evidence": {
+                "transcript": "skip-transcript.md", "final_artifact": "final.md",
+                "skip_authorization": "transcript.md#user-authorized-direct-delivery",
+            },
+            "scores": {key: 2 for key in VALIDATOR.SCORE_KEYS},
+            "actual_document_type": "PRD", "actual_level": "L0",
+            "actual_template": "templates/micro-change.md", "open_blockers": [],
+        }
+        self.assertEqual(VALIDATOR.validate_result_records({"runs": [run]}, {case_id}), [])
+        broken = deepcopy(run)
+        broken["evidence"].pop("skip_authorization")
+        errors = VALIDATOR.validate_result_records({"runs": [broken]}, {case_id})
+        self.assertTrue(any("skip_authorization" in error for error in errors))
+
     def test_rejects_protocol_that_allows_default_fourth_round(self):
         broken = deepcopy(self.benchmark)
         broken["protocol"]["after_third_feedback"] = "ask_again"
