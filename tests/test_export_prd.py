@@ -128,6 +128,9 @@ class ExportPrdTests(unittest.TestCase):
         self.assertIsNotNone(soup.find("main"))
         self.assertIsNotNone(soup.find("h1"))
         self.assertIsNotNone(soup.find("table"))
+        image = soup.find("img", alt="本地示意图")
+        self.assertIsNotNone(image)
+        self.assertEqual(image.get("src"), "asset.png")
         self.assertIn(EXPECTED, soup.get_text())
         self.assertIsNotNone(soup.find("meta", attrs={"name": "viewport"}))
 
