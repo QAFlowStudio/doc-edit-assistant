@@ -83,17 +83,21 @@ def add_hyperlink(paragraph, text: str, url: str, east: str, size: float, bold=F
 
 
 def resolve_local_asset(src: str, base_dir: Path | None = None) -> Path | None:
-    """Resolve only readable local assets contained by the source document directory."""
-    parsed = urlsplit(src)
-    if not base_dir or parsed.scheme or not parsed.path:
+    """Resolve only local assets contained by the source directory; fail closed on bad paths."""
+    if not base_dir or not isinstance(src, str) or not src:
         return None
-    base_path = Path(base_dir).resolve()
-    candidate = (base_path / unquote(parsed.path)).resolve()
     try:
+        parsed = urlsplit(src)
+        if parsed.scheme or not parsed.path:
+            return None
+        base_path = Path(base_dir).resolve()
+        candidate = (base_path / unquote(parsed.path)).resolve()
         candidate.relative_to(base_path)
-    except ValueError:
+        return candidate if candidate.is_file() else None
+    except (OSError, RuntimeError, ValueError):
+        # Malformed URLs, symlink loops, inaccessible paths, and traversal all
+        # degrade to the source-reference fallback instead of aborting export.
         return None
-    return candidate if candidate.is_file() else None
 
 
 def add_inline_runs(paragraph, node, style, size=None, base_dir=None):
