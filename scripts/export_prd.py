@@ -118,6 +118,11 @@ def add_inline_runs(paragraph, node, style, size=None, base_dir=None):
         if item.name == "br":
             paragraph.add_run().add_break()
             return
+        if item.name == "input" and item.get("type") == "checkbox":
+            marker = "[x] " if item.has_attr("checked") else "[ ] "
+            run = paragraph.add_run(marker)
+            set_run_font(run, east, size, bold, italic)
+            return
         if item.name == "img":
             alt, src = item.get("alt", "图片"), item.get("src", "")
             local_path = resolve_local_asset(src, base_dir)
@@ -219,6 +224,14 @@ def export_docx(source_html: str, output: Path, style_name: str, base_dir: Path 
             table = doc.add_table(rows=len(rows), cols=width)
             table.style = "Table Grid"
             table.alignment = WD_TABLE_ALIGNMENT.CENTER
+            for ri, row in enumerate(table.rows):
+                tr_pr = row._tr.get_or_add_trPr()
+                if ri == 0 and rows[0].find("th", recursive=False):
+                    header = OxmlElement("w:tblHeader")
+                    header.set(qn("w:val"), "true")
+                    tr_pr.append(header)
+                # Keep each table row intact; long tables may continue on later pages.
+                tr_pr.append(OxmlElement("w:cantSplit"))
             for ri, row in enumerate(rows):
                 for ci, source_cell in enumerate(row.find_all(["th", "td"], recursive=False)):
                     cell = table.cell(ri, ci)
@@ -280,6 +293,8 @@ def pdf_inline(node, base_dir: Path | None = None) -> str:
         return f"<font name='STSong-Light'>{content}</font>"
     if node.name == "br":
         return "<br/>"
+    if node.name == "input" and node.get("type") == "checkbox":
+        return "[x] " if node.has_attr("checked") else "[ ] "
     if node.name == "img":
         raw_alt, raw_src = node.get("alt", "图片"), node.get("src", "")
         alt, src = escape(raw_alt), escape(raw_src)
