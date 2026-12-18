@@ -67,6 +67,32 @@ class EvaluationValidatorTests(unittest.TestCase):
         self.assertTrue(any("unknown or invalid case_id" in error for error in errors))
         self.assertTrue(any("invalid status" in error for error in errors))
 
+    def test_allows_repeated_case_passes_with_distinct_run_ids(self):
+        case_id = self.benchmark["cases"][0]["id"]
+        run = {
+            "run_id": "stability-1", "case_id": case_id, "status": "PASS",
+            "rounds_completed": 3, "skill_commit": "abc123", "model": "test-model",
+            "host": "test-host", "executed_at": "2026-12-17T00:00:00Z",
+            "evidence": {"transcript": "run-1.md", "final_artifact": "final-1.md"},
+            "scores": {key: 2 for key in VALIDATOR.SCORE_KEYS},
+            "actual_document_type": "PRD", "actual_level": "L0",
+            "actual_template": "templates/micro-change.md", "open_blockers": [],
+        }
+        second = deepcopy(run)
+        second["run_id"] = "stability-2"
+        second["evidence"] = {"transcript": "run-2.md", "final_artifact": "final-2.md"}
+        self.assertEqual(
+            VALIDATOR.validate_result_records({"runs": [run, second]}, {case_id}), []
+        )
+
+    def test_rejects_duplicate_run_ids_and_missing_case_records(self):
+        case_id = self.benchmark["cases"][0]["id"]
+        run = {"run_id": "same-run", "case_id": case_id, "status": "NOT_RUN"}
+        second = deepcopy(run)
+        errors = VALIDATOR.validate_result_records({"runs": [run, second]}, {case_id, "EVAL-02"})
+        self.assertTrue(any("duplicate run_id" in error for error in errors))
+        self.assertTrue(any("missing case: EVAL-02" in error for error in errors))
+
     def test_rejects_protocol_that_allows_default_fourth_round(self):
         broken = deepcopy(self.benchmark)
         broken["protocol"]["after_third_feedback"] = "ask_again"
@@ -76,6 +102,7 @@ class EvaluationValidatorTests(unittest.TestCase):
     def test_pass_record_requires_real_execution_evidence(self):
         case_id = self.benchmark["cases"][0]["id"]
         run = {
+            "run_id": "run-001",
             "case_id": case_id, "status": "PASS", "rounds_completed": 3,
             "skill_commit": "abc123", "model": "test-model", "host": "test-host",
             "executed_at": "2026-12-17T00:00:00Z",
