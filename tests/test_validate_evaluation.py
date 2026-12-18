@@ -16,6 +16,11 @@ class EvaluationValidatorTests(unittest.TestCase):
         cls.benchmark = json.loads((ROOT / "tests/evaluation/benchmark-cases.json").read_text(encoding="utf-8"))
         cls.compound = (ROOT / "tests/evaluation/compound-task-cases.md").read_text(encoding="utf-8")
 
+    def test_result_coverage_includes_all_three_compound_cases(self):
+        case_ids = VALIDATOR.benchmark_case_ids(self.benchmark)
+        self.assertEqual(len(case_ids), 32)
+        self.assertTrue({"CMP-01", "CMP-02", "CMP-03"}.issubset(case_ids))
+
     def test_current_29_case_benchmark_is_valid(self):
         self.assertEqual(VALIDATOR.validate_benchmark(self.benchmark, self.compound), [])
 
