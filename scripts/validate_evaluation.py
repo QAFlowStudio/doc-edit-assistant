@@ -179,8 +179,18 @@ def validate_result_records(payload: dict, case_ids: set[str]) -> list[str]:
             if not isinstance(value, str) or not value.strip():
                 errors.append(f"{label}: PASS requires non-empty string evidence.{field}")
         rounds_completed = run.get("rounds_completed")
-        if not isinstance(rounds_completed, int) or isinstance(rounds_completed, bool) or rounds_completed != 3:
-            errors.append(f"{label}: PASS requires rounds_completed = 3")
+        protocol_mode = run.get("protocol_mode", "THREE_ROUND")
+        if protocol_mode not in {"THREE_ROUND", "USER_AUTHORIZED_SKIP"}:
+            errors.append(f"{label}: invalid protocol_mode")
+        elif protocol_mode == "THREE_ROUND":
+            if not isinstance(rounds_completed, int) or isinstance(rounds_completed, bool) or rounds_completed != 3:
+                errors.append(f"{label}: THREE_ROUND PASS requires rounds_completed = 3")
+        else:
+            if not isinstance(rounds_completed, int) or isinstance(rounds_completed, bool) or rounds_completed != 0:
+                errors.append(f"{label}: USER_AUTHORIZED_SKIP requires rounds_completed = 0")
+            authorization = evidence.get("skip_authorization")
+            if not isinstance(authorization, str) or not authorization.strip():
+                errors.append(f"{label}: USER_AUTHORIZED_SKIP requires evidence.skip_authorization")
         scores = run.get("scores", {})
         if not isinstance(scores, dict):
             errors.append(f"{label}: scores must be a JSON object")
@@ -227,13 +237,22 @@ def main() -> int:
     if args.results:
         passed = sum(run.get("status") == "PASS" for run in results["runs"] if isinstance(run, dict))
         not_run = sum(run.get("status") == "NOT_RUN" for run in results["runs"] if isinstance(run, dict))
+        three_round_passes = sum(
+            run.get("status") == "PASS" and run.get("protocol_mode", "THREE_ROUND") == "THREE_ROUND"
+            for run in results["runs"] if isinstance(run, dict)
+        )
+        authorized_skip_passes = sum(
+            run.get("status") == "PASS" and run.get("protocol_mode") == "USER_AUTHORIZED_SKIP"
+            for run in results["runs"] if isinstance(run, dict)
+        )
         represented = {
             run.get("case_id") for run in results["runs"]
             if isinstance(run, dict) and isinstance(run.get("case_id"), str)
         }
         print(
             f"Run-record integrity: PASS ({len(represented)}/{len(benchmark_case_ids(data))} cases represented; "
-            f"{passed} PASS runs; {not_run} NOT_RUN records)"
+            f"{passed} PASS runs ({three_round_passes} full three-round; "
+            f"{authorized_skip_passes} user-authorized skips); {not_run} NOT_RUN records)"
         )
     else:
         print("Real Agent execution: NOT RUN (benchmark integrity only)")
