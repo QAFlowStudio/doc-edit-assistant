@@ -265,6 +265,10 @@ def main() -> int:
             f"{passed} PASS runs ({three_round_passes} full three-round; "
             f"{authorized_skip_passes} user-authorized skips); {not_run} NOT_RUN records)"
         )
+        if not_run == len(results["runs"]):
+            print("Real Agent execution: NOT RUN (all result records remain NOT_RUN)")
+        else:
+            print("Real Agent execution: record references supplied; content quality is not automatically judged")
     else:
         print("Real Agent execution: NOT RUN (benchmark integrity only)")
     return 0
