@@ -32,6 +32,19 @@ class EvaluationValidatorTests(unittest.TestCase):
             self.assertEqual(exit_code, 1)
             self.assertIn("unable to read result records", output.getvalue())
 
+    def test_results_template_covers_all_32_cases_as_not_run(self):
+        payload = json.loads(
+            (ROOT / "tests/evaluation/results-template.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(len(payload["runs"]), 32)
+        self.assertTrue(all(run.get("status") == "NOT_RUN" for run in payload["runs"]))
+        self.assertEqual(
+            VALIDATOR.validate_result_records(
+                payload, VALIDATOR.benchmark_case_ids(self.benchmark)
+            ),
+            [],
+        )
+
     def test_result_coverage_includes_all_three_compound_cases(self):
         case_ids = VALIDATOR.benchmark_case_ids(self.benchmark)
         self.assertEqual(len(case_ids), 32)
