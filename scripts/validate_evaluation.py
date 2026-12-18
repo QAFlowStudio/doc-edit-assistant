@@ -180,7 +180,7 @@ def validate_result_records(payload: dict, case_ids: set[str]) -> list[str]:
                 errors.append(f"{label}: PASS requires non-empty string evidence.{field}")
         rounds_completed = run.get("rounds_completed")
         protocol_mode = run.get("protocol_mode", "THREE_ROUND")
-        if protocol_mode not in {"THREE_ROUND", "USER_AUTHORIZED_SKIP"}:
+        if not isinstance(protocol_mode, str) or protocol_mode not in {"THREE_ROUND", "USER_AUTHORIZED_SKIP"}:
             errors.append(f"{label}: invalid protocol_mode")
         elif protocol_mode == "THREE_ROUND":
             if not isinstance(rounds_completed, int) or isinstance(rounds_completed, bool) or rounds_completed != 3:
