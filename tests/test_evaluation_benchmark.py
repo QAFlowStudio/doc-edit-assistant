@@ -22,6 +22,7 @@ class EvaluationBenchmarkTests(unittest.TestCase):
                     "round1": ["identify"],
                     "round2": ["clarify"],
                     "round3": ["draft"],
+                    "final": ["revise and deliver after third feedback", "do not ask a fourth confirmation"],
                 },
                 "user_feedback": ["one", "two", "three"],
                 "failure": ["do not invent facts"],
