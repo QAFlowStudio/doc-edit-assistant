@@ -140,7 +140,11 @@ class ExportPrdTests(unittest.TestCase):
             soup = BeautifulSoup((output / "encoded.html").read_text(encoding="utf-8"), "html.parser")
             image = soup.find("img", alt="架构示意图")
             self.assertIsNotNone(image)
-            self.assertEqual(image.get("src"), "架构%20图.png?width=320#preview")
+            self.assertEqual(
+                image.get("src"),
+                "%E6%9E%B6%E6%9E%84%20%E5%9B%BE.png?width=320#preview",
+                "HTML should preserve the target while normalizing Unicode URL encoding",
+            )
 
     def assert_all_formats(self, output, style):
         docx_path, pdf_path, html_path = (output / "sample-prd.docx", output / "sample-prd.pdf", output / "sample-prd.html")
