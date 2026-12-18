@@ -70,10 +70,11 @@ class ExportPrdTests(unittest.TestCase):
             source_dir.mkdir()
             Image.new("RGB", (16, 16), "white").save(root / "outside.png")
             (source_dir / "linked.png").symlink_to(root / "outside.png")
+            (source_dir / "loop.png").symlink_to(source_dir / "loop.png")
             (source_dir / "broken.png").write_bytes(b"not-a-real-image")
             source = source_dir / "source.md"
             source.write_text(
-                "# 图片边界验证\n\n![越界图片](../outside.png)\n\n![符号链接越界图片](linked.png)\n\n![损坏图片](broken.png)\n",
+                "# 图片边界验证\n\n![越界图片](../outside.png)\n\n![符号链接越界图片](linked.png)\n\n![循环符号链接](loop.png)\n\n![损坏图片](broken.png)\n\n![格式错误地址](http://[::1)\n",
                 encoding="utf-8",
             )
             output = root / "out"
@@ -87,6 +88,8 @@ class ExportPrdTests(unittest.TestCase):
             self.assertIn("../outside.png", text)
             self.assertIn("图片：符号链接越界图片", text)
             self.assertIn("linked.png", text)
+            self.assertIn("图片：循环符号链接", text)
+            self.assertIn("loop.png", text)
             self.assertIn("图片：损坏图片", text)
             self.assertIn("broken.png", text)
             with zipfile.ZipFile(output / "source.docx") as package:
@@ -102,7 +105,10 @@ class ExportPrdTests(unittest.TestCase):
             self.assertIn("../outside.png", pdf_text)
             self.assertIn("图片：符号链接越界图片", pdf_text)
             self.assertIn("linked.png", pdf_text)
+            self.assertIn("图片：循环符号链接", pdf_text)
+            self.assertIn("loop.png", pdf_text)
             self.assertIn("图片：损坏图片", pdf_text)
+            self.assertIn("图片：格式错误地址", pdf_text)
             self.assertIn("broken.png", pdf_text)
 
     def test_encoded_unicode_image_path_with_query_and_fragment(self):
