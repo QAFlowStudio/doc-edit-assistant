@@ -94,7 +94,8 @@ class DocumentTypeRoutingTests(unittest.TestCase):
                 self.assertIn((document_type, level), core, f"missing core route: {document_type}/{level}")
         required_adversarial = {
             "ADV-01", "ADV-02", "ADV-03", "ADV-04",
-            "ADV-05", "ADV-06", "ADV-07", "ADV-08", "ADV-09", "ADV-10",\n            "ADV-11", "ADV-12",
+            "ADV-05", "ADV-06", "ADV-07", "ADV-08", "ADV-09", "ADV-10",
+            "ADV-11", "ADV-12",
         }
         self.assertTrue(required_adversarial.issubset(set(ids)))
         for case in cases:
