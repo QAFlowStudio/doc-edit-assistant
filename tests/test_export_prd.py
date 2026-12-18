@@ -77,7 +77,7 @@ class ExportPrdTests(unittest.TestCase):
             )
             output = root / "out"
             subprocess.run(
-                [sys.executable, str(EXPORTER), str(source), "--out-dir", str(output), "--formats", "docx"],
+                [sys.executable, str(EXPORTER), str(source), "--out-dir", str(output), "--formats", "docx,pdf"],
                 check=True, capture_output=True, text=True,
             )
             word = Document(output / "source.docx")
@@ -87,6 +87,14 @@ class ExportPrdTests(unittest.TestCase):
             with zipfile.ZipFile(output / "source.docx") as package:
                 media = [name for name in package.namelist() if name.startswith("word/media/")]
                 self.assertEqual(media, [], "untrusted or unreadable images must not be embedded")
+            pdf = PdfReader(str(output / "source.pdf"))
+            self.assertEqual(
+                [image for page in pdf.pages for image in page.images], [],
+                "untrusted or unreadable images must not be embedded in PDF",
+            )
+            pdf_text = "\\n".join(page.extract_text() or "" for page in pdf.pages)
+            self.assertIn("../outside.png", pdf_text)
+            self.assertIn("broken.png", pdf_text)
 
     def assert_all_formats(self, output, style):
         docx_path, pdf_path, html_path = (output / "sample-prd.docx", output / "sample-prd.pdf", output / "sample-prd.html")
@@ -113,6 +121,7 @@ class ExportPrdTests(unittest.TestCase):
         self.assertIn(EXPECTED, pdf_text)
         self.assertIn("需求目标", pdf_text)
         self.assertIn("同一份主稿生成三种格式", pdf_text)
+        self.assertTrue([image for page in pdf.pages for image in page.images], "local image binary must be embedded in PDF")
         soup = BeautifulSoup(html_path.read_text(encoding="utf-8"), "html.parser")
         self.assertEqual(soup.html.get("lang"), "zh-CN")
         self.assertEqual(soup.body.get("data-style"), style)
