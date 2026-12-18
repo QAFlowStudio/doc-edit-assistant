@@ -1,3 +1,4 @@
+import importlib.util
 from pathlib import Path
 import subprocess
 import shutil
@@ -14,6 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 EXPORTER = ROOT / "scripts" / "export_prd.py"
 FIXTURE = ROOT / "tests" / "fixtures" / "sample-prd.md"
 EXPECTED = "多格式导出"
+EXPORTER_SPEC = importlib.util.spec_from_file_location("export_prd", EXPORTER)
+EXPORTER_MODULE = importlib.util.module_from_spec(EXPORTER_SPEC)
+EXPORTER_SPEC.loader.exec_module(EXPORTER_MODULE)
 
 class ExportPrdTests(unittest.TestCase):
     def run_export(self, style):
@@ -68,6 +72,10 @@ class ExportPrdTests(unittest.TestCase):
             root = Path(directory)
             source_dir = root / "source"
             source_dir.mkdir()
+            self.assertIsNone(
+                EXPORTER_MODULE.resolve_local_asset("http://[::1", source_dir),
+                "malformed IPv6 URL must fail closed",
+            )
             Image.new("RGB", (16, 16), "white").save(root / "outside.png")
             (source_dir / "linked.png").symlink_to(root / "outside.png")
             (source_dir / "loop.png").symlink_to(source_dir / "loop.png")
@@ -98,7 +106,7 @@ class ExportPrdTests(unittest.TestCase):
             html_soup = BeautifulSoup((output / "source.html").read_text(encoding="utf-8"), "html.parser")
             malformed_url_image = html_soup.find("img", alt="格式错误地址")
             self.assertIsNotNone(malformed_url_image, "malformed external URL must remain a parsed image reference")
-            self.assertEqual(malformed_url_image.get("src"), "http://[::1")
+            self.assertEqual(malformed_url_image.get("src"), "http://%5B::1")
             pdf = PdfReader(str(output / "source.pdf"))
             self.assertEqual(
                 [image for page in pdf.pages for image in page.images], [],
