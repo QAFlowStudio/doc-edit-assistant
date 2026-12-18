@@ -33,6 +33,24 @@ class EvaluationValidatorTests(unittest.TestCase):
         self.assertTrue(any("user_feedback" in error for error in errors))
         self.assertTrue(any("document_type" in error for error in errors))
 
+
+    def test_malformed_json_shapes_return_validation_errors_instead_of_crashing(self):
+        self.assertTrue(VALIDATOR.validate_benchmark([], self.compound))
+        broken = deepcopy(self.benchmark)
+        broken["cases"][0]["expected"] = []
+        broken["cases"].append("not-an-object")
+        errors = VALIDATOR.validate_benchmark(broken, self.compound)
+        self.assertTrue(any("expected must be a JSON object" in error for error in errors))
+        self.assertTrue(any("must be a JSON object" in error for error in errors))
+
+        case_id = self.benchmark["cases"][0]["id"]
+        malformed_run = {"case_id": case_id, "status": "PASS", "rounds_completed": 3,
+                          "evidence": [], "scores": []}
+        errors = VALIDATOR.validate_result_records({"runs": [None, malformed_run]}, {case_id})
+        self.assertTrue(any("runs[0] must be a JSON object" in error for error in errors))
+        self.assertTrue(any("evidence must be a JSON object" in error for error in errors))
+        self.assertTrue(any("scores must be a JSON object" in error for error in errors))
+
     def test_rejects_protocol_that_allows_default_fourth_round(self):
         broken = deepcopy(self.benchmark)
         broken["protocol"]["after_third_feedback"] = "ask_again"
