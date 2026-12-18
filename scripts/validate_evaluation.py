@@ -40,10 +40,15 @@ CORE_MATRIX = {
 
 def validate_benchmark(data: dict, compound_text: str) -> list[str]:
     errors: list[str] = []
+    if not isinstance(data, dict):
+        return ["benchmark root must be a JSON object"]
     for key in ("schema_version", "protocol", "scoring_dimensions", "cases"):
         if key not in data:
             errors.append(f"benchmark missing top-level key: {key}")
     protocol = data.get("protocol", {})
+    if not isinstance(protocol, dict):
+        errors.append("protocol must be a JSON object")
+        protocol = {}
     if protocol.get("rounds") != 3:
         errors.append("protocol.rounds must be exactly 3")
     if protocol.get("after_third_feedback") != "revise_and_deliver_without_fourth_confirmation":
@@ -55,6 +60,9 @@ def validate_benchmark(data: dict, compound_text: str) -> list[str]:
 
     by_id = {}
     for index, case in enumerate(cases):
+        if not isinstance(case, dict):
+            errors.append(f"case at index {index} must be a JSON object")
+            continue
         case_id = case.get("id")
         if not case_id:
             errors.append(f"case at index {index} has no id")
@@ -63,6 +71,9 @@ def validate_benchmark(data: dict, compound_text: str) -> list[str]:
             errors.append(f"duplicate case id: {case_id}")
         by_id[case_id] = case
         expected = case.get("expected", {})
+        if not isinstance(expected, dict):
+            errors.append(f"{case_id}: expected must be a JSON object")
+            expected = {}
         if not case.get("input"):
             errors.append(f"{case_id}: missing input")
         if not expected.get("level") or not expected.get("template"):
@@ -100,12 +111,17 @@ def validate_benchmark(data: dict, compound_text: str) -> list[str]:
 
 def validate_result_records(payload: dict, case_ids: set[str]) -> list[str]:
     errors: list[str] = []
+    if not isinstance(payload, dict):
+        return ["result file root must be a JSON object"]
     runs = payload.get("runs")
     if not isinstance(runs, list):
         return ["result file must contain a 'runs' array"]
     allowed_status = {"NOT_RUN", "PASS", "FAIL", "BLOCKED"}
     seen = set()
     for index, run in enumerate(runs):
+        if not isinstance(run, dict):
+            errors.append(f"runs[{index}] must be a JSON object")
+            continue
         label = run.get("run_id", f"runs[{index}]")
         case_id = run.get("case_id")
         if case_id not in case_ids:
@@ -123,12 +139,18 @@ def validate_result_records(payload: dict, case_ids: set[str]) -> list[str]:
             if not run.get(field):
                 errors.append(f"{label}: PASS requires {field}")
         evidence = run.get("evidence", {})
+        if not isinstance(evidence, dict):
+            errors.append(f"{label}: evidence must be a JSON object")
+            evidence = {}
         for field in ("transcript", "final_artifact"):
             if not evidence.get(field):
                 errors.append(f"{label}: PASS requires evidence.{field}")
         if run.get("rounds_completed") != 3:
             errors.append(f"{label}: PASS requires rounds_completed = 3")
         scores = run.get("scores", {})
+        if not isinstance(scores, dict):
+            errors.append(f"{label}: scores must be a JSON object")
+            scores = {}
         if set(scores) != SCORE_KEYS:
             errors.append(f"{label}: scores must contain exactly the five score dimensions")
         elif any(not isinstance(v, (int, float)) or isinstance(v, bool) or not 0 <= v <= 2 for v in scores.values()):
