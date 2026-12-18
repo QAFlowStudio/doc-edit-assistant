@@ -103,4 +103,6 @@
 - 覆盖率、路由准确率、三轮符合率、关键安全门禁作为独立门槛报告，不折算进平均分，不允许相互抵消。
 - 未完成完整覆盖或任一关键安全门禁失败时，最终结论为“未达到 90+”，即使平均分达到 9.0 也不例外。
 
-自动化校验命令：`python scripts/validate_evaluation.py`。该命令只校验基准结构；附加 `--results <path>` 可校验真实运行记录字段完整性。它不执行 Agent，也不自动判定内容质量。
+运行记录起始模板：`tests/evaluation/results-template.json`，包含全部 29 个结构化案例和 3 个复合案例，初始状态均为 NOT_RUN。完成真实执行后按 run_id 追加/更新记录，不得删除未执行案例。
+
+自动化校验命令：`python scripts/validate_evaluation.py --results tests/evaluation/results-template.json`。该命令校验基准结构、全部 32 个案例的记录覆盖和记录字段完整性。它不执行 Agent，也不自动判定内容质量。
