@@ -72,7 +72,7 @@ class ExportPrdTests(unittest.TestCase):
             (source_dir / "broken.png").write_bytes(b"not-a-real-image")
             source = source_dir / "source.md"
             source.write_text(
-                "# 图片边界验证\\n\\n![越界图片](../outside.png)\\n\\n![损坏图片](broken.png)\\n",
+                "# 图片边界验证\n\n![越界图片](../outside.png)\n\n![损坏图片](broken.png)\n",
                 encoding="utf-8",
             )
             output = root / "out"
@@ -81,7 +81,7 @@ class ExportPrdTests(unittest.TestCase):
                 check=True, capture_output=True, text=True,
             )
             word = Document(output / "source.docx")
-            text = "\\n".join(paragraph.text for paragraph in word.paragraphs)
+            text = "\n".join(paragraph.text for paragraph in word.paragraphs)
             self.assertIn("../outside.png", text)
             self.assertIn("broken.png", text)
             with zipfile.ZipFile(output / "source.docx") as package:
@@ -92,9 +92,40 @@ class ExportPrdTests(unittest.TestCase):
                 [image for page in pdf.pages for image in page.images], [],
                 "untrusted or unreadable images must not be embedded in PDF",
             )
-            pdf_text = "\\n".join(page.extract_text() or "" for page in pdf.pages)
+            pdf_text = "\n".join(page.extract_text() or "" for page in pdf.pages)
             self.assertIn("../outside.png", pdf_text)
             self.assertIn("broken.png", pdf_text)
+
+    def test_encoded_unicode_image_path_with_query_and_fragment(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            image_name = "架构 图.png"
+            Image.new("RGB", (32, 16), "white").save(root / image_name)
+            source = root / "encoded.md"
+            source.write_text(
+                "# 路径解析验证\n\n![架构示意图](架构%20图.png?width=320#preview)\n",
+                encoding="utf-8",
+            )
+            output = root / "out"
+            subprocess.run(
+                [sys.executable, str(EXPORTER), str(source), "--out-dir", str(output),
+                 "--formats", "docx,pdf,html"],
+                check=True, capture_output=True, text=True,
+            )
+            with zipfile.ZipFile(output / "encoded.docx") as package:
+                media = [name for name in package.namelist() if name.startswith("word/media/")]
+                self.assertTrue(media, "percent-encoded local image path must resolve")
+                document_xml = package.read("word/document.xml").decode("utf-8")
+                self.assertIn('descr="架构示意图"', document_xml)
+            pdf = PdfReader(str(output / "encoded.pdf"))
+            self.assertTrue(
+                [image for page in pdf.pages for image in page.images],
+                "query and fragment must not prevent local image embedding",
+            )
+            soup = BeautifulSoup((output / "encoded.html").read_text(encoding="utf-8"), "html.parser")
+            image = soup.find("img", alt="架构示意图")
+            self.assertIsNotNone(image)
+            self.assertEqual(image.get("src"), "架构%20图.png?width=320#preview")
 
     def assert_all_formats(self, output, style):
         docx_path, pdf_path, html_path = (output / "sample-prd.docx", output / "sample-prd.pdf", output / "sample-prd.html")
