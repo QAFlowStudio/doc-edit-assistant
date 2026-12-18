@@ -61,7 +61,13 @@ class EvaluationBenchmarkTests(unittest.TestCase):
             "actual_level": "L0",
             "actual_template": "micro-change",
         }
-        self.assertEqual(validate_result_records({"runs": [run]}, {case["id"] for case in self.cases}), [])
+        remaining = [
+            {"run_id": f"not-run-{case['id']}", "case_id": case["id"], "status": "NOT_RUN"}
+            for case in self.cases if case["id"] != run["case_id"]
+        ]
+        self.assertEqual(
+            validate_result_records({"runs": [run, *remaining]}, {case["id"] for case in self.cases}), []
+        )
 
     def test_pass_without_evidence_or_with_low_score_is_rejected(self):
         run = {
