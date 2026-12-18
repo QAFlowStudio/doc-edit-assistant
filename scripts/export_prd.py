@@ -17,6 +17,7 @@ from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import cm as rl_cm
+from reportlab.lib.utils import ImageReader
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.cidfonts import UnicodeCIDFont
@@ -81,6 +82,20 @@ def add_hyperlink(paragraph, text: str, url: str, east: str, size: float, bold=F
     paragraph._p.append(hyperlink)
 
 
+def resolve_local_asset(src: str, base_dir: Path | None = None) -> Path | None:
+    """Resolve only readable local assets contained by the source document directory."""
+    parsed = urlsplit(src)
+    if not base_dir or parsed.scheme or not parsed.path:
+        return None
+    base_path = Path(base_dir).resolve()
+    candidate = (base_path / unquote(parsed.path)).resolve()
+    try:
+        candidate.relative_to(base_path)
+    except ValueError:
+        return None
+    return candidate if candidate.is_file() else None
+
+
 def add_inline_runs(paragraph, node, style, size=None, base_dir=None):
     size = size or style["body_size"]
     east = style["body_font"]
@@ -101,19 +116,7 @@ def add_inline_runs(paragraph, node, style, size=None, base_dir=None):
             return
         if item.name == "img":
             alt, src = item.get("alt", "图片"), item.get("src", "")
-            parsed = urlsplit(src)
-            local_path = None
-            if base_dir and not parsed.scheme and parsed.path:
-                base_path = Path(base_dir).resolve()
-                candidate = (base_path / unquote(parsed.path)).resolve()
-                try:
-                    candidate.relative_to(base_path)
-                except ValueError:
-                    # Do not allow a relative image reference (including a symlink)
-                    # to escape the source document directory.
-                    candidate = None
-                if candidate is not None and candidate.is_file():
-                    local_path = candidate
+            local_path = resolve_local_asset(src, base_dir)
             embedded = False
             if local_path:
                 try:
@@ -259,12 +262,12 @@ def reportlab_styles(style_name: str):
             spaceAfter=6, alignment=TA_CENTER if alignment == "center" else TA_LEFT, wordWrap="CJK")
     return body, headings
 
-def pdf_inline(node) -> str:
+def pdf_inline(node, base_dir: Path | None = None) -> str:
     if isinstance(node, NavigableString):
         return escape(str(node)).replace("\n", "<br/>")
     if not isinstance(node, Tag):
         return ""
-    content = "".join(pdf_inline(c) for c in node.children)
+    content = "".join(pdf_inline(c, base_dir) for c in node.children)
     if node.name in ("strong", "b"):
         return f"<b>{content}</b>"
     if node.name in ("em", "i"):
@@ -274,14 +277,27 @@ def pdf_inline(node) -> str:
     if node.name == "br":
         return "<br/>"
     if node.name == "img":
-        alt, src = escape(node.get("alt", "图片")), escape(node.get("src", ""))
+        raw_alt, raw_src = node.get("alt", "图片"), node.get("src", "")
+        alt, src = escape(raw_alt), escape(raw_src)
+        local_path = resolve_local_asset(raw_src, base_dir)
+        if local_path:
+            try:
+                width, height = ImageReader(str(local_path)).getSize()
+                scale = min(400 / max(width, 1), 300 / max(height, 1), 2.0)
+                image_tag = (
+                    f'<img src="{html.escape(str(local_path), quote=True)}" '
+                    f'width="{width * scale:.1f}" height="{height * scale:.1f}" valign="middle"/>'
+                )
+                return image_tag + f" [图片：{alt}]" + (f"（{src}）" if src else "")
+            except Exception:
+                pass
         return f"[图片：{alt}]" + (f"（{src}）" if src else "")
     if node.name == "a":
         href = escape(node.get("href", ""), {'"': "&quot;"})
         return f'<link href="{href}">{content}</link>'
     return content
 
-def export_pdf(source_html: str, output: Path, style_name: str):
+def export_pdf(source_html: str, output: Path, style_name: str, base_dir: Path | None = None):
     style = STYLES[style_name]
     body_style, heading_styles = reportlab_styles(style_name)
     soup = BeautifulSoup(source_html, "html.parser")
@@ -292,14 +308,14 @@ def export_pdf(source_html: str, output: Path, style_name: str):
     def add_block(node):
         name = getattr(node, "name", None)
         if name in ("h1", "h2", "h3", "h4"):
-            story.append(Paragraph(pdf_inline(node), heading_styles[int(name[1])]))
+            story.append(Paragraph(pdf_inline(node, base_dir), heading_styles[int(name[1])]))
         elif name == "p":
-            story.append(Paragraph(pdf_inline(node), body_style))
+            story.append(Paragraph(pdf_inline(node, base_dir), body_style))
         elif name in ("ul", "ol"):
             def build_list(list_node, depth=0):
                 items = []
                 for li in list_node.find_all("li", recursive=False):
-                    content = " ".join(pdf_inline(c) for c in li.contents if not (isinstance(c, Tag) and c.name in ("ul", "ol")))
+                    content = " ".join(pdf_inline(c, base_dir) for c in li.contents if not (isinstance(c, Tag) and c.name in ("ul", "ol")))
                     children = [build_list(child, depth + 1) for child in li.find_all(["ul", "ol"], recursive=False)]
                     items.append(ListItem([Paragraph(content, body_style), *children], leftIndent=14))
                 return ListFlowable(items, bulletType="bullet" if list_node.name == "ul" else "1", leftIndent=20 + depth * 12)
@@ -312,7 +328,7 @@ def export_pdf(source_html: str, output: Path, style_name: str):
         elif name == "table":
             data = []
             for row in node.find_all("tr"):
-                data.append([Paragraph(pdf_inline(cell), ParagraphStyle("Cell", parent=body_style, fontSize=8.5, leading=12, firstLineIndent=0))
+                data.append([Paragraph(pdf_inline(cell, base_dir), ParagraphStyle("Cell", parent=body_style, fontSize=8.5, leading=12, firstLineIndent=0))
                     for cell in row.find_all(["th", "td"], recursive=False)])
             if data:
                 table = Table(data, repeatRows=1, hAlign="LEFT")
@@ -378,7 +394,7 @@ def main():
     if "docx" in formats:
         export_docx(rendered, args.out_dir / f"{basename}.docx", args.style, args.source.resolve().parent)
     if "pdf" in formats:
-        export_pdf(rendered, args.out_dir / f"{basename}.pdf", args.style)
+        export_pdf(rendered, args.out_dir / f"{basename}.pdf", args.style, args.source.resolve().parent)
     if "html" in formats:
         export_html(rendered, args.out_dir / f"{basename}.html", basename, args.style)
     print("Exported: " + ", ".join(str(args.out_dir / f"{basename}.{ext}") for ext in formats))
