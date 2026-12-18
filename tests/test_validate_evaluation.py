@@ -51,6 +51,22 @@ class EvaluationValidatorTests(unittest.TestCase):
         self.assertTrue(any("evidence must be a JSON object" in error for error in errors))
         self.assertTrue(any("scores must be a JSON object" in error for error in errors))
 
+
+    def test_requires_final_acceptance_criteria(self):
+        broken = deepcopy(self.benchmark)
+        broken["cases"][0]["expected"]["final"] = []
+        errors = VALIDATOR.validate_benchmark(broken, self.compound)
+        self.assertTrue(any("final must contain non-empty acceptance behaviors" in error for error in errors))
+
+    def test_result_records_reject_unhashable_identifiers_and_status(self):
+        case_id = self.benchmark["cases"][0]["id"]
+        errors = VALIDATOR.validate_result_records(
+            {"runs": [{"case_id": [], "status": "PASS"}, {"case_id": case_id, "status": []}]},
+            {case_id},
+        )
+        self.assertTrue(any("unknown or invalid case_id" in error for error in errors))
+        self.assertTrue(any("invalid status" in error for error in errors))
+
     def test_rejects_protocol_that_allows_default_fourth_round(self):
         broken = deepcopy(self.benchmark)
         broken["protocol"]["after_third_feedback"] = "ask_again"
