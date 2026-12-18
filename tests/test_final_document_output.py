@@ -67,8 +67,9 @@ class FinalDocumentOutputTests(unittest.TestCase):
         self.assertIn("原始目标 URL", policy)
         self.assertIn("位置可以调整", policy)
         self.assertIn("超链接、图片、截图、流程图", output)
-        self.assertIn("本地相对图片嵌入 DOCX", formats)
-        self.assertIn("PDF 当前保留图片替代文字/来源引用", formats)
+        self.assertIn("本地相对图片安全嵌入 DOCX 和 PDF", formats)
+        self.assertIn("不会自动下载远程图片", formats)
+        self.assertIn("HTML 保留原始图片与超链接引用", formats)
         self.assertIn("原文中的链接、图片、截图、流程图、图表、附件和音视频", quality)
 
     def test_skill_requires_process_free_final_output(self):
