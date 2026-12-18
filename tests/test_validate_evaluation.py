@@ -21,6 +21,16 @@ class EvaluationValidatorTests(unittest.TestCase):
         cls.benchmark = json.loads((ROOT / "tests/evaluation/benchmark-cases.json").read_text(encoding="utf-8"))
         cls.compound = (ROOT / "tests/evaluation/compound-task-cases.md").read_text(encoding="utf-8")
 
+    def test_cli_labels_all_not_run_records_as_not_executed(self):
+        results = ROOT / "tests/evaluation/results-template.json"
+        output = StringIO()
+        with patch.object(sys, "argv", ["validate_evaluation.py", "--results", str(results)]):
+            with redirect_stdout(output):
+                exit_code = VALIDATOR.main()
+        self.assertEqual(exit_code, 0)
+        self.assertIn("32/32 cases represented", output.getvalue())
+        self.assertIn("Real Agent execution: NOT RUN", output.getvalue())
+
     def test_cli_reports_invalid_result_json_without_traceback(self):
         with tempfile.TemporaryDirectory() as directory:
             invalid_results = Path(directory) / "invalid-results.json"
