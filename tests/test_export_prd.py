@@ -44,7 +44,7 @@ class ExportPrdTests(unittest.TestCase):
             )
             output = root / "out"
             subprocess.run(
-                [sys.executable, str(EXPORTER), str(source), "--out-dir", str(output), "--formats", "docx,pdf"],
+                [sys.executable, str(EXPORTER), str(source), "--out-dir", str(output), "--formats", "docx,pdf,html"],
                 check=True, capture_output=True, text=True,
             )
             word = Document(output / "source.docx")
@@ -95,6 +95,10 @@ class ExportPrdTests(unittest.TestCase):
             with zipfile.ZipFile(output / "source.docx") as package:
                 media = [name for name in package.namelist() if name.startswith("word/media/")]
                 self.assertEqual(media, [], "untrusted or unreadable images must not be embedded")
+            html_soup = BeautifulSoup((output / "source.html").read_text(encoding="utf-8"), "html.parser")
+            malformed_url_image = html_soup.find("img", alt="格式错误地址")
+            self.assertIsNotNone(malformed_url_image, "malformed external URL must remain a parsed image reference")
+            self.assertEqual(malformed_url_image.get("src"), "http://[::1")
             pdf = PdfReader(str(output / "source.pdf"))
             self.assertEqual(
                 [image for page in pdf.pages for image in page.images], [],
