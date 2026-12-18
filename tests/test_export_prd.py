@@ -59,6 +59,34 @@ class ExportPrdTests(unittest.TestCase):
                 self.assertTrue(media, "local image binary must be embedded")
                 rels = package.read("word/_rels/document.xml.rels").decode("utf-8")
                 self.assertIn("https://example.com/target", rels)
+            pdf_links = PdfReader(str(output / "source.pdf")).pages[0].get("/Annots", [])
+            self.assertTrue(any("https://example.com/target" in str(item.get_object().get("/A", {}).get("/URI", "")) for item in pdf_links),
+                "PDF external hyperlinks must remain clickable")
+
+    def test_invalid_and_traversal_images_fall_back_without_aborting_export(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source_dir = root / "source"
+            source_dir.mkdir()
+            Image.new("RGB", (16, 16), "white").save(root / "outside.png")
+            (source_dir / "broken.png").write_bytes(b"not-a-real-image")
+            source = source_dir / "source.md"
+            source.write_text(
+                "# 图片边界验证\\n\\n![越界图片](../outside.png)\\n\\n![损坏图片](broken.png)\\n",
+                encoding="utf-8",
+            )
+            output = root / "out"
+            subprocess.run(
+                [sys.executable, str(EXPORTER), str(source), "--out-dir", str(output), "--formats", "docx"],
+                check=True, capture_output=True, text=True,
+            )
+            word = Document(output / "source.docx")
+            text = "\\n".join(paragraph.text for paragraph in word.paragraphs)
+            self.assertIn("../outside.png", text)
+            self.assertIn("broken.png", text)
+            with zipfile.ZipFile(output / "source.docx") as package:
+                media = [name for name in package.namelist() if name.startswith("word/media/")]
+                self.assertEqual(media, [], "untrusted or unreadable images must not be embedded")
 
     def assert_all_formats(self, output, style):
         docx_path, pdf_path, html_path = (output / "sample-prd.docx", output / "sample-prd.pdf", output / "sample-prd.html")
