@@ -57,7 +57,7 @@ python -m pip install -r requirements-export.txt
 python scripts/export_prd.py path/to/文档主稿.md --style internet --formats docx,pdf,html --out-dir dist
 ```
 
-默认 --style internet；用户明确选择公文版式时使用 --style government。可通过 --formats 只生成所需格式。当前导出器会将 Markdown 中可解析的本地相对图片嵌入 DOCX，并为 DOCX 超链接建立可点击目标；无法读取的图片（包括外部 URL）保留替代文字和原始引用。PDF 当前保留图片替代文字/来源引用及超链接目标，不嵌入图片二进制；HTML 保留原始图片与超链接引用，资源显示取决于源地址可访问性。超链接目标及图片/附件的实际显示情况必须按导出结果核验；若目标格式未能承载素材，应保留原始引用并在交付说明中明确限制，不得宣称已完整嵌入。导出器负责通用 Markdown 内容的格式渲染，不负责判断文档类型或验证专业事实。
+默认 --style internet；用户明确选择公文版式时使用 --style government。可通过 --formats 只生成所需格式。当前导出器会将源文档目录内可解析且可读取的本地相对图片安全嵌入 DOCX 和 PDF；路径越界、损坏或不支持的图片不会中止整份导出，而是保留替代文字和原始引用。DOCX 超链接建立可点击关系，PDF 保留可点击链接目标；HTML 保留原始图片与超链接引用，外部资源显示取决于源地址可访问性。导出器不会自动下载远程图片，也不会读取源目录之外的本地文件；所有超链接目标及图片/附件的实际显示情况仍须按导出结果核验。若目标格式未能承载素材，应保留原始引用并在交付说明中明确限制，不得宣称已完整嵌入。导出器负责通用 Markdown 内容的格式渲染，不负责判断文档类型或验证专业事实。
 
 CI 自动测试会实际生成两套风格的 DOCX/PDF/HTML 并解析关键内容，但不代表 Codex、Claude Code 的真实 Agent 对话已经通过。
 
