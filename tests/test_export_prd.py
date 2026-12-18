@@ -69,10 +69,11 @@ class ExportPrdTests(unittest.TestCase):
             source_dir = root / "source"
             source_dir.mkdir()
             Image.new("RGB", (16, 16), "white").save(root / "outside.png")
+            (source_dir / "linked.png").symlink_to(root / "outside.png")
             (source_dir / "broken.png").write_bytes(b"not-a-real-image")
             source = source_dir / "source.md"
             source.write_text(
-                "# 图片边界验证\n\n![越界图片](../outside.png)\n\n![损坏图片](broken.png)\n",
+                "# 图片边界验证\n\n![越界图片](../outside.png)\n\n![符号链接越界图片](linked.png)\n\n![损坏图片](broken.png)\n",
                 encoding="utf-8",
             )
             output = root / "out"
@@ -83,6 +84,7 @@ class ExportPrdTests(unittest.TestCase):
             word = Document(output / "source.docx")
             text = "\n".join(paragraph.text for paragraph in word.paragraphs)
             self.assertIn("../outside.png", text)
+            self.assertIn("linked.png", text)
             self.assertIn("broken.png", text)
             with zipfile.ZipFile(output / "source.docx") as package:
                 media = [name for name in package.namelist() if name.startswith("word/media/")]
@@ -94,6 +96,7 @@ class ExportPrdTests(unittest.TestCase):
             )
             pdf_text = "\n".join(page.extract_text() or "" for page in pdf.pages)
             self.assertIn("../outside.png", pdf_text)
+            self.assertIn("linked.png", pdf_text)
             self.assertIn("broken.png", pdf_text)
 
     def test_encoded_unicode_image_path_with_query_and_fragment(self):
