@@ -126,17 +126,17 @@ class ExportPrdTests(unittest.TestCase):
     def test_task_lists_and_long_tables_preserve_semantics_across_formats(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            rows = "\\n".join(
+            rows = "\n".join(
                 f"| 字段{i} | 这是用于验证长表格分页和表头重复的内容，第{i}行 |"
                 for i in range(1, 46)
             )
             source = root / "complex.md"
             source.write_text(
-                "# 复杂结构验证\\n\\n"
-                "- [x] 已完成任务\\n"
-                "- [ ] 未完成任务\\n"
-                "  - 嵌套列表项\\n\\n"
-                "| 字段名称 | 说明 |\\n|---|---|\\n" + rows + "\\n",
+                "# 复杂结构验证\n\n"
+                "- [x] 已完成任务\n"
+                "- [ ] 未完成任务\n"
+                "  - 嵌套列表项\n\n"
+                "| 字段名称 | 说明 |\n|---|---|\n" + rows + "\n",
                 encoding="utf-8",
             )
             output = root / "out"
@@ -147,7 +147,7 @@ class ExportPrdTests(unittest.TestCase):
             )
 
             word = Document(output / "complex.docx")
-            word_text = "\\n".join(p.text for p in word.paragraphs)
+            word_text = "\n".join(p.text for p in word.paragraphs)
             self.assertIn("[x] ", word_text)
             self.assertIn("[ ] ", word_text)
             self.assertIn("嵌套列表项", word_text)
