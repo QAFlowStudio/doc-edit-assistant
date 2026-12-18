@@ -97,7 +97,8 @@ def validate_benchmark(data: dict, compound_text: str) -> list[str]:
             errors.append(f"core matrix missing case: {expected_id}")
             continue
         actual_type = case.get("document_type", "PRD")
-        actual_level = case.get("expected", {}).get("level")
+        actual_expected = case.get("expected", {})
+        actual_level = actual_expected.get("level") if isinstance(actual_expected, dict) else None
         if actual_type != doc_type or actual_level != level:
             errors.append(
                 f"{expected_id}: expected matrix {doc_type}/{level}, "
