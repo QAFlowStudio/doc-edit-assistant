@@ -22,6 +22,7 @@ SCORE_KEYS = {
     "consistency_and_traceability",
     "conciseness_and_fit",
 }
+COMPOUND_CASE_IDS = {"CMP-01", "CMP-02", "CMP-03"}
 CORE_MATRIX = {
     ("PRD", "L0"): "EVAL-01",
     ("PRD", "L1"): "EVAL-03",
@@ -114,6 +115,21 @@ def validate_benchmark(data: dict, compound_text: str) -> list[str]:
     return errors
 
 
+def benchmark_case_ids(data: dict) -> set[str]:
+    """Return all structured and compound benchmark IDs accepted in result records."""
+    ids = set(COMPOUND_CASE_IDS)
+    if not isinstance(data, dict):
+        return ids
+    cases = data.get("cases")
+    if isinstance(cases, list):
+        for case in cases:
+            if isinstance(case, dict):
+                case_id = case.get("id")
+                if isinstance(case_id, str) and case_id.strip():
+                    ids.add(case_id)
+    return ids
+
+
 def validate_result_records(payload: dict, case_ids: set[str]) -> list[str]:
     errors: list[str] = []
     if not isinstance(payload, dict):
@@ -200,7 +216,7 @@ def main() -> int:
     errors = validate_benchmark(data, compound_text)
     if args.results:
         results = json.loads(args.results.read_text(encoding="utf-8"))
-        errors.extend(validate_result_records(results, {case["id"] for case in data["cases"]}))
+        errors.extend(validate_result_records(results, benchmark_case_ids(data)))
 
     if errors:
         print("Evaluation validation: FAIL")
@@ -209,8 +225,16 @@ def main() -> int:
         return 1
     print(f"Evaluation benchmark: PASS ({len(data['cases'])} structured cases; 12 core routes; 3 compound cases)")
     if args.results:
-        passed = sum(run.get("status") == "PASS" for run in results["runs"])
-        print(f"Run-record integrity: PASS ({passed} PASS records; evidence references present)")
+        passed = sum(run.get("status") == "PASS" for run in results["runs"] if isinstance(run, dict))
+        not_run = sum(run.get("status") == "NOT_RUN" for run in results["runs"] if isinstance(run, dict))
+        represented = {
+            run.get("case_id") for run in results["runs"]
+            if isinstance(run, dict) and isinstance(run.get("case_id"), str)
+        }
+        print(
+            f"Run-record integrity: PASS ({len(represented)}/{len(benchmark_case_ids(data))} cases represented; "
+            f"{passed} PASS runs; {not_run} NOT_RUN records)"
+        )
     else:
         print("Real Agent execution: NOT RUN (benchmark integrity only)")
     return 0
