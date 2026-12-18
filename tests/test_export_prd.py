@@ -83,8 +83,11 @@ class ExportPrdTests(unittest.TestCase):
             )
             word = Document(output / "source.docx")
             text = "\n".join(paragraph.text for paragraph in word.paragraphs)
+            self.assertIn("图片：越界图片", text)
             self.assertIn("../outside.png", text)
+            self.assertIn("图片：符号链接越界图片", text)
             self.assertIn("linked.png", text)
+            self.assertIn("图片：损坏图片", text)
             self.assertIn("broken.png", text)
             with zipfile.ZipFile(output / "source.docx") as package:
                 media = [name for name in package.namelist() if name.startswith("word/media/")]
@@ -95,8 +98,11 @@ class ExportPrdTests(unittest.TestCase):
                 "untrusted or unreadable images must not be embedded in PDF",
             )
             pdf_text = "\n".join(page.extract_text() or "" for page in pdf.pages)
+            self.assertIn("图片：越界图片", pdf_text)
             self.assertIn("../outside.png", pdf_text)
+            self.assertIn("图片：符号链接越界图片", pdf_text)
             self.assertIn("linked.png", pdf_text)
+            self.assertIn("图片：损坏图片", pdf_text)
             self.assertIn("broken.png", pdf_text)
 
     def test_encoded_unicode_image_path_with_query_and_fragment(self):
@@ -165,6 +171,8 @@ class ExportPrdTests(unittest.TestCase):
         self.assertIsNotNone(soup.find("main"))
         self.assertIsNotNone(soup.find("h1"))
         self.assertIsNotNone(soup.find("table"))
+        link = soup.find("a", href="https://example.com/docs")
+        self.assertIsNotNone(link, "HTML must preserve original hyperlink target")
         image = soup.find("img", alt="本地示意图")
         self.assertIsNotNone(image)
         self.assertEqual(image.get("src"), "asset.png")
