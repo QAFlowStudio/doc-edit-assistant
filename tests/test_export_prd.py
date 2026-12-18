@@ -123,6 +123,53 @@ class ExportPrdTests(unittest.TestCase):
             self.assertIn("图片：格式错误地址", pdf_text)
             self.assertIn("broken.png", pdf_text)
 
+    def test_task_lists_and_long_tables_preserve_semantics_across_formats(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rows = "\\n".join(
+                f"| 字段{i} | 这是用于验证长表格分页和表头重复的内容，第{i}行 |"
+                for i in range(1, 46)
+            )
+            source = root / "complex.md"
+            source.write_text(
+                "# 复杂结构验证\\n\\n"
+                "- [x] 已完成任务\\n"
+                "- [ ] 未完成任务\\n"
+                "  - 嵌套列表项\\n\\n"
+                "| 字段名称 | 说明 |\\n|---|---|\\n" + rows + "\\n",
+                encoding="utf-8",
+            )
+            output = root / "out"
+            subprocess.run(
+                [sys.executable, str(EXPORTER), str(source), "--out-dir", str(output),
+                 "--formats", "docx,pdf,html"],
+                check=True, capture_output=True, text=True,
+            )
+
+            word = Document(output / "complex.docx")
+            word_text = "\\n".join(p.text for p in word.paragraphs)
+            self.assertIn("[x] ", word_text)
+            self.assertIn("[ ] ", word_text)
+            self.assertIn("嵌套列表项", word_text)
+            with zipfile.ZipFile(output / "complex.docx") as package:
+                document_xml = package.read("word/document.xml").decode("utf-8")
+                self.assertIn("<w:tblHeader", document_xml, "DOCX table header must repeat across pages")
+                self.assertIn("<w:cantSplit", document_xml, "DOCX table rows must not split across pages")
+
+            pdf = PdfReader(str(output / "complex.pdf"))
+            self.assertGreater(len(pdf.pages), 1, "long table should flow onto multiple PDF pages")
+            pdf_pages_text = [page.extract_text() or "" for page in pdf.pages]
+            self.assertIn("[x]", "".join(pdf_pages_text))
+            self.assertIn("[ ]", "".join(pdf_pages_text))
+            self.assertIn("字段名称", pdf_pages_text[1], "PDF table header must repeat on continuation pages")
+
+            soup = BeautifulSoup((output / "complex.html").read_text(encoding="utf-8"), "html.parser")
+            checkboxes = soup.select('li input[type="checkbox"]')
+            self.assertEqual(len(checkboxes), 2)
+            self.assertTrue(checkboxes[0].has_attr("checked"))
+            self.assertFalse(checkboxes[1].has_attr("checked"))
+            self.assertIn("嵌套列表项", soup.get_text())
+
     def test_encoded_unicode_image_path_with_query_and_fragment(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
