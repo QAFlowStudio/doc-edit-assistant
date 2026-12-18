@@ -52,6 +52,8 @@ REQUIRED_FILES = [
     "tests/three-round-interaction-cases.md",
     "tests/evaluation/benchmark-cases.json",
     "tests/evaluation/scorecard.md",
+    "tests/evaluation/compound-task-cases.md",
+    "tests/evaluation/results-template.json",
     "templates/micro-change.md",
     "templates/small-feature.md",
     "templates/standard-requirement.md",
