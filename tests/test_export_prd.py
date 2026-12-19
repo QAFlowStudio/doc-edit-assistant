@@ -203,9 +203,12 @@ class ExportPrdTests(unittest.TestCase):
             pdf = PdfReader(str(output / "wide-table.pdf"))
             self.assertTrue(pdf.pages)
             pdf_text = "\n".join(page.extract_text() or "" for page in pdf.pages)
+            compact_pdf_text = "".join(pdf_text.split())
             for header_name in headers:
-                self.assertIn(header_name, pdf_text)
-            self.assertIn("第9列内容", pdf_text)
+                self.assertIn(header_name, compact_pdf_text)
+            # PDF extraction may insert line breaks inside narrow CJK cells;
+            # normalize layout whitespace before asserting semantic preservation.
+            self.assertIn("第9列内容", compact_pdf_text)
 
     def test_encoded_unicode_image_path_with_query_and_fragment(self):
         with tempfile.TemporaryDirectory() as directory:
