@@ -426,7 +426,7 @@ if not re.search(r"^description:\s*.+$", frontmatter.group(1), re.MULTILINE):
 for metadata_key in ("display_name", "display_name_en", "description_zh", "description_en", "version", "author"):
     if not re.search(rf"^{metadata_key}:\s*.+$", frontmatter.group(1), re.MULTILINE):
         fail(f"SKILL.md missing host display metadata field: {metadata_key}")
-version_match = re.search(r"^version:\s*([0-9]+\\.[0-9]+\\.[0-9]+)\\s*$", frontmatter.group(1), re.MULTILINE)
+version_match = re.search(r"^version:\s*([0-9]+\.[0-9]+\.[0-9]+)\s*$", frontmatter.group(1), re.MULTILINE)
 if not version_match:
     fail("SKILL.md version metadata must use semantic versioning")
 current_version = version_match.group(1)
