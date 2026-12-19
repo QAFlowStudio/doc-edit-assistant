@@ -2,6 +2,7 @@
 """Export one Markdown PRD source to styled DOCX, searchable PDF, and semantic HTML."""
 from __future__ import annotations
 import argparse
+import textwrap
 import html
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -381,16 +382,18 @@ def export_pdf(source_html: str, output: Path, style_name: str, base_dir: Path |
                                     height=image_height * scale,
                                 ))
                                 caption = f"[图片：{escape(raw_alt)}]" + (f"（{escape(raw_src)}）" if raw_src else "")
-                                story.append(Paragraph(caption, ParagraphStyle(
-                                    "PRDImageCaption", parent=body_style, firstLineIndent=0, wordWrap="LTR"
-                                )))
+                                story.append(Preformatted(
+                                    textwrap.fill(caption, width=50, break_long_words=True),
+                                    ParagraphStyle("PRDImageCaption", fontName="STSong-Light", fontSize=8, leading=10),
+                                ))
                                 return
                             except Exception:
                                 pass
                         fallback = f"[图片：{escape(raw_alt)}]" + (f"（{escape(raw_src)}）" if raw_src else "")
-                        story.append(Paragraph(fallback, ParagraphStyle(
-                            "PRDImageFallback", parent=body_style, firstLineIndent=0, wordWrap="LTR"
-                        )))
+                        story.append(Preformatted(
+                            textwrap.fill(fallback, width=50, break_long_words=True),
+                            ParagraphStyle("PRDImageFallback", fontName="STSong-Light", fontSize=8, leading=10),
+                        ))
                         return
                     if isinstance(item, Tag) and item.find("img"):
                         for child in item.children:
