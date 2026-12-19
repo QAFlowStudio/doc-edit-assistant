@@ -399,9 +399,17 @@ def export_pdf(source_html: str, output: Path, style_name: str, base_dir: Path |
                         for child in item.children:
                             append_image_parts(child)
                         return
+                    # Markdown image paragraphs commonly contain indentation/newline
+                    # text nodes around the image. A lone <br/> becomes an empty
+                    # CJK fragment in ReportLab and can crash its splitter.
+                    if isinstance(item, NavigableString) and not str(item).strip():
+                        return
                     fragment = pdf_inline(item, base_dir, doc.width, doc.height * 0.65)
-                    if fragment.strip():
-                        story.append(Paragraph(fragment, body_style))
+                    if fragment.strip() and fragment.strip() != "<br/>":
+                        story.append(Paragraph(
+                            fragment,
+                            ParagraphStyle("PRDImageAdjacentText", parent=body_style, wordWrap="LTR"),
+                        ))
                 for child in node.children:
                     append_image_parts(child)
             else:
