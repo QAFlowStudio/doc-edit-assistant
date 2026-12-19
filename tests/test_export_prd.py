@@ -247,6 +247,46 @@ class ExportPrdTests(unittest.TestCase):
                 "HTML should preserve the target while normalizing Unicode URL encoding",
             )
 
+    def test_extreme_aspect_ratio_images_fit_docx_and_pdf_pages(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            Image.new("RGB", (2400, 300), "white").save(root / "banner.png")
+            Image.new("RGB", (300, 2400), "white").save(root / "portrait.png")
+            source = root / "images.md"
+            source.write_text(
+                "# 图片尺寸约束验证\\n\\n"
+                "![超宽横幅](banner.png)\\n\\n"
+                "![超高截图](portrait.png)\\n\\n"
+                "![重复横幅](banner.png)\\n",
+                encoding="utf-8",
+            )
+            output = root / "out"
+            subprocess.run(
+                [sys.executable, str(EXPORTER), str(source), "--out-dir", str(output),
+                 "--formats", "docx,pdf"],
+                check=True, capture_output=True, text=True,
+            )
+
+            word = Document(output / "images.docx")
+            usable_width = word.sections[0].page_width - word.sections[0].left_margin - word.sections[0].right_margin
+            usable_height = (word.sections[0].page_height - word.sections[0].top_margin
+                             - word.sections[0].bottom_margin) * 0.65
+            self.assertEqual(len(word.inline_shapes), 3)
+            for shape in word.inline_shapes:
+                self.assertLessEqual(shape.width, usable_width)
+                self.assertLessEqual(shape.height, usable_height)
+            with zipfile.ZipFile(output / "images.docx") as package:
+                document_xml = package.read("word/document.xml").decode("utf-8")
+                self.assertIn('descr="超宽横幅"', document_xml)
+                self.assertIn('descr="超高截图"', document_xml)
+
+            pdf = PdfReader(str(output / "images.pdf"))
+            self.assertTrue(pdf.pages)
+            embedded_images = [image for page in pdf.pages for image in page.images]
+            self.assertEqual(len(embedded_images), 3)
+            self.assertTrue(all(float(page.mediabox.width) > 0 and float(page.mediabox.height) > 0
+                                for page in pdf.pages))
+
     def assert_all_formats(self, output, style):
         docx_path, pdf_path, html_path = (output / "sample-prd.docx", output / "sample-prd.pdf", output / "sample-prd.html")
         for path in (docx_path, pdf_path, html_path):
