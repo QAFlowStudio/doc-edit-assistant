@@ -170,6 +170,43 @@ class ExportPrdTests(unittest.TestCase):
             self.assertFalse(checkboxes[1].has_attr("checked"))
             self.assertIn("嵌套列表项", soup.get_text())
 
+    def test_wide_tables_fit_page_width_in_docx_and_pdf(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            headers = [f"字段{i}" for i in range(1, 10)]
+            header = "| " + " | ".join(headers) + " |"
+            separator = "|" + "|".join(["---"] * len(headers)) + "|"
+            values = [
+                f"内容{i}-" + ("long-unbroken-value-" * 8) if i == 1 else f"第{i}列内容"
+                for i in range(1, 10)
+            ]
+            body = "| " + " | ".join(values) + " |"
+            source = root / "wide-table.md"
+            source.write_text(
+                "# 超宽表格验证\n\n" + header + "\n" + separator + "\n" + body + "\n",
+                encoding="utf-8",
+            )
+            output = root / "out"
+            subprocess.run(
+                [sys.executable, str(EXPORTER), str(source), "--out-dir", str(output),
+                 "--formats", "docx,pdf"],
+                check=True, capture_output=True, text=True,
+            )
+
+            word = Document(output / "wide-table.docx")
+            self.assertEqual(len(word.tables), 1)
+            usable_width_cm = 21 - 3.17 - 3.17
+            actual_width_cm = sum(column.width.cm for column in word.tables[0].columns)
+            self.assertLessEqual(actual_width_cm, usable_width_cm + 0.2)
+            self.assertIn("long-unbroken-value", word.tables[0].cell(1, 0).text)
+
+            pdf = PdfReader(str(output / "wide-table.pdf"))
+            self.assertTrue(pdf.pages)
+            pdf_text = "\n".join(page.extract_text() or "" for page in pdf.pages)
+            for header_name in headers:
+                self.assertIn(header_name, pdf_text)
+            self.assertIn("第9列内容", pdf_text)
+
     def test_encoded_unicode_image_path_with_query_and_fragment(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
