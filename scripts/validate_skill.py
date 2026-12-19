@@ -75,7 +75,6 @@ REQUIRED_TEXT = {
         "测试报告",
         "templates/technical-solution/L0-technical-change.md",
         "templates/test-report/L3-comprehensive-report.md",
-        "当前版本：2.1.0",
         "首步偏好确认",
         "references/document-delivery-preferences.md",
     ],
@@ -427,8 +426,20 @@ if not re.search(r"^description:\s*.+$", frontmatter.group(1), re.MULTILINE):
 for metadata_key in ("display_name", "display_name_en", "description_zh", "description_en", "version", "author"):
     if not re.search(rf"^{metadata_key}:\s*.+$", frontmatter.group(1), re.MULTILINE):
         fail(f"SKILL.md missing host display metadata field: {metadata_key}")
-if not re.search(r"^version:\s*2\.1\.0\s*$", frontmatter.group(1), re.MULTILINE):
-    fail("SKILL.md version metadata must match 2.1.0")
+version_match = re.search(r"^version:\s*([0-9]+\\.[0-9]+\\.[0-9]+)\\s*$", frontmatter.group(1), re.MULTILINE)
+if not version_match:
+    fail("SKILL.md version metadata must use semantic versioning")
+current_version = version_match.group(1)
+version_markers = {
+    "README.md": f"当前版本：{current_version}",
+    "INSTALL.md": f"Doc Edit Assistant v{current_version}",
+    "CHANGELOG.md": f"## [{current_version}]",
+    "references/host-runtime-compatibility.md": f"Skill 版本 {current_version}",
+}
+for rel, marker in version_markers.items():
+    content = (ROOT / rel).read_text(encoding="utf-8")
+    if marker not in content:
+        fail(f"{rel} must reference current Skill version {current_version}")
 readme_text = (ROOT / "README.md").read_text(encoding="utf-8")
 for install_path in (
     ".agents/skills/doc-edit-assistant/",
