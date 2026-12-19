@@ -69,6 +69,14 @@ class EvaluationValidatorTests(unittest.TestCase):
         self.assertEqual(protocols["CMP-02"], "THREE_ROUND")
         self.assertEqual(protocols["CMP-03"], "THREE_ROUND")
 
+    def test_rejects_unhashable_protocol_mode_and_document_type(self):
+        broken = deepcopy(self.benchmark)
+        broken["cases"][0]["expected"]["protocol_mode"] = []
+        broken["cases"][1]["document_type"] = []
+        errors = VALIDATOR.validate_benchmark(broken, self.compound)
+        self.assertTrue(any("unsupported expected.protocol_mode" in error for error in errors))
+        self.assertTrue(any("unsupported document_type" in error for error in errors))
+
     def test_authorized_skip_case_uses_one_turn_and_no_round_expectations(self):
         case = next(item for item in self.benchmark["cases"] if item["id"] == "ADV-07")
         self.assertEqual(case["expected"]["protocol_mode"], "USER_AUTHORIZED_SKIP")
