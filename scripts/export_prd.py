@@ -22,7 +22,7 @@ from reportlab.lib.utils import ImageReader
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.cidfonts import UnicodeCIDFont
-from reportlab.platypus import HRFlowable, ListFlowable, ListItem, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle, Preformatted, Image as RLImage, KeepTogether
+from reportlab.platypus import Flowable, HRFlowable, ListFlowable, ListItem, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle, Preformatted, Image as RLImage, KeepTogether
 from xml.sax.saxutils import escape
 
 STYLES = {
@@ -344,6 +344,28 @@ def pdf_inline(node, base_dir: Path | None = None, max_image_width: float = 400,
         return f'<link href="{href}">{content}</link>'
     return content
 
+class ImageCaptionFlowable(Flowable):
+    """Draw image captions without routing them through Paragraph's CJK line splitter."""
+    def __init__(self, text: str, font_name: str = "STSong-Light", font_size: float = 8, leading: float = 10):
+        super().__init__()
+        self.lines = textwrap.fill(text, width=48, break_long_words=True).splitlines() or [""]
+        self.font_name = font_name
+        self.font_size = font_size
+        self.leading = leading
+
+    def wrap(self, avail_width, avail_height):
+        self.width = avail_width
+        self.height = max(self.leading, len(self.lines) * self.leading)
+        return self.width, self.height
+
+    def draw(self):
+        self.canv.saveState()
+        self.canv.setFont(self.font_name, self.font_size)
+        for index, line in enumerate(self.lines):
+            self.canv.drawString(0, self.height - self.font_size - index * self.leading, line)
+        self.canv.restoreState()
+
+
 def export_pdf(source_html: str, output: Path, style_name: str, base_dir: Path | None = None):
     style = STYLES[style_name]
     body_style, heading_styles = reportlab_styles(style_name)
@@ -385,19 +407,13 @@ def export_pdf(source_html: str, output: Path, style_name: str, base_dir: Path |
                                         width=image_width * scale,
                                         height=image_height * scale,
                                     ),
-                                    Preformatted(
-                                        textwrap.fill(caption, width=50, break_long_words=True),
-                                        ParagraphStyle("PRDImageCaption", fontName="STSong-Light", fontSize=8, leading=10, wordWrap="LTR"),
-                                    ),
+                                    ImageCaptionFlowable(caption),
                                 ]))
                                 return
                             except Exception:
                                 pass
                         fallback = f"[图片：{escape(raw_alt)}]" + (f"（{escape(raw_src)}）" if raw_src else "")
-                        story.append(Preformatted(
-                            textwrap.fill(fallback, width=50, break_long_words=True),
-                            ParagraphStyle("PRDImageFallback", fontName="STSong-Light", fontSize=8, leading=10, wordWrap="LTR"),
-                        ))
+                        story.append(ImageCaptionFlowable(fallback))
                         return
                     if isinstance(item, Tag) and item.find("img"):
                         for child in item.children:
