@@ -155,11 +155,12 @@ class ExportPrdTests(unittest.TestCase):
                 encoding="utf-8",
             )
             output = root / "out"
-            subprocess.run(
+            result = subprocess.run(
                 [sys.executable, str(EXPORTER), str(source), "--out-dir", str(output),
                  "--formats", "docx,pdf,html"],
-                check=True, capture_output=True, text=True,
+                check=False, capture_output=True, text=True,
             )
+            self.assertEqual(result.returncode, 0, result.stderr)
             word = Document(output / "table-image.docx")
             self.assertEqual(len(word.inline_shapes), 1)
             self.assertLessEqual(word.inline_shapes[0].width, Cm(7.5))
