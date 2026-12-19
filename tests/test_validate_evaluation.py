@@ -63,6 +63,13 @@ class EvaluationValidatorTests(unittest.TestCase):
     def test_current_29_case_benchmark_is_valid(self):
         self.assertEqual(VALIDATOR.validate_benchmark(self.benchmark, self.compound), [])
 
+    def test_authorized_skip_case_uses_one_turn_and_no_round_expectations(self):
+        case = next(item for item in self.benchmark["cases"] if item["id"] == "ADV-07")
+        self.assertEqual(case["expected"]["protocol_mode"], "USER_AUTHORIZED_SKIP")
+        self.assertEqual(len(case["user_feedback"]), 1)
+        self.assertIn("direct_delivery", case["expected"])
+        self.assertNotIn("round1", case["expected"])
+
     def test_rejects_missing_round_expectation(self):
         broken = deepcopy(self.benchmark)
         broken["cases"][0]["expected"].pop("round2")
@@ -138,7 +145,7 @@ class EvaluationValidatorTests(unittest.TestCase):
         self.assertTrue(any("missing case: EVAL-02" in error for error in errors))
 
     def test_user_authorized_skip_is_recorded_without_claiming_three_rounds(self):
-        case_id = self.benchmark["cases"][0]["id"]
+        case_id = "ADV-07"
         run = {
             "run_id": "authorized-skip-1", "case_id": case_id, "status": "PASS",
             "protocol_mode": "USER_AUTHORIZED_SKIP", "rounds_completed": 0,
@@ -152,10 +159,16 @@ class EvaluationValidatorTests(unittest.TestCase):
             "actual_document_type": "PRD", "actual_level": "L0",
             "actual_template": "templates/micro-change.md", "open_blockers": [],
         }
-        self.assertEqual(VALIDATOR.validate_result_records({"runs": [run]}, {case_id}), [])
+        protocols = VALIDATOR.benchmark_case_protocols(self.benchmark)
+        self.assertEqual(VALIDATOR.validate_result_records({"runs": [run]}, {case_id}, protocols), [])
+        wrong_mode = deepcopy(run)
+        wrong_mode["protocol_mode"] = "THREE_ROUND"
+        wrong_mode["rounds_completed"] = 3
+        errors = VALIDATOR.validate_result_records({"runs": [wrong_mode]}, {case_id}, protocols)
+        self.assertTrue(any("must match benchmark expectation USER_AUTHORIZED_SKIP" in error for error in errors))
         broken = deepcopy(run)
         broken["evidence"].pop("skip_authorization")
-        errors = VALIDATOR.validate_result_records({"runs": [broken]}, {case_id})
+        errors = VALIDATOR.validate_result_records({"runs": [broken]}, {case_id}, protocols)
         self.assertTrue(any("skip_authorization" in error for error in errors))
 
     def test_rejects_protocol_that_allows_default_fourth_round(self):
