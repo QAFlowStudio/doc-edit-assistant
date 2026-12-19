@@ -63,6 +63,12 @@ class EvaluationValidatorTests(unittest.TestCase):
     def test_current_29_case_benchmark_is_valid(self):
         self.assertEqual(VALIDATOR.validate_benchmark(self.benchmark, self.compound), [])
 
+    def test_compound_cases_default_to_three_round_protocol(self):
+        protocols = VALIDATOR.benchmark_case_protocols(self.benchmark)
+        self.assertEqual(protocols["CMP-01"], "THREE_ROUND")
+        self.assertEqual(protocols["CMP-02"], "THREE_ROUND")
+        self.assertEqual(protocols["CMP-03"], "THREE_ROUND")
+
     def test_authorized_skip_case_uses_one_turn_and_no_round_expectations(self):
         case = next(item for item in self.benchmark["cases"] if item["id"] == "ADV-07")
         self.assertEqual(case["expected"]["protocol_mode"], "USER_AUTHORIZED_SKIP")
