@@ -503,7 +503,7 @@ if len(dimensions) != 5 or sum(item.get("weight", 0) for item in dimensions) != 
 # Cross-document consistency and adaptive page-location regression checks.
 ui_spec = (ROOT / "references/ui-field-and-module-spec.md").read_text(encoding="utf-8")
 quality_spec = (ROOT / "references/quality-review.md").read_text(encoding="utf-8")
-quality_section_ids = re.findall(r"^## ([A-J])\\.", quality_spec, re.MULTILINE)
+quality_section_ids = re.findall(r"^## ([A-J])\.", quality_spec, re.MULTILINE)
 if len(quality_section_ids) != len(set(quality_section_ids)):
     fail("quality review section identifiers must be unique")
 compat_template = (ROOT / "templates/requirements-document-template.md").read_text(encoding="utf-8")
