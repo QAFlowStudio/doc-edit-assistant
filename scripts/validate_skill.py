@@ -504,7 +504,7 @@ if len(dimensions) != 5 or sum(item.get("weight", 0) for item in dimensions) != 
 ui_spec = (ROOT / "references/ui-field-and-module-spec.md").read_text(encoding="utf-8")
 quality_spec = (ROOT / "references/quality-review.md").read_text(encoding="utf-8")
 quality_review_dimensions = quality_spec.split("## 3. 需求文档质量评分", 1)[0]
-quality_section_ids = re.findall(r"^### ([A-J])\\.", quality_review_dimensions, re.MULTILINE)
+quality_section_ids = re.findall(r"^### ([A-J])\.", quality_review_dimensions, re.MULTILINE)
 if quality_section_ids != list("ABCDEFGHIJ"):
     fail("quality review dimensions must be uniquely numbered A through J in order")
 compat_template = (ROOT / "templates/requirements-document-template.md").read_text(encoding="utf-8")
