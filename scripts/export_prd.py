@@ -275,7 +275,16 @@ def export_docx(source_html: str, output: Path, style_name: str, base_dir: Path 
                     cell.text = ""
                     p = cell.paragraphs[0]
                     p.paragraph_format.first_line_indent = Pt(0)
-                    add_inline_runs(p, source_cell, style, min(style["body_size"], 10), base_dir, sec.page_width - sec.left_margin - sec.right_margin, (sec.page_height - sec.top_margin - sec.bottom_margin) * 0.65)
+                    # Images inside a table cell must fit the cell, not the full page frame.
+                    add_inline_runs(
+                        p,
+                        source_cell,
+                        style,
+                        min(style["body_size"], 10),
+                        base_dir,
+                        max(Cm(1), column_width - Cm(0.25)),
+                        (sec.page_height - sec.top_margin - sec.bottom_margin) * 0.4,
+                    )
                     if ri == 0 or source_cell.name == "th":
                         set_cell_shading(cell)
                         for run in p.runs:
@@ -483,8 +492,19 @@ def export_pdf(source_html: str, output: Path, style_name: str, base_dir: Path |
         elif name == "table":
             data = []
             for row in node.find_all("tr"):
-                data.append([Paragraph(pdf_inline(cell, base_dir, doc.width, doc.height * 0.65), ParagraphStyle("Cell", parent=body_style, fontSize=8.5, leading=12, firstLineIndent=0))
-                    for cell in row.find_all(["th", "td"], recursive=False)])
+                source_cells = row.find_all(["th", "td"], recursive=False)
+                data.append([
+                    Paragraph(
+                        pdf_inline(
+                            cell,
+                            base_dir,
+                            max(1, doc.width / max(len(source_cells), 1) - 10),
+                            doc.height * 0.4,
+                        ),
+                        ParagraphStyle("Cell", parent=body_style, fontSize=8.5, leading=12, firstLineIndent=0),
+                    )
+                    for cell in source_cells
+                ])
             if data:
                 column_count = max(len(row) for row in data)
                 # Fixed page-aware widths prevent content-heavy or many-column
