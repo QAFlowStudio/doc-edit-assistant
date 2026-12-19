@@ -363,7 +363,19 @@ def export_pdf(source_html: str, output: Path, style_name: str, base_dir: Path |
         if name in ("h1", "h2", "h3", "h4"):
             story.append(Paragraph(pdf_inline(node, base_dir, max(1, doc.width - max(body_style.firstLineIndent, 100)), doc.height * 0.65), heading_styles[int(name[1])]))
         elif name == "p":
-            story.append(Paragraph(pdf_inline(node, base_dir, doc.width, doc.height * 0.65), body_style))
+            paragraph_style = body_style
+            if node.find("img"):
+                # ReportLab's CJK splitter can fail on image-only fragments with
+                # extreme aspect ratios; LTR wrapping keeps the image fragment stable.
+                paragraph_style = ParagraphStyle(
+                    "PRDImageParagraph",
+                    parent=body_style,
+                    wordWrap="LTR",
+                )
+            story.append(Paragraph(
+                pdf_inline(node, base_dir, max(1, doc.width - max(body_style.firstLineIndent, 100)), doc.height * 0.65),
+                paragraph_style,
+            ))
         elif name in ("ul", "ol"):
             def build_list(list_node, depth=0):
                 items = []
