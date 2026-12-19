@@ -147,7 +147,7 @@ CodeArts Agent 原生支持 Skill：Skill 是包含必需 `SKILL.md` 与可选 `
 2. 打开 CodeArts Agent IDE，进入「设置 → 技能与规则 → 全部已安装」。
 3. 在「项目级」或「个人级」页签中，使用技能菜单的「导入」，选择 ZIP 包。
 4. 完成安全检测并添加；在技能列表中确认 Doc Edit Assistant 已安装且启用。
-5. 在聊天框中使用 `/doc-edit-assistant` 选择技能，或明确要求“使用 Doc Edit Assistant”；确认响应识别出 Skill 版本 1.9.0。
+5. 在聊天框中使用 `/doc-edit-assistant` 选择技能，或明确要求“使用 Doc Edit Assistant”；确认响应识别出 Skill 版本 2.1.0。
 
 CodeArts Agent 官方文档说明每次仅支持上传一个 ZIP，包内可包含一个或多个 Skill 文件夹，ZIP 总大小不得超过 5 MB。当前打包器仅打包一个 Skill，并在 CI 中检查包大小限制。
 
