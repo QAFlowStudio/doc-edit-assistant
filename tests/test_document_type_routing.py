@@ -1,4 +1,5 @@
 from pathlib import Path
+import json
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -76,6 +77,35 @@ class DocumentTypeRoutingTests(unittest.TestCase):
             "templates/requirements-document-template.md",
         ):
             self.assertTrue((ROOT / rel).is_file())
+
+
+    def test_evaluation_benchmark_covers_all_core_routes_and_adversarial_cases(self):
+        benchmark = json.loads((ROOT / "tests/evaluation/benchmark-cases.json").read_text(encoding="utf-8"))
+        cases = benchmark["cases"]
+        ids = [case["id"] for case in cases]
+        self.assertEqual(len(ids), len(set(ids)), "benchmark case IDs must be unique")
+        core = {
+            (case["document_type"], case["expected"].get("level"))
+            for case in cases
+            if case["id"].startswith(("TECH-", "REPORT-", "EVAL-"))
+        }
+        for document_type in ("PRD", "TECHNICAL_SOLUTION", "TEST_REPORT"):
+            for level in ("L0", "L1", "L2", "L3"):
+                self.assertIn((document_type, level), core, f"missing core route: {document_type}/{level}")
+        required_adversarial = {
+            "ADV-01", "ADV-02", "ADV-03", "ADV-04",
+            "ADV-05", "ADV-06", "ADV-07", "ADV-08", "ADV-09", "ADV-10",
+            "ADV-11", "ADV-12",
+        }
+        self.assertTrue(required_adversarial.issubset(set(ids)))
+        for case in cases:
+            with self.subTest(case=case["id"]):
+                self.assertTrue(case.get("input", "").strip())
+                mode = case.get("expected", {}).get("protocol_mode", "THREE_ROUND")
+                expected_feedback_count = 1 if mode == "USER_AUTHORIZED_SKIP" else 3
+                self.assertEqual(len(case.get("user_feedback", [])), expected_feedback_count)
+                self.assertTrue(case.get("expected", {}).get("checks") or case.get("expected", {}).get("final") or case.get("expected", {}).get("round1") or case.get("expected", {}).get("direct_delivery"))
+                self.assertTrue(case.get("failure"), "each scenario must define observable failure modes")
 
 
 if __name__ == "__main__":

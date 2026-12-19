@@ -22,6 +22,7 @@ class EvaluationBenchmarkTests(unittest.TestCase):
                     "round1": ["identify"],
                     "round2": ["clarify"],
                     "round3": ["draft"],
+                    "final": ["revise and deliver after third feedback", "do not ask a fourth confirmation"],
                 },
                 "user_feedback": ["one", "two", "three"],
                 "failure": ["do not invent facts"],
@@ -29,7 +30,7 @@ class EvaluationBenchmarkTests(unittest.TestCase):
 
     def test_core_matrix_and_compound_cases_are_required(self):
         errors = validate_benchmark(
-            {"schema_version": "1", "protocol": {}, "scoring_dimensions": {}, "cases": self.cases},
+            {"schema_version": "1", "protocol": {"rounds": 3, "after_third_feedback": "revise_and_deliver_without_fourth_confirmation"}, "scoring_dimensions": {}, "cases": self.cases},
             "CMP-01 CMP-02 CMP-03",
         )
         self.assertEqual(errors, [])
@@ -41,7 +42,7 @@ class EvaluationBenchmarkTests(unittest.TestCase):
             {"schema_version": "1", "protocol": {}, "scoring_dimensions": {}, "cases": broken},
             "CMP-01 CMP-02 CMP-03",
         )
-        self.assertTrue(any("exactly three user_feedback" in error for error in errors))
+        self.assertTrue(any("expected 3 non-empty user_feedback" in error for error in errors))
 
     def test_pass_requires_three_rounds_evidence_and_nine_points(self):
         run = {
@@ -60,7 +61,13 @@ class EvaluationBenchmarkTests(unittest.TestCase):
             "actual_level": "L0",
             "actual_template": "micro-change",
         }
-        self.assertEqual(validate_result_records({"runs": [run]}, {case["id"] for case in self.cases}), [])
+        remaining = [
+            {"run_id": f"not-run-{case['id']}", "case_id": case["id"], "status": "NOT_RUN"}
+            for case in self.cases if case["id"] != run["case_id"]
+        ]
+        self.assertEqual(
+            validate_result_records({"runs": [run, *remaining]}, {case["id"] for case in self.cases}), []
+        )
 
     def test_pass_without_evidence_or_with_low_score_is_rejected(self):
         run = {

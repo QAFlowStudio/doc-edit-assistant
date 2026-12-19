@@ -29,7 +29,7 @@ jobs:
       - name: Test DOCX, PDF, and HTML exporters
         run: python -m unittest discover -s tests -p 'test_*.py' -v
       - name: Validate business evaluation benchmark
-        run: python scripts/validate_evaluation.py
+        run: python scripts/validate_evaluation.py --results tests/evaluation/results-template.json
       - name: Build sample multi-format exports
         run: python scripts/export_prd.py tests/fixtures/sample-prd.md --style internet --formats docx,pdf,html --out-dir dist/export-smoke
       - name: Build WorkBuddy Skill package
