@@ -149,9 +149,9 @@ class ExportPrdTests(unittest.TestCase):
             Image.new("RGB", (1600, 800), "blue").save(root / "wide.png")
             source = root / "table-image.md"
             source.write_text(
-                "# 表格图片验证\\n\\n"
-                "| 素材 | 说明 |\\n|---|---|\\n"
-                "| ![表格截图](wide.png) | 表格内图片应受单元格宽度约束 |\\n",
+                "# 表格图片验证\n\n"
+                "| 素材 | 说明 |\n|---|---|\n"
+                "| ![表格截图](wide.png) | 表格内图片应受单元格宽度约束 |\n",
                 encoding="utf-8",
             )
             output = root / "out"
