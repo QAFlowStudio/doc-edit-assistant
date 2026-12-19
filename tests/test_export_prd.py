@@ -255,10 +255,10 @@ class ExportPrdTests(unittest.TestCase):
             Image.new("RGB", (300, 2400), "white").save(root / "portrait.png")
             source = root / "images.md"
             source.write_text(
-                "# 图片尺寸约束验证\\n\\n"
-                "![超宽横幅](banner.png)\\n\\n"
-                "![超高截图](portrait.png)\\n\\n"
-                "![重复横幅](banner.png)\\n",
+                "# 图片尺寸约束验证\n\n"
+                "![超宽横幅](banner.png)\n\n"
+                "![超高截图](portrait.png)\n\n"
+                "![重复横幅](banner.png)\n",
                 encoding="utf-8",
             )
             output = root / "out"
@@ -304,7 +304,7 @@ class ExportPrdTests(unittest.TestCase):
             self.assertEqual(len(image_draws), 3, f"expected 3 image placements, got {image_draws}")
             self.assertIn((2400, 300), image_draws, "wide banner must be embedded")
             self.assertIn((300, 2400), image_draws, "portrait screenshot must be embedded")
-            pdf_text = "\\n".join(page.extract_text() or "" for page in pdf.pages)
+            pdf_text = "\n".join(page.extract_text() or "" for page in pdf.pages)
             self.assertIn("超宽横幅", pdf_text)
             self.assertIn("超高截图", pdf_text)
             self.assertIn("重复横幅", pdf_text)
