@@ -366,6 +366,30 @@ class ImageCaptionFlowable(Flowable):
         self.canv.restoreState()
 
 
+
+class LocalPDFImage(RLImage):
+    """Draw local files by path so ReportLab keys XObjects by filename, not pixels alone.
+
+    ReportLab's ImageReader cache digest omits image dimensions. Two different
+    images with identical raw pixel bytes (for example, solid-color images with
+    equal pixel counts but different aspect ratios) can therefore collide and
+    reuse the first image's dimensions and content. Passing the verified local
+    filename to Canvas.drawImage gives each distinct source path its own stable
+    XObject while still reusing repeated references to the same file.
+    """
+    def draw(self):
+        dx = getattr(self, "_offs_x", 0)
+        dy = getattr(self, "_offs_y", 0)
+        self.canv.drawImage(
+            self.filename,
+            dx,
+            dy,
+            self.drawWidth,
+            self.drawHeight,
+            mask=self._mask,
+        )
+
+
 def export_pdf(source_html: str, output: Path, style_name: str, base_dir: Path | None = None):
     style = STYLES[style_name]
     body_style, heading_styles = reportlab_styles(style_name)
@@ -402,7 +426,7 @@ def export_pdf(source_html: str, output: Path, style_name: str, base_dir: Path |
                                 # Keep the image and its identifying caption together
                                 # when the remaining page space is insufficient.
                                 story.append(KeepTogether([
-                                    RLImage(
+                                    LocalPDFImage(
                                         str(local_path),
                                         width=image_width * scale,
                                         height=image_height * scale,
