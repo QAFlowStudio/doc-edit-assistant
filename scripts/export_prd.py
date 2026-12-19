@@ -22,7 +22,7 @@ from reportlab.lib.utils import ImageReader
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.cidfonts import UnicodeCIDFont
-from reportlab.platypus import HRFlowable, ListFlowable, ListItem, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle, Preformatted
+from reportlab.platypus import HRFlowable, ListFlowable, ListItem, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle, Preformatted, Image as RLImage
 from xml.sax.saxutils import escape
 
 STYLES = {
@@ -363,19 +363,48 @@ def export_pdf(source_html: str, output: Path, style_name: str, base_dir: Path |
         if name in ("h1", "h2", "h3", "h4"):
             story.append(Paragraph(pdf_inline(node, base_dir, max(1, doc.width - max(body_style.firstLineIndent, 100)), doc.height * 0.65), heading_styles[int(name[1])]))
         elif name == "p":
-            paragraph_style = body_style
             if node.find("img"):
-                # ReportLab's CJK splitter can fail on image-only fragments with
-                # extreme aspect ratios; LTR wrapping keeps the image fragment stable.
-                paragraph_style = ParagraphStyle(
-                    "PRDImageParagraph",
-                    parent=body_style,
-                    wordWrap="LTR",
-                )
-            story.append(Paragraph(
-                pdf_inline(node, base_dir, max(1, doc.width - max(body_style.firstLineIndent, 100)), doc.height * 0.65),
-                paragraph_style,
-            ))
+                def append_image_parts(item):
+                    if isinstance(item, Tag) and item.name == "img":
+                        raw_src = item.get("src", "")
+                        raw_alt = item.get("alt", "图片")
+                        local_path = resolve_local_asset(raw_src, base_dir)
+                        if local_path:
+                            try:
+                                image_width, image_height = ImageReader(str(local_path)).getSize()
+                                scale = min(
+                                    max(1, doc.width - 24) / max(image_width, 1),
+                                    (doc.height * 0.65) / max(image_height, 1),
+                                    1.0,
+                                )
+                                story.append(RLImage(
+                                    str(local_path),
+                                    width=image_width * scale,
+                                    height=image_height * scale,
+                                ))
+                                caption = f"[图片：{escape(raw_alt)}]" + (f"（{escape(raw_src)}）" if raw_src else "")
+                                story.append(Paragraph(caption, ParagraphStyle(
+                                    "PRDImageCaption", parent=body_style, firstLineIndent=0
+                                )))
+                                return
+                            except Exception:
+                                pass
+                        fallback = f"[图片：{escape(raw_alt)}]" + (f"（{escape(raw_src)}）" if raw_src else "")
+                        story.append(Paragraph(fallback, ParagraphStyle(
+                            "PRDImageFallback", parent=body_style, firstLineIndent=0
+                        )))
+                        return
+                    if isinstance(item, Tag) and item.find("img"):
+                        for child in item.children:
+                            append_image_parts(child)
+                        return
+                    fragment = pdf_inline(item, base_dir, doc.width, doc.height * 0.65)
+                    if fragment.strip():
+                        story.append(Paragraph(fragment, body_style))
+                for child in node.children:
+                    append_image_parts(child)
+            else:
+                story.append(Paragraph(pdf_inline(node, base_dir, doc.width, doc.height * 0.65), body_style))
         elif name in ("ul", "ol"):
             def build_list(list_node, depth=0):
                 items = []
