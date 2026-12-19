@@ -10,6 +10,7 @@ from PIL import Image
 from bs4 import BeautifulSoup
 from docx import Document
 from pypdf import PdfReader
+from pypdf.generic import ContentStream
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPORTER = ROOT / "scripts" / "export_prd.py"
@@ -283,8 +284,26 @@ class ExportPrdTests(unittest.TestCase):
 
             pdf = PdfReader(str(output / "images.pdf"))
             self.assertTrue(pdf.pages)
-            embedded_images = [image for page in pdf.pages for image in page.images]
-            self.assertEqual(len(embedded_images), 3)
+            # Count image draw operations, not unique image resources: PDF generators
+            # may reuse one XObject when the same source image appears more than once.
+            image_draws = []
+            for page in pdf.pages:
+                resources = page.get("/Resources", {})
+                xobjects = resources.get("/XObject", {})
+                contents = page.get_contents()
+                if contents is None:
+                    continue
+                for operands, operator in ContentStream(contents, pdf).operations:
+                    if operator == b"Do" and operands:
+                        image_ref = xobjects.get(operands[0])
+                        if image_ref is None:
+                            continue
+                        image_obj = image_ref.get_object()
+                        if image_obj.get("/Subtype") == "/Image":
+                            image_draws.append((int(image_obj.get("/Width", 0)), int(image_obj.get("/Height", 0))))
+            self.assertEqual(len(image_draws), 3, f"expected 3 image placements, got {image_draws}")
+            self.assertIn((2400, 300), image_draws, "wide banner must be embedded")
+            self.assertIn((300, 2400), image_draws, "portrait screenshot must be embedded")
             pdf_text = "\\n".join(page.extract_text() or "" for page in pdf.pages)
             self.assertIn("超宽横幅", pdf_text)
             self.assertIn("超高截图", pdf_text)
