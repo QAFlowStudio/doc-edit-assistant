@@ -42,6 +42,14 @@ def render_markdown(source: str) -> str:
     renderer = mistune.create_markdown(plugins=["table", "task_lists", "strikethrough", "url"])
     return renderer(source)
 
+
+def extract_document_title(source_html: str, fallback: str) -> str:
+    """Use the document's first-level heading as metadata title when available."""
+    soup = BeautifulSoup(source_html, "html.parser")
+    heading = soup.find("h1")
+    title = heading.get_text(" ", strip=True) if heading else ""
+    return title or fallback
+
 def set_run_font(run, east: str, size: float, bold: bool = False, italic: bool = False):
     run.font.name = "Times New Roman"
     run._element.get_or_add_rPr().get_or_add_rFonts().set(qn("w:eastAsia"), east)
@@ -547,13 +555,14 @@ def main():
         parser.error(f"unsupported or empty formats: {sorted(unsupported)}")
     rendered = render_markdown(args.source.read_text(encoding="utf-8"))
     basename = args.name or args.source.stem
+    document_title = extract_document_title(rendered, basename)
     args.out_dir.mkdir(parents=True, exist_ok=True)
     if "docx" in formats:
-        export_docx(rendered, args.out_dir / f"{basename}.docx", args.style, args.source.resolve().parent, basename)
+        export_docx(rendered, args.out_dir / f"{basename}.docx", args.style, args.source.resolve().parent, document_title)
     if "pdf" in formats:
-        export_pdf(rendered, args.out_dir / f"{basename}.pdf", args.style, args.source.resolve().parent, basename)
+        export_pdf(rendered, args.out_dir / f"{basename}.pdf", args.style, args.source.resolve().parent, document_title)
     if "html" in formats:
-        export_html(rendered, args.out_dir / f"{basename}.html", basename, args.style)
+        export_html(rendered, args.out_dir / f"{basename}.html", document_title, args.style)
     print("Exported: " + ", ".join(str(args.out_dir / f"{basename}.{ext}") for ext in formats))
 
 if __name__ == "__main__":
