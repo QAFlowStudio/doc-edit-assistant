@@ -382,14 +382,14 @@ def export_pdf(source_html: str, output: Path, style_name: str, base_dir: Path |
                                 ))
                                 caption = f"[图片：{escape(raw_alt)}]" + (f"（{escape(raw_src)}）" if raw_src else "")
                                 story.append(Paragraph(caption, ParagraphStyle(
-                                    "PRDImageCaption", parent=body_style, firstLineIndent=0
+                                    "PRDImageCaption", parent=body_style, firstLineIndent=0, wordWrap="LTR"
                                 )))
                                 return
                             except Exception:
                                 pass
                         fallback = f"[图片：{escape(raw_alt)}]" + (f"（{escape(raw_src)}）" if raw_src else "")
                         story.append(Paragraph(fallback, ParagraphStyle(
-                            "PRDImageFallback", parent=body_style, firstLineIndent=0
+                            "PRDImageFallback", parent=body_style, firstLineIndent=0, wordWrap="LTR"
                         )))
                         return
                     if isinstance(item, Tag) and item.find("img"):
