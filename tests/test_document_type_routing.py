@@ -101,8 +101,10 @@ class DocumentTypeRoutingTests(unittest.TestCase):
         for case in cases:
             with self.subTest(case=case["id"]):
                 self.assertTrue(case.get("input", "").strip())
-                self.assertEqual(len(case.get("user_feedback", [])), 3)
-                self.assertTrue(case.get("expected", {}).get("checks") or case.get("expected", {}).get("final") or case.get("expected", {}).get("round1"))
+                mode = case.get("expected", {}).get("protocol_mode", "THREE_ROUND")
+                expected_feedback_count = 1 if mode == "USER_AUTHORIZED_SKIP" else 3
+                self.assertEqual(len(case.get("user_feedback", [])), expected_feedback_count)
+                self.assertTrue(case.get("expected", {}).get("checks") or case.get("expected", {}).get("final") or case.get("expected", {}).get("round1") or case.get("expected", {}).get("direct_delivery"))
                 self.assertTrue(case.get("failure"), "each scenario must define observable failure modes")
 
 
