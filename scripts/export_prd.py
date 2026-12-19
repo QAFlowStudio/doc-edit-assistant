@@ -304,7 +304,7 @@ def reportlab_styles(style_name: str):
     for level, (_, size, bold, alignment) in style["heading"].items():
         headings[level] = ParagraphStyle(f"PRDH{level}", parent=base["Heading1"], fontName="STSong-Light",
             fontSize=size * 0.75, leading=size * 0.95, spaceBefore=12 if level == 1 else 8,
-            spaceAfter=6, alignment=TA_CENTER if alignment == "center" else TA_LEFT, wordWrap="CJK")
+            spaceAfter=6, alignment=TA_CENTER if alignment == "center" else TA_LEFT, wordWrap="LTR")
     return body, headings
 
 def pdf_inline(node, base_dir: Path | None = None, max_image_width: float = 400, max_image_height: float = 300) -> str:
