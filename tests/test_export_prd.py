@@ -9,6 +9,7 @@ import zipfile
 from PIL import Image
 from bs4 import BeautifulSoup
 from docx import Document
+from docx.shared import Cm
 from pypdf import PdfReader
 from pypdf.generic import ContentStream
 
@@ -141,6 +142,36 @@ class ExportPrdTests(unittest.TestCase):
             self.assertIn("图片：损坏图片", pdf_text)
             self.assertIn("图片：格式错误地址", pdf_text)
             self.assertIn("broken.png", pdf_text)
+
+    def test_table_images_fit_cells_and_preserve_alt_text_across_formats(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            Image.new("RGB", (1600, 800), "blue").save(root / "wide.png")
+            source = root / "table-image.md"
+            source.write_text(
+                "# 表格图片验证\\n\\n"
+                "| 素材 | 说明 |\\n|---|---|\\n"
+                "| ![表格截图](wide.png) | 表格内图片应受单元格宽度约束 |\\n",
+                encoding="utf-8",
+            )
+            output = root / "out"
+            subprocess.run(
+                [sys.executable, str(EXPORTER), str(source), "--out-dir", str(output),
+                 "--formats", "docx,pdf,html"],
+                check=True, capture_output=True, text=True,
+            )
+            word = Document(output / "table-image.docx")
+            self.assertEqual(len(word.inline_shapes), 1)
+            self.assertLessEqual(word.inline_shapes[0].width, Cm(7.5))
+            with zipfile.ZipFile(output / "table-image.docx") as package:
+                xml = package.read("word/document.xml").decode("utf-8")
+                self.assertIn('descr="表格截图"', xml)
+            pdf = PdfReader(str(output / "table-image.pdf"))
+            self.assertEqual(sum(len(page.images) for page in pdf.pages), 1)
+            html_soup = BeautifulSoup((output / "table-image.html").read_text(encoding="utf-8"), "html.parser")
+            image = html_soup.find("img", alt="表格截图")
+            self.assertIsNotNone(image)
+            self.assertEqual(image.get("src"), "wide.png")
 
     def test_task_lists_and_long_tables_preserve_semantics_across_formats(self):
         with tempfile.TemporaryDirectory() as directory:
