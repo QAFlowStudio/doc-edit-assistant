@@ -12,7 +12,8 @@ from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT, WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-from docx.shared import Cm, Pt
+from docx.shared import Cm, Emu, Pt
+from PIL import Image
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
 from reportlab.lib.pagesizes import A4, landscape
@@ -100,7 +101,7 @@ def resolve_local_asset(src: str, base_dir: Path | None = None) -> Path | None:
         return None
 
 
-def add_inline_runs(paragraph, node, style, size=None, base_dir=None):
+def add_inline_runs(paragraph, node, style, size=None, base_dir=None, max_image_width=None, max_image_height=None):
     size = size or style["body_size"]
     east = style["body_font"]
     def walk(item, bold=False, italic=False, code=False):
@@ -129,7 +130,20 @@ def add_inline_runs(paragraph, node, style, size=None, base_dir=None):
             embedded = False
             if local_path:
                 try:
-                    picture = paragraph.add_run().add_picture(str(local_path), width=Cm(12))
+                    with Image.open(local_path) as image_file:
+                        pixel_width, pixel_height = image_file.size
+                    max_width = max_image_width or Cm(12)
+                    max_height = max_image_height or Cm(18)
+                    scale = min(
+                        max_width / Emu(pixel_width * 9525),
+                        max_height / Emu(pixel_height * 9525),
+                        1.0,
+                    )
+                    picture = paragraph.add_run().add_picture(
+                        str(local_path),
+                        width=Emu(int(pixel_width * scale * 9525)),
+                        height=Emu(int(pixel_height * scale * 9525)),
+                    )
                     picture._inline.docPr.set("descr", alt)
                     embedded = True
                 except Exception:
@@ -201,9 +215,9 @@ def export_docx(source_html: str, output: Path, style_name: str, base_dir: Path 
         name = getattr(node, "name", None)
         if name in ("h1", "h2", "h3", "h4"):
             p = doc.add_paragraph(style=heading_styles[int(name[1])])
-            add_inline_runs(p, node, style, style["heading"][int(name[1])][1], base_dir)
+            add_inline_runs(p, node, style, style["heading"][int(name[1])][1], base_dir, sec.page_width - sec.left_margin - sec.right_margin, (sec.page_height - sec.top_margin - sec.bottom_margin) * 0.65)
         elif name == "p":
-            add_inline_runs(doc.add_paragraph(), node, style, base_dir=base_dir)
+            add_inline_runs(doc.add_paragraph(), node, style, base_dir=base_dir, max_image_width=sec.page_width - sec.left_margin - sec.right_margin, max_image_height=(sec.page_height - sec.top_margin - sec.bottom_margin) * 0.65)
         elif name in ("ul", "ol"):
             for li in node.find_all("li", recursive=False):
                 p = doc.add_paragraph(style="List Bullet" if name == "ul" else "List Number")
@@ -212,7 +226,7 @@ def export_docx(source_html: str, output: Path, style_name: str, base_dir: Path 
                 for child in li.children:
                     if isinstance(child, Tag) and child.name in ("ul", "ol"):
                         continue
-                    add_inline_runs(p, child, style, base_dir=base_dir)
+                    add_inline_runs(p, child, style, base_dir=base_dir, max_image_width=sec.page_width - sec.left_margin - sec.right_margin, max_image_height=(sec.page_height - sec.top_margin - sec.bottom_margin) * 0.65)
                 for nested in li.find_all(["ul", "ol"], recursive=False):
                     add_block(nested, depth + 1)
         elif name == "blockquote":
@@ -254,7 +268,7 @@ def export_docx(source_html: str, output: Path, style_name: str, base_dir: Path 
                     cell.text = ""
                     p = cell.paragraphs[0]
                     p.paragraph_format.first_line_indent = Pt(0)
-                    add_inline_runs(p, source_cell, style, min(style["body_size"], 10), base_dir)
+                    add_inline_runs(p, source_cell, style, min(style["body_size"], 10), base_dir, sec.page_width - sec.left_margin - sec.right_margin, (sec.page_height - sec.top_margin - sec.bottom_margin) * 0.65)
                     if ri == 0 or source_cell.name == "th":
                         set_cell_shading(cell)
                         for run in p.runs:
@@ -294,12 +308,12 @@ def reportlab_styles(style_name: str):
             spaceAfter=6, alignment=TA_CENTER if alignment == "center" else TA_LEFT, wordWrap="CJK")
     return body, headings
 
-def pdf_inline(node, base_dir: Path | None = None) -> str:
+def pdf_inline(node, base_dir: Path | None = None, max_image_width: float = 400, max_image_height: float = 300) -> str:
     if isinstance(node, NavigableString):
         return escape(str(node)).replace("\n", "<br/>")
     if not isinstance(node, Tag):
         return ""
-    content = "".join(pdf_inline(c, base_dir) for c in node.children)
+    content = "".join(pdf_inline(c, base_dir, max_image_width, max_image_height) for c in node.children)
     if node.name in ("strong", "b"):
         return f"<b>{content}</b>"
     if node.name in ("em", "i"):
@@ -317,7 +331,7 @@ def pdf_inline(node, base_dir: Path | None = None) -> str:
         if local_path:
             try:
                 width, height = ImageReader(str(local_path)).getSize()
-                scale = min(400 / max(width, 1), 300 / max(height, 1), 2.0)
+                scale = min(max_image_width / max(width, 1), max_image_height / max(height, 1), 1.0)
                 image_tag = (
                     f'<img src="{html.escape(str(local_path), quote=True)}" '
                     f'width="{width * scale:.1f}" height="{height * scale:.1f}" valign="middle"/>'
@@ -347,14 +361,14 @@ def export_pdf(source_html: str, output: Path, style_name: str, base_dir: Path |
     def add_block(node):
         name = getattr(node, "name", None)
         if name in ("h1", "h2", "h3", "h4"):
-            story.append(Paragraph(pdf_inline(node, base_dir), heading_styles[int(name[1])]))
+            story.append(Paragraph(pdf_inline(node, base_dir, doc.width, doc.height * 0.65), heading_styles[int(name[1])]))
         elif name == "p":
-            story.append(Paragraph(pdf_inline(node, base_dir), body_style))
+            story.append(Paragraph(pdf_inline(node, base_dir, doc.width, doc.height * 0.65), body_style))
         elif name in ("ul", "ol"):
             def build_list(list_node, depth=0):
                 items = []
                 for li in list_node.find_all("li", recursive=False):
-                    content = " ".join(pdf_inline(c, base_dir) for c in li.contents if not (isinstance(c, Tag) and c.name in ("ul", "ol")))
+                    content = " ".join(pdf_inline(c, base_dir, doc.width, doc.height * 0.65) for c in li.contents if not (isinstance(c, Tag) and c.name in ("ul", "ol")))
                     children = [build_list(child, depth + 1) for child in li.find_all(["ul", "ol"], recursive=False)]
                     items.append(ListItem([Paragraph(content, body_style), *children], leftIndent=14))
                 return ListFlowable(items, bulletType="bullet" if list_node.name == "ul" else "1", leftIndent=20 + depth * 12)
@@ -367,7 +381,7 @@ def export_pdf(source_html: str, output: Path, style_name: str, base_dir: Path |
         elif name == "table":
             data = []
             for row in node.find_all("tr"):
-                data.append([Paragraph(pdf_inline(cell, base_dir), ParagraphStyle("Cell", parent=body_style, fontSize=8.5, leading=12, firstLineIndent=0))
+                data.append([Paragraph(pdf_inline(cell, base_dir, doc.width, doc.height * 0.65), ParagraphStyle("Cell", parent=body_style, fontSize=8.5, leading=12, firstLineIndent=0))
                     for cell in row.find_all(["th", "td"], recursive=False)])
             if data:
                 column_count = max(len(row) for row in data)
