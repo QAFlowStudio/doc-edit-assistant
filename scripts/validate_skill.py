@@ -471,13 +471,30 @@ if len(case_ids) != len(set(case_ids)) or any(not case_id for case_id in case_id
 
 for case in cases:
     expected = case.get("expected", {})
-    for round_key in ("round1", "round2", "round3", "final"):
-        if not isinstance(expected.get(round_key), list) or not expected[round_key]:
-            fail(f"{case.get('id')} missing non-empty expected.{round_key}")
+    mode = expected.get("protocol_mode", "THREE_ROUND")
+    if mode == "THREE_ROUND":
+        round_keys = ("round1", "round2", "round3")
+        feedback_count = 3
+        if "direct_delivery" in expected:
+            fail(f"{case.get('id')} THREE_ROUND case must not define direct_delivery")
+    elif mode == "USER_AUTHORIZED_SKIP":
+        round_keys = ()
+        feedback_count = 1
+        if any(key in expected for key in ("round1", "round2", "round3")):
+            fail(f"{case.get('id')} authorized-skip case must not define round expectations")
+        direct_delivery = expected.get("direct_delivery")
+        if not isinstance(direct_delivery, list) or not direct_delivery or any(not isinstance(item, str) or not item.strip() for item in direct_delivery):
+            fail(f"{case.get('id')} missing non-empty expected.direct_delivery")
+    else:
+        fail(f"{case.get('id')} has unsupported expected.protocol_mode")
+    for required_key in (*round_keys, "final"):
+        if not isinstance(expected.get(required_key), list) or not expected[required_key]:
+            fail(f"{case.get('id')} missing non-empty expected.{required_key}")
     if not case.get("input") or not case.get("name"):
         fail(f"{case.get('id')} missing name or input")
-    if not isinstance(case.get("user_feedback"), list) or len(case["user_feedback"]) != 3 or any(not item.strip() for item in case["user_feedback"]):
-        fail(f"{case.get('id')} must define exactly three non-empty scripted user feedback messages")
+    feedback = case.get("user_feedback")
+    if not isinstance(feedback, list) or len(feedback) != feedback_count or any(not isinstance(item, str) or not item.strip() for item in feedback):
+        fail(f"{case.get('id')} must define {feedback_count} non-empty user feedback entr(y/ies) for {mode}")
 
 dimensions = benchmark.get("scoring_dimensions", [])
 if len(dimensions) != 5 or sum(item.get("weight", 0) for item in dimensions) != 10:
@@ -486,6 +503,9 @@ if len(dimensions) != 5 or sum(item.get("weight", 0) for item in dimensions) != 
 # Cross-document consistency and adaptive page-location regression checks.
 ui_spec = (ROOT / "references/ui-field-and-module-spec.md").read_text(encoding="utf-8")
 quality_spec = (ROOT / "references/quality-review.md").read_text(encoding="utf-8")
+quality_section_ids = re.findall(r"^## ([A-J])\\.", quality_spec, re.MULTILINE)
+if len(quality_section_ids) != len(set(quality_section_ids)):
+    fail("quality review section identifiers must be unique")
 compat_template = (ROOT / "templates/requirements-document-template.md").read_text(encoding="utf-8")
 location_cases = (ROOT / "tests/page-location-granularity-cases.md").read_text(encoding="utf-8")
 if "涉及字段、按钮、标签页、弹窗或抽屉时，继续定位到对应元素" in ui_spec:
