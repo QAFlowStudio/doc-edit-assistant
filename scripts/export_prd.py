@@ -387,7 +387,7 @@ def export_pdf(source_html: str, output: Path, style_name: str, base_dir: Path |
                                     ),
                                     Preformatted(
                                         textwrap.fill(caption, width=50, break_long_words=True),
-                                        ParagraphStyle("PRDImageCaption", fontName="STSong-Light", fontSize=8, leading=10),
+                                        ParagraphStyle("PRDImageCaption", fontName="STSong-Light", fontSize=8, leading=10, wordWrap="LTR"),
                                     ),
                                 ]))
                                 return
@@ -396,7 +396,7 @@ def export_pdf(source_html: str, output: Path, style_name: str, base_dir: Path |
                         fallback = f"[图片：{escape(raw_alt)}]" + (f"（{escape(raw_src)}）" if raw_src else "")
                         story.append(Preformatted(
                             textwrap.fill(fallback, width=50, break_long_words=True),
-                            ParagraphStyle("PRDImageFallback", fontName="STSong-Light", fontSize=8, leading=10),
+                            ParagraphStyle("PRDImageFallback", fontName="STSong-Light", fontSize=8, leading=10, wordWrap="LTR"),
                         ))
                         return
                     if isinstance(item, Tag) and item.find("img"):
