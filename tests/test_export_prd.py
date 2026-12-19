@@ -39,15 +39,16 @@ class ExportPrdTests(unittest.TestCase):
             source.write_text("# 技术方案评审\\n\\n方案说明。\\n", encoding="utf-8")
             output = root / "out"
             subprocess.run(
-                [sys.executable, str(EXPORTER), str(source), "--name", "技术方案评审",
-                 "--out-dir", str(output), "--formats", "docx,pdf"],
+                [sys.executable, str(EXPORTER), str(source),
+                 "--out-dir", str(output), "--formats", "docx,pdf,html"],
                 check=True, capture_output=True, text=True,
             )
-            word = Document(output / "技术方案评审.docx")
+            word = Document(output / "source.docx")
             self.assertEqual(word.core_properties.title, "技术方案评审")
-            pdf = PdfReader(str(output / "技术方案评审.pdf"))
+            pdf = PdfReader(str(output / "source.pdf"))
             self.assertEqual(pdf.metadata.title, "技术方案评审")
-            self.assertNotEqual(word.core_properties.title, "产品需求文档")
+            html_soup = BeautifulSoup((output / "source.html").read_text(encoding="utf-8"), "html.parser")
+            self.assertEqual(html_soup.title.get_text(), "技术方案评审")
 
     def test_internet_style_exports_three_real_formats(self):
         self.assert_all_formats(self.run_export("internet"), "internet")
