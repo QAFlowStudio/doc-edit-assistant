@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export one Markdown PRD source to styled DOCX, searchable PDF, and semantic HTML."""
+"""Export one Markdown document to styled DOCX, searchable PDF, and semantic HTML."""
 from __future__ import annotations
 import argparse
 import textwrap
@@ -170,7 +170,7 @@ def set_cell_shading(cell, fill="EAF0F6"):
     shd.set(qn("w:fill"), fill)
     cell._tc.get_or_add_tcPr().append(shd)
 
-def export_docx(source_html: str, output: Path, style_name: str, base_dir: Path | None = None):
+def export_docx(source_html: str, output: Path, style_name: str, base_dir: Path | None = None, title: str | None = None):
     style = STYLES[style_name]
     soup = BeautifulSoup(source_html, "html.parser")
     wide_table = any(
@@ -287,7 +287,7 @@ def export_docx(source_html: str, output: Path, style_name: str, base_dir: Path 
     field = OxmlElement("w:fldSimple")
     field.set(qn("w:instr"), " PAGE ")
     footer._p.append(field)
-    doc.core_properties.title = "产品需求文档"
+    doc.core_properties.title = title or output.stem
     doc.core_properties.subject = style["name"]
     doc.core_properties.author = "Doc Edit Assistant"
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -390,7 +390,7 @@ class LocalPDFImage(RLImage):
         )
 
 
-def export_pdf(source_html: str, output: Path, style_name: str, base_dir: Path | None = None):
+def export_pdf(source_html: str, output: Path, style_name: str, base_dir: Path | None = None, title: str | None = None):
     style = STYLES[style_name]
     body_style, heading_styles = reportlab_styles(style_name)
     soup = BeautifulSoup(source_html, "html.parser")
@@ -401,7 +401,7 @@ def export_pdf(source_html: str, output: Path, style_name: str, base_dir: Path |
     page_size = landscape(A4) if wide_table else A4
     top, bottom, left, right = style["margins"]
     doc = SimpleDocTemplate(str(output), pagesize=page_size, topMargin=top * rl_cm, bottomMargin=bottom * rl_cm,
-        leftMargin=left * rl_cm, rightMargin=right * rl_cm, title="产品需求文档", author="Doc Edit Assistant")
+        leftMargin=left * rl_cm, rightMargin=right * rl_cm, title=title or output.stem, author="Doc Edit Assistant")
     story = []
     def add_block(node):
         name = getattr(node, "name", None)
@@ -533,7 +533,7 @@ p{margin:.65em 0}table{border-collapse:collapse;width:100%;display:block;overflo
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", type=Path, help="Markdown PRD source")
+    parser.add_argument("source", type=Path, help="Markdown document source")
     parser.add_argument("--out-dir", type=Path, default=Path("dist"))
     parser.add_argument("--formats", default="docx,pdf,html", help="Comma-separated: docx,pdf,html")
     parser.add_argument("--style", choices=STYLES, default="internet")
@@ -549,9 +549,9 @@ def main():
     basename = args.name or args.source.stem
     args.out_dir.mkdir(parents=True, exist_ok=True)
     if "docx" in formats:
-        export_docx(rendered, args.out_dir / f"{basename}.docx", args.style, args.source.resolve().parent)
+        export_docx(rendered, args.out_dir / f"{basename}.docx", args.style, args.source.resolve().parent, basename)
     if "pdf" in formats:
-        export_pdf(rendered, args.out_dir / f"{basename}.pdf", args.style, args.source.resolve().parent)
+        export_pdf(rendered, args.out_dir / f"{basename}.pdf", args.style, args.source.resolve().parent, basename)
     if "html" in formats:
         export_html(rendered, args.out_dir / f"{basename}.html", basename, args.style)
     print("Exported: " + ", ".join(str(args.out_dir / f"{basename}.{ext}") for ext in formats))
