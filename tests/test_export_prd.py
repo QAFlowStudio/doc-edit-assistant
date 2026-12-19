@@ -36,7 +36,7 @@ class ExportPrdTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             source = root / "source.md"
-            source.write_text("# 技术方案评审\\n\\n方案说明。\\n", encoding="utf-8")
+            source.write_text("# 技术方案评审\n\n方案说明。\n", encoding="utf-8")
             output = root / "out"
             subprocess.run(
                 [sys.executable, str(EXPORTER), str(source),
