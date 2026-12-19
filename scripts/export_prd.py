@@ -336,7 +336,7 @@ def pdf_inline(node, base_dir: Path | None = None, max_image_width: float = 400,
                     f'<img src="{html.escape(str(local_path), quote=True)}" '
                     f'width="{width * scale:.1f}" height="{height * scale:.1f}" valign="middle"/>'
                 )
-                return image_tag + f" [图片：{alt}]" + (f"（{src}）" if src else "")
+                return image_tag + "<br/>" + f"[图片：{alt}]" + (f"（{src}）" if src else "")
             except Exception:
                 pass
         return f"[图片：{alt}]" + (f"（{src}）" if src else "")
@@ -361,7 +361,7 @@ def export_pdf(source_html: str, output: Path, style_name: str, base_dir: Path |
     def add_block(node):
         name = getattr(node, "name", None)
         if name in ("h1", "h2", "h3", "h4"):
-            story.append(Paragraph(pdf_inline(node, base_dir, doc.width, doc.height * 0.65), heading_styles[int(name[1])]))
+            story.append(Paragraph(pdf_inline(node, base_dir, max(1, doc.width - max(body_style.firstLineIndent, 0)), doc.height * 0.65), heading_styles[int(name[1])]))
         elif name == "p":
             story.append(Paragraph(pdf_inline(node, base_dir, doc.width, doc.height * 0.65), body_style))
         elif name in ("ul", "ol"):
