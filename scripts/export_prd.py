@@ -224,6 +224,12 @@ def export_docx(source_html: str, output: Path, style_name: str, base_dir: Path 
             table = doc.add_table(rows=len(rows), cols=width)
             table.style = "Table Grid"
             table.alignment = WD_TABLE_ALIGNMENT.CENTER
+            # Constrain wide tables to the usable page width instead of relying on
+            # Word's content-driven autofit, which can push columns into the margins.
+            table.autofit = False
+            column_width = Cm((21 - left - right) / width)
+            for column in table.columns:
+                column.width = column_width
             for ri, row in enumerate(table.rows):
                 tr_pr = row._tr.get_or_add_trPr()
                 if ri == 0 and rows[0].find("th", recursive=False):
@@ -235,6 +241,7 @@ def export_docx(source_html: str, output: Path, style_name: str, base_dir: Path 
             for ri, row in enumerate(rows):
                 for ci, source_cell in enumerate(row.find_all(["th", "td"], recursive=False)):
                     cell = table.cell(ri, ci)
+                    cell.width = column_width
                     cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
                     cell.text = ""
                     p = cell.paragraphs[0]
@@ -350,7 +357,17 @@ def export_pdf(source_html: str, output: Path, style_name: str, base_dir: Path |
                 data.append([Paragraph(pdf_inline(cell, base_dir), ParagraphStyle("Cell", parent=body_style, fontSize=8.5, leading=12, firstLineIndent=0))
                     for cell in row.find_all(["th", "td"], recursive=False)])
             if data:
-                table = Table(data, repeatRows=1, hAlign="LEFT")
+                column_count = max(len(row) for row in data)
+                # Fixed page-aware widths prevent content-heavy or many-column
+                # tables from exceeding the PDF frame; Paragraph cells wrap inside.
+                column_width = doc.width / column_count
+                table = Table(
+                    data,
+                    colWidths=[column_width] * column_count,
+                    repeatRows=1,
+                    hAlign="LEFT",
+                    splitByRow=1,
+                )
                 table.setStyle(TableStyle([
                     ("GRID", (0, 0), (-1, -1), 0.35, colors.HexColor("#9AA6B2")),
                     ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#EAF0F6")),
