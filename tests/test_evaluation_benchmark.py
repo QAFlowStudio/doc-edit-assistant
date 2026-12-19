@@ -42,7 +42,7 @@ class EvaluationBenchmarkTests(unittest.TestCase):
             {"schema_version": "1", "protocol": {}, "scoring_dimensions": {}, "cases": broken},
             "CMP-01 CMP-02 CMP-03",
         )
-        self.assertTrue(any("exactly three user_feedback" in error for error in errors))
+        self.assertTrue(any("expected 3 non-empty user_feedback" in error for error in errors))
 
     def test_pass_requires_three_rounds_evidence_and_nine_points(self):
         run = {
