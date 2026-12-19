@@ -22,7 +22,7 @@ from reportlab.lib.utils import ImageReader
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.cidfonts import UnicodeCIDFont
-from reportlab.platypus import HRFlowable, ListFlowable, ListItem, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle, Preformatted, Image as RLImage
+from reportlab.platypus import HRFlowable, ListFlowable, ListItem, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle, Preformatted, Image as RLImage, KeepTogether
 from xml.sax.saxutils import escape
 
 STYLES = {
@@ -376,16 +376,20 @@ def export_pdf(source_html: str, output: Path, style_name: str, base_dir: Path |
                                     (doc.height * 0.65) / max(image_height, 1),
                                     1.0,
                                 )
-                                story.append(RLImage(
-                                    str(local_path),
-                                    width=image_width * scale,
-                                    height=image_height * scale,
-                                ))
                                 caption = f"[图片：{escape(raw_alt)}]" + (f"（{escape(raw_src)}）" if raw_src else "")
-                                story.append(Preformatted(
-                                    textwrap.fill(caption, width=50, break_long_words=True),
-                                    ParagraphStyle("PRDImageCaption", fontName="STSong-Light", fontSize=8, leading=10),
-                                ))
+                                # Keep the image and its identifying caption together
+                                # when the remaining page space is insufficient.
+                                story.append(KeepTogether([
+                                    RLImage(
+                                        str(local_path),
+                                        width=image_width * scale,
+                                        height=image_height * scale,
+                                    ),
+                                    Preformatted(
+                                        textwrap.fill(caption, width=50, break_long_words=True),
+                                        ParagraphStyle("PRDImageCaption", fontName="STSong-Light", fontSize=8, leading=10),
+                                    ),
+                                ]))
                                 return
                             except Exception:
                                 pass
