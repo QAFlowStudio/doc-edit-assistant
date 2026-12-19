@@ -15,7 +15,7 @@ from docx.oxml.ns import qn
 from docx.shared import Cm, Pt
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
-from reportlab.lib.pagesizes import A4
+from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.units import cm as rl_cm
 from reportlab.lib.utils import ImageReader
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
@@ -160,10 +160,18 @@ def set_cell_shading(cell, fill="EAF0F6"):
 def export_docx(source_html: str, output: Path, style_name: str, base_dir: Path | None = None):
     style = STYLES[style_name]
     soup = BeautifulSoup(source_html, "html.parser")
+    wide_table = any(
+        max((len(row.find_all(["th", "td"], recursive=False)) for row in table.find_all("tr")), default=0) > 6
+        for table in soup.find_all("table")
+    )
     doc = Document()
     sec = doc.sections[0]
     top, bottom, left, right = style["margins"]
-    sec.page_width, sec.page_height = Cm(21), Cm(29.7)
+    # Switch the document to landscape when a table cannot remain readable
+    # within a portrait page's available width.
+    sec.page_width, sec.page_height = (
+        (Cm(29.7), Cm(21)) if wide_table else (Cm(21), Cm(29.7))
+    )
     sec.top_margin, sec.bottom_margin = Cm(top), Cm(bottom)
     sec.left_margin, sec.right_margin = Cm(left), Cm(right)
     sec.header_distance, sec.footer_distance = Cm(1.5), Cm(1.75)
@@ -227,7 +235,7 @@ def export_docx(source_html: str, output: Path, style_name: str, base_dir: Path 
             # Constrain wide tables to the usable page width instead of relying on
             # Word's content-driven autofit, which can push columns into the margins.
             table.autofit = False
-            column_width = Cm((21 - left - right) / width)
+            column_width = Cm((sec.page_width.cm - left - right) / width)
             for column in table.columns:
                 column.width = column_width
             for ri, row in enumerate(table.rows):
@@ -327,8 +335,13 @@ def export_pdf(source_html: str, output: Path, style_name: str, base_dir: Path |
     style = STYLES[style_name]
     body_style, heading_styles = reportlab_styles(style_name)
     soup = BeautifulSoup(source_html, "html.parser")
+    wide_table = any(
+        max((len(row.find_all(["th", "td"], recursive=False)) for row in table.find_all("tr")), default=0) > 6
+        for table in soup.find_all("table")
+    )
+    page_size = landscape(A4) if wide_table else A4
     top, bottom, left, right = style["margins"]
-    doc = SimpleDocTemplate(str(output), pagesize=A4, topMargin=top * rl_cm, bottomMargin=bottom * rl_cm,
+    doc = SimpleDocTemplate(str(output), pagesize=page_size, topMargin=top * rl_cm, bottomMargin=bottom * rl_cm,
         leftMargin=left * rl_cm, rightMargin=right * rl_cm, title="产品需求文档", author="Doc Edit Assistant")
     story = []
     def add_block(node):
