@@ -261,11 +261,12 @@ class ExportPrdTests(unittest.TestCase):
                 encoding="utf-8",
             )
             output = root / "out"
-            subprocess.run(
+            export_result = subprocess.run(
                 [sys.executable, str(EXPORTER), str(source), "--out-dir", str(output),
                  "--formats", "docx,pdf"],
-                check=True, capture_output=True, text=True,
+                check=False, capture_output=True, text=True,
             )
+            self.assertEqual(export_result.returncode, 0, export_result.stderr)
 
             word = Document(output / "images.docx")
             usable_width = word.sections[0].page_width - word.sections[0].left_margin - word.sections[0].right_margin
