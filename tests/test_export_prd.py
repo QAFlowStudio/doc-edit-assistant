@@ -195,13 +195,15 @@ class ExportPrdTests(unittest.TestCase):
 
             word = Document(output / "wide-table.docx")
             self.assertEqual(len(word.tables), 1)
-            usable_width_cm = 21 - 3.17 - 3.17
+            self.assertGreater(word.sections[0].page_width, word.sections[0].page_height)
+            usable_width_cm = 29.7 - 3.17 - 3.17
             actual_width_cm = sum(column.width.cm for column in word.tables[0].columns)
             self.assertLessEqual(actual_width_cm, usable_width_cm + 0.2)
             self.assertIn("long-unbroken-value", word.tables[0].cell(1, 0).text)
 
             pdf = PdfReader(str(output / "wide-table.pdf"))
             self.assertTrue(pdf.pages)
+            self.assertGreater(float(pdf.pages[0].mediabox.width), float(pdf.pages[0].mediabox.height))
             pdf_text = "\n".join(page.extract_text() or "" for page in pdf.pages)
             compact_pdf_text = "".join(pdf_text.split())
             for header_name in headers:
