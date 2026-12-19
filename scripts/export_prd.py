@@ -13,7 +13,6 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Emu, Pt
-from PIL import Image
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
 from reportlab.lib.pagesizes import A4, landscape
@@ -130,8 +129,7 @@ def add_inline_runs(paragraph, node, style, size=None, base_dir=None, max_image_
             embedded = False
             if local_path:
                 try:
-                    with Image.open(local_path) as image_file:
-                        pixel_width, pixel_height = image_file.size
+                    pixel_width, pixel_height = ImageReader(str(local_path)).getSize()
                     max_width = max_image_width or Cm(12)
                     max_height = max_image_height or Cm(18)
                     scale = min(
