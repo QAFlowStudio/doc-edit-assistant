@@ -148,13 +148,15 @@ def benchmark_case_protocols(data: dict) -> dict[str, str]:
     """Return the expected interaction mode for each structured benchmark case."""
     if not isinstance(data, dict) or not isinstance(data.get("cases"), list):
         return {}
-    return {
+    protocols = {case_id: "THREE_ROUND" for case_id in COMPOUND_CASE_IDS}
+    protocols.update({
         case["id"]: case.get("expected", {}).get("protocol_mode", "THREE_ROUND")
         for case in data["cases"]
         if isinstance(case, dict)
         and isinstance(case.get("id"), str)
         and isinstance(case.get("expected"), dict)
-    }
+    })
+    return protocols
 
 
 def validate_result_records(payload: dict, case_ids: set[str], case_protocols: dict[str, str] | None = None) -> list[str]:
