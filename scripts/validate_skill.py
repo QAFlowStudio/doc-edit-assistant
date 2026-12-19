@@ -503,9 +503,10 @@ if len(dimensions) != 5 or sum(item.get("weight", 0) for item in dimensions) != 
 # Cross-document consistency and adaptive page-location regression checks.
 ui_spec = (ROOT / "references/ui-field-and-module-spec.md").read_text(encoding="utf-8")
 quality_spec = (ROOT / "references/quality-review.md").read_text(encoding="utf-8")
-quality_section_ids = re.findall(r"^### ([A-J])\.", quality_spec, re.MULTILINE)
-if len(quality_section_ids) != len(set(quality_section_ids)):
-    fail("quality review section identifiers must be unique")
+quality_review_dimensions = quality_spec.split("## 3. 需求文档质量评分", 1)[0]
+quality_section_ids = re.findall(r"^### ([A-J])\\.", quality_review_dimensions, re.MULTILINE)
+if quality_section_ids != list("ABCDEFGHIJ"):
+    fail("quality review dimensions must be uniquely numbered A through J in order")
 compat_template = (ROOT / "templates/requirements-document-template.md").read_text(encoding="utf-8")
 location_cases = (ROOT / "tests/page-location-granularity-cases.md").read_text(encoding="utf-8")
 if "涉及字段、按钮、标签页、弹窗或抽屉时，继续定位到对应元素" in ui_spec:
