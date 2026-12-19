@@ -285,6 +285,10 @@ class ExportPrdTests(unittest.TestCase):
             self.assertTrue(pdf.pages)
             embedded_images = [image for page in pdf.pages for image in page.images]
             self.assertEqual(len(embedded_images), 3)
+            pdf_text = "\\n".join(page.extract_text() or "" for page in pdf.pages)
+            self.assertIn("超宽横幅", pdf_text)
+            self.assertIn("超高截图", pdf_text)
+            self.assertIn("重复横幅", pdf_text)
             self.assertTrue(all(float(page.mediabox.width) > 0 and float(page.mediabox.height) > 0
                                 for page in pdf.pages))
 
