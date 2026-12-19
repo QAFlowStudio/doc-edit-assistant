@@ -80,7 +80,7 @@ def validate_benchmark(data: dict, compound_text: str) -> list[str]:
         if not expected.get("level") or not expected.get("template"):
             errors.append(f"{case_id}: missing expected level/template")
         expected_mode = expected.get("protocol_mode", "THREE_ROUND")
-        if expected_mode not in {"THREE_ROUND", "USER_AUTHORIZED_SKIP"}:
+        if not isinstance(expected_mode, str) or expected_mode not in {"THREE_ROUND", "USER_AUTHORIZED_SKIP"}:
             errors.append(f"{case_id}: unsupported expected.protocol_mode")
         if expected_mode == "THREE_ROUND":
             for round_key in ("round1", "round2", "round3"):
@@ -106,7 +106,8 @@ def validate_benchmark(data: dict, compound_text: str) -> list[str]:
         failure = case.get("failure")
         if not isinstance(failure, list) or not failure or any(not isinstance(item, str) or not item.strip() for item in failure):
             errors.append(f"{case_id}: failure must contain non-empty explicit failure conditions")
-        if case.get("document_type", "PRD") not in {"PRD", "TECHNICAL_SOLUTION", "TEST_REPORT", "COMPOUND"}:
+        document_type = case.get("document_type", "PRD")
+        if not isinstance(document_type, str) or document_type not in {"PRD", "TECHNICAL_SOLUTION", "TEST_REPORT", "COMPOUND"}:
             errors.append(f"{case_id}: unsupported document_type")
 
     for (doc_type, level), expected_id in CORE_MATRIX.items():
