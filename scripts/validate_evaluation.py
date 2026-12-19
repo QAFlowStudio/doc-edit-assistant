@@ -79,16 +79,30 @@ def validate_benchmark(data: dict, compound_text: str) -> list[str]:
             errors.append(f"{case_id}: missing input")
         if not expected.get("level") or not expected.get("template"):
             errors.append(f"{case_id}: missing expected level/template")
-        for round_key in ("round1", "round2", "round3"):
-            behaviors = expected.get(round_key)
-            if not isinstance(behaviors, list) or not behaviors or any(not isinstance(item, str) or not item.strip() for item in behaviors):
-                errors.append(f"{case_id}: {round_key} must contain non-empty expected behaviors")
+        expected_mode = expected.get("protocol_mode", "THREE_ROUND")
+        if expected_mode not in {"THREE_ROUND", "USER_AUTHORIZED_SKIP"}:
+            errors.append(f"{case_id}: unsupported expected.protocol_mode")
+        if expected_mode == "THREE_ROUND":
+            for round_key in ("round1", "round2", "round3"):
+                behaviors = expected.get(round_key)
+                if not isinstance(behaviors, list) or not behaviors or any(not isinstance(item, str) or not item.strip() for item in behaviors):
+                    errors.append(f"{case_id}: {round_key} must contain non-empty expected behaviors")
+            if "direct_delivery" in expected:
+                errors.append(f"{case_id}: THREE_ROUND case must not define direct_delivery")
+            required_feedback_count = 3
+        else:
+            if any(key in expected for key in ("round1", "round2", "round3")):
+                errors.append(f"{case_id}: USER_AUTHORIZED_SKIP case must not define round expectations")
+            direct_delivery = expected.get("direct_delivery")
+            if not isinstance(direct_delivery, list) or not direct_delivery or any(not isinstance(item, str) or not item.strip() for item in direct_delivery):
+                errors.append(f"{case_id}: direct_delivery must contain non-empty expected behaviors")
+            required_feedback_count = 1
         final_behaviors = expected.get("final")
         if not isinstance(final_behaviors, list) or not final_behaviors or any(not isinstance(item, str) or not item.strip() for item in final_behaviors):
             errors.append(f"{case_id}: final must contain non-empty acceptance behaviors")
         feedback = case.get("user_feedback")
-        if not isinstance(feedback, list) or len(feedback) != 3 or any(not isinstance(item, str) or not item.strip() for item in feedback):
-            errors.append(f"{case_id}: exactly three user_feedback entries are required and all must be non-empty")
+        if not isinstance(feedback, list) or len(feedback) != required_feedback_count or any(not isinstance(item, str) or not item.strip() for item in feedback):
+            errors.append(f"{case_id}: expected {required_feedback_count} non-empty user_feedback entr(y/ies) for {expected_mode}")
         failure = case.get("failure")
         if not isinstance(failure, list) or not failure or any(not isinstance(item, str) or not item.strip() for item in failure):
             errors.append(f"{case_id}: failure must contain non-empty explicit failure conditions")
@@ -130,7 +144,20 @@ def benchmark_case_ids(data: dict) -> set[str]:
     return ids
 
 
-def validate_result_records(payload: dict, case_ids: set[str]) -> list[str]:
+def benchmark_case_protocols(data: dict) -> dict[str, str]:
+    """Return the expected interaction mode for each structured benchmark case."""
+    if not isinstance(data, dict) or not isinstance(data.get("cases"), list):
+        return {}
+    return {
+        case["id"]: case.get("expected", {}).get("protocol_mode", "THREE_ROUND")
+        for case in data["cases"]
+        if isinstance(case, dict)
+        and isinstance(case.get("id"), str)
+        and isinstance(case.get("expected"), dict)
+    }
+
+
+def validate_result_records(payload: dict, case_ids: set[str], case_protocols: dict[str, str] | None = None) -> list[str]:
     errors: list[str] = []
     if not isinstance(payload, dict):
         return ["result file root must be a JSON object"]
@@ -191,6 +218,9 @@ def validate_result_records(payload: dict, case_ids: set[str]) -> list[str]:
             authorization = evidence.get("skip_authorization")
             if not isinstance(authorization, str) or not authorization.strip():
                 errors.append(f"{label}: USER_AUTHORIZED_SKIP requires evidence.skip_authorization")
+        expected_mode = (case_protocols or {}).get(case_id)
+        if expected_mode and protocol_mode != expected_mode:
+            errors.append(f"{label}: protocol_mode must match benchmark expectation {expected_mode}")
         scores = run.get("scores", {})
         if not isinstance(scores, dict):
             errors.append(f"{label}: scores must be a JSON object")
@@ -237,7 +267,7 @@ def main() -> int:
             print("Evaluation validation: FAIL")
             print(f"- unable to read result records: {exc}")
             return 1
-        errors.extend(validate_result_records(results, benchmark_case_ids(data)))
+        errors.extend(validate_result_records(results, benchmark_case_ids(data), benchmark_case_protocols(data)))
 
     if errors:
         print("Evaluation validation: FAIL")
